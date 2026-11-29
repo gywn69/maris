@@ -47,6 +47,7 @@ export async function GET(request: NextRequest) {
       ];
 
       for (const rec of Object.values(detailsMap)) {
+        if (query.unitId && rec.unit_id !== query.unitId) continue;
         if (query.desa !== "ALL" && rec.desa !== query.desa) continue;
         const selectedCat = String(rec[query.model] ?? "");
         if (query.category && selectedCat !== query.category) continue;
@@ -83,7 +84,9 @@ export async function GET(request: NextRequest) {
           verification_needed_id: s6e.verification_needed_id ?? null,
         });
       }
-      filename = `smr_units_${query.scale}m_${query.protocol}_${query.model}.csv`;
+      filename = query.unitId
+        ? `smr_unit_${query.unitId}_${query.protocol}.csv`
+        : `smr_units_${query.scale}m_${query.protocol}_${query.model}.csv`;
     } else {
       const register = await getVerificationRegister();
       if (query.source === "verification_asset28") {

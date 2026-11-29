@@ -1,0 +1,676 @@
+"use client";
+
+import * as React from "react";
+import * as Collapsible from "@radix-ui/react-collapsible";
+import { ChevronDown, Download, MapPin, X } from "lucide-react";
+import { Button, IconButton } from "@/components/ui/button";
+import { EvidenceStatus } from "@/components/ui/evidence-status";
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
+import { Metric } from "@/components/ui/metric";
+import { SourceMetadata } from "@/components/ui/source-metadata";
+import { ErrorState } from "@/components/ui/states";
+import {
+  formatAreaHa,
+  formatCurrencyIdr,
+  formatNumberId,
+  formatPercentId,
+  UNVERIFIED_STATUS_LABEL,
+} from "@/lib/formatters";
+import {
+  MODEL_LABELS_ID,
+  SCREENING_CATEGORIES,
+  type ProtocolType,
+  type ScaleMeters,
+  type ScreeningCategory,
+  type ScreeningModel,
+} from "@/lib/schemas";
+import { cn } from "@/lib/utils";
+
+export interface EvidenceInspectorProps {
+  datasetVersion: string;
+  releaseDate: string;
+  selectedUnitId: string | null;
+  scale: ScaleMeters;
+  protocol: ProtocolType;
+  activeModel: ScreeningModel;
+  unitDetail: Record<string, unknown> | null;
+  loading: boolean;
+  error: string | null;
+  filteredExportHref: string;
+  onRetry: () => void;
+  onSelectUnit: (unitId: string) => void;
+  onClearSelection: () => void;
+}
+
+function buildMultiscalePlainGuidance(
+  cat: ScreeningCategory,
+  adequate: boolean
+): { reason: string; needed: string } {
+  if (cat === "ASSET_REVIEW") {
+    return {
+      reason:
+        "Terdapat irisan antara poligon aset produktif terpetakan (BIG/RBI) dan sinyal atau ketidaksepakatan produk mangrove 2023 pada skala ini.",
+      needed:
+        "Periksa penggunaan lahan aktif, batas persil aktual, kondisi vegetasi, dan hak tenurial sebelum tindakan apa pun.",
+    };
+  }
+  if (!adequate || cat === "INSUFFICIENT") {
+    return {
+      reason:
+        "Dukungan jumlah pusat piksel valid 30 m atau persentase cakupan belum memenuhi ambang skrining pada skala ini.",
+      needed:
+        "Tinjau citra resolusi lebih tinggi dan periksa konteks unit bersebelahan pada fragmen batas desa.",
+    };
+  }
+  if (cat === "HABITAT_REVIEW") {
+    return {
+      reason:
+        "Kesesuaian sumber mangrove 2023 kuat disertai keberadaan sinyal GMW 2025 tingkat unit tanpa poligon aset produktif terpetakan.",
+      needed:
+        "Lakukan verifikasi lapangan independen terhadap kondisi habitat mangrove, hidrologi, dan status kawasan.",
+    };
+  }
+  if (cat === "NO_SIGNAL") {
+    return {
+      reason:
+        "Tidak ditemukan sinyal mangrove 2023, keberadaan GMW 2025, maupun referensi tambak terpetakan pada cakupan skrining ini.",
+      needed:
+        "Tidak ada indikasi dalam skrining bukan berarti aman; konfirmasi kondisi hidrologi atau pesisir bila diperlukan.",
+    };
+  }
+  return {
+    reason:
+      "Bukti pemetaan lemah atau berbeda antarsumber mangrove, ketidakkonsistenan temporal, atau terdapat poligon aset di dalam unit.",
+    needed:
+      "Tinjau citra musiman bertanggal, periksa area ketidaksepakatan produk mangrove, dan verifikasi penggunaan lahan bila ada.",
+  };
+}
+
+export function EvidenceInspector({
+  datasetVersion,
+  releaseDate,
+  selectedUnitId,
+  scale,
+  protocol,
+  activeModel,
+  unitDetail,
+  loading,
+  error,
+  filteredExportHref,
+  onRetry,
+  onSelectUnit,
+  onClearSelection,
+}: EvidenceInspectorProps) {
+  const [techOpen, setTechOpen] = React.useState(false);
+  const techTriggerRef = React.useRef<HTMLButtonElement | null>(null);
+
+  const handleTechOpenChange = React.useCallback((next: boolean) => {
+    setTechOpen(next);
+    if (next) {
+      requestAnimationFrame(() => {
+        techTriggerRef.current?.scrollIntoView?.({
+          behavior: "auto",
+          block: "start",
+        });
+      });
+    }
+  }, []);
+
+  // Empty prompt when no unit is selected
+  if (!selectedUnitId) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <span className="text-support font-semibold text-tidal-deep">
+            Inspektor Bukti Spasial
+          </span>
+          <h2 className="mt-0.5 text-panel font-bold text-ink">
+            Pilih Lokasi pada Peta
+          </h2>
+          <p className="mt-1.5 text-body leading-relaxed text-ink-secondary">
+            Klik salah satu petak unit keputusan pada peta atau cari ID unit untuk membaca alasan prioritas pemeriksaan, bukti mangrove, NDVI, dan konteks penghidupan.
+          </p>
+        </div>
+
+        <div className="rounded-md border border-ocean/15 bg-white/78 p-3.5 text-support leading-relaxed text-ink-secondary">
+          <strong className="text-ink">Contoh lokasi kanonik:</strong>{" "}
+          {scale === 300 ? (
+            <>
+              Buka unit <span className="font-mono text-ink">TB_300_980_33197</span> di Desa Tanjung Bunga (9,00 ha) untuk melihat contoh nyata tumpang tindih referensi perkebunan dan ketidaksepakatan produk mangrove.
+            </>
+          ) : (
+            <>
+              Anda berada pada resolusi <span className="font-mono text-ink">{scale} m</span>. Pilih petak pada peta untuk membuka rekam unit skala {scale} m.
+            </>
+          )}
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {scale === 300 ? (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => onSelectUnit("TB_300_980_33197")}
+            >
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              <span>Buka Contoh TB_300_980_33197</span>
+            </Button>
+          ) : null}
+          <Button variant="outline" size="sm" asChild>
+            <a href={filteredExportHref} download>
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>Unduh Daftar Terfilter (CSV)</span>
+            </a>
+          </Button>
+        </div>
+
+        <SourceMetadata
+          datasetVersion={datasetVersion}
+          releaseDate={releaseDate}
+        />
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-section font-medium text-ink">
+            {selectedUnitId}
+          </span>
+          <IconButton
+            ariaLabel="Tutup pemilihan unit"
+            variant="ghost"
+            onClick={onClearSelection}
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </IconButton>
+        </div>
+        <LoadingSkeleton label={`Memuat bukti unit ${selectedUnitId}...`} lines={6} />
+      </div>
+    );
+  }
+
+  if (error || !unitDetail) {
+    return (
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-section font-medium text-ink">
+            {selectedUnitId}
+          </span>
+          <IconButton
+            ariaLabel="Tutup pemilihan unit"
+            variant="ghost"
+            onClick={onClearSelection}
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </IconButton>
+        </div>
+        <ErrorState
+          title="Gagal memuat detail unit"
+          message={error ?? "Rekam unit tidak ditemukan."}
+          onRetry={onRetry}
+        />
+      </div>
+    );
+  }
+
+  const desa = String(unitDetail.desa ?? "");
+  const areaHa = Number(unitDetail.area_ha ?? 0);
+  const adequate = Boolean(unitDetail.adequate);
+  const gmwCat = String(unitDetail.GMW23 ?? "NO_SIGNAL") as ScreeningCategory;
+  const cgmdCat = String(unitDetail.CGMD23 ?? "NO_SIGNAL") as ScreeningCategory;
+  const smrCat = String(unitDetail.SMR23 ?? "NO_SIGNAL") as ScreeningCategory;
+  const selectedCat = String(unitDetail[activeModel] ?? smrCat) as ScreeningCategory;
+  const selectedCatMeta = SCREENING_CATEGORIES[selectedCat];
+
+  const stage6e = (unitDetail.stage6e ?? null) as Record<string, string> | null;
+  const stage6e5 = (unitDetail.stage6e5_visual_review ?? null) as Record<
+    string,
+    unknown
+  > | null;
+  const stage6f2 = (unitDetail.stage6f2_stability ?? null) as Record<
+    string,
+    unknown
+  > | null;
+  const econ = (unitDetail.economy_proxy ?? {}) as Record<string, number | null | string>;
+  const hierarchy = (unitDetail.hierarchy ?? {}) as {
+    parent_300m?: string;
+    parent_600m?: string;
+    child_300m_ids?: string[];
+    child_150m_ids?: string[];
+  };
+  const centroid = (unitDetail.centroid_wgs84 ?? [null, null]) as [
+    number | null,
+    number | null,
+  ];
+
+  const fallbackGuidance = buildMultiscalePlainGuidance(selectedCat, adequate);
+  const priorityTitle = stage6e
+    ? stage6e.priority_label_id ?? selectedCatMeta.labelId
+    : `${selectedCatMeta.labelId} (${MODEL_LABELS_ID[activeModel].label})`;
+  const plainReason = stage6e?.decision_reason_id ?? fallbackGuidance.reason;
+  const plainNeeded = stage6e?.verification_needed_id ?? fallbackGuidance.needed;
+
+  const selectedUnitExportHref = `/api/v1/export?source=units&scale=${scale}&protocol=${protocol}&model=${activeModel}&unitId=${encodeURIComponent(
+    selectedUnitId
+  )}`;
+
+  return (
+    <div data-testid="evidence-inspector" className="space-y-4">
+      {/* Header: Lokasi & Close */}
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <span className="text-support font-semibold text-tidal-deep">
+            Detail Lokasi · Desa {desa}
+          </span>
+          <h2 className="mt-0.5 font-mono text-panel font-bold text-ink">
+            {selectedUnitId}
+          </h2>
+          <p className="mt-0.5 text-support text-ink-secondary">
+            Skala {scale} m ({protocol === "absolute" ? "Protokol Absolut" : "Protokol Relatif"}) ·{" "}
+            {formatAreaHa(areaHa, { areaType: "unit" })}
+          </p>
+        </div>
+        <IconButton
+          ariaLabel="Tutup detail lokasi"
+          variant="ghost"
+          onClick={onClearSelection}
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </IconButton>
+      </div>
+
+      {/* 1. Prioritas pemeriksaan */}
+      <EvidenceStatus
+        tone={
+          selectedCat === "ASSET_REVIEW"
+            ? "asset_priority"
+            : selectedCat === "HABITAT_REVIEW"
+              ? "habitat_priority"
+              : "hold"
+        }
+        label={priorityTitle}
+        detail={
+          selectedCat === "NO_SIGNAL"
+            ? "Tidak ada indikasi dalam skrining bukan berarti aman atau bebas pengaruh pesisir."
+            : "Tunda intervensi fisik hingga pemeriksaan lapangan, hidrologi, dan tenurial diselesaikan."
+        }
+      />
+
+      {/* 2. Alasan lokasi diprioritaskan (Plain Indonesian) */}
+      <div className="space-y-1">
+        <h3 className="text-section font-bold text-ink">
+          Alasan Lokasi Diprioritaskan
+        </h3>
+        <p className="text-body leading-relaxed text-ink-secondary">
+          {plainReason}
+        </p>
+      </div>
+
+      {/* 3. Informasi yang perlu diperiksa */}
+      <div className="rounded-md border border-ocean/15 bg-white/80 p-3.5 text-support leading-relaxed">
+        <h3 className="font-bold text-ink">Informasi yang Perlu Diperiksa</h3>
+        <p className="mt-1 text-ink-secondary">{plainNeeded}</p>
+        {stage6e5 ? (
+          <p className="mt-2 border-t border-ocean/10 pt-2 text-ink-secondary">
+            <strong className="text-ink">
+              Catatan Audit Visual ({String(stage6e5.review_id)}, Atlas hlm.{" "}
+              {String(stage6e5.atlas_page)}):
+            </strong>{" "}
+            Median NDVI berubah dari{" "}
+            <strong className="font-mono text-ink">
+              {formatNumberId(Number(stage6e5.ndvi_median_2025), {
+                minimumFractionDigits: 3,
+                maximumFractionDigits: 3,
+              })}
+            </strong>{" "}
+            (2025) menjadi{" "}
+            <strong className="font-mono text-ink">
+              {formatNumberId(Number(stage6e5.ndvi_median_2026), {
+                minimumFractionDigits: 3,
+                maximumFractionDigits: 3,
+              })}
+            </strong>{" "}
+            (2026); sebab perubahan belum terverifikasi.
+          </p>
+        ) : null}
+      </div>
+
+      {/* 4. Status verifikasi */}
+      <div className="rounded-md border border-ocean/15 bg-cloud/90 p-3.5 text-support">
+        <h3 className="font-bold text-ink">Status Verifikasi</h3>
+        <dl className="mt-2 space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-ink-secondary">Otorisasi intervensi</dt>
+            <dd className="font-mono font-semibold text-[#732424]">
+              Belum Diizinkan (NOT_AUTHORIZED)
+            </dd>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-ink-secondary">Kondisi habitat &amp; lahan aktif</dt>
+            <dd className="font-semibold text-ink">{UNVERIFIED_STATUS_LABEL}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-ink-secondary">Kesesuaian hidrologi &amp; tenurial</dt>
+            <dd className="font-semibold text-ink">{UNVERIFIED_STATUS_LABEL}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-ink-secondary">Pemeriksaan silang citra (6E.5)</dt>
+            <dd className="font-medium text-ink">
+              {stage6e5
+                ? `${String(stage6e5.review_id)} · Verifikasi independen PENDING`
+                : "Di luar sampel 44 audit visual"}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      {/* Progressive Disclosure: Data Teknis, Bukti & Provenans */}
+      <Collapsible.Root
+        open={techOpen}
+        onOpenChange={handleTechOpenChange}
+        className="rounded-md border border-ocean/20 bg-white/88 text-ink"
+      >
+        <Collapsible.Trigger
+          ref={techTriggerRef}
+          type="button"
+          data-testid="technical-disclosure-trigger"
+          className="flex min-h-[44px] w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-support font-bold text-ink hover:bg-white"
+        >
+          <span>Data Teknis, Bukti Mangrove, NDVI &amp; Ekonomi</span>
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              "h-4 w-4 shrink-0 text-ink-secondary transition-transform",
+              techOpen && "rotate-180"
+            )}
+          />
+        </Collapsible.Trigger>
+
+        <Collapsible.Content
+          data-testid="technical-disclosure-content"
+          className="space-y-4 border-t border-ocean/12 px-3.5 py-3.5 text-support"
+        >
+          {/* A. Spatial Unit ID, Coordinates & Resolution */}
+          <div>
+            <h4 className="font-bold text-ink">1. Identitas Spasial &amp; Kecukupan Data</h4>
+            <dl className="mt-1.5 space-y-1">
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">ID Unit</dt>
+                <dd className="font-mono font-medium text-ink">{selectedUnitId}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">Titik tengah (WGS84)</dt>
+                <dd className="font-mono text-ink">
+                  {centroid[0] !== null && centroid[1] !== null
+                    ? `${centroid[1].toFixed(5)}, ${centroid[0].toFixed(5)}`
+                    : "Data tidak tersedia"}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">Luas poligon unit (EPSG:32749)</dt>
+                <dd className="font-mono text-ink">
+                  {formatAreaHa(areaHa, { digits: 4, areaType: "unit" })}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">Piksel valid mangrove 30 m (2023)</dt>
+                <dd className="font-mono text-ink">
+                  {String(unitDetail.mangrove_valid30_px ?? 0)} /{" "}
+                  {String(unitDetail.grid_30m_px ?? 0)} (ambang min.{" "}
+                  {String(unitDetail.min_pixels ?? 10)})
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">Piksel valid GMW 2025 (30 m)</dt>
+                <dd className="font-mono text-ink">
+                  {String(unitDetail.gmw_valid25_px ?? 0)} /{" "}
+                  {String(unitDetail.grid_30m_px ?? 0)}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">Gerbang kecukupan data</dt>
+                <dd className="font-mono font-semibold text-ink">
+                  {adequate ? "MEMENUHI (PASS)" : "BELUM CUKUP (FAIL)"}
+                </dd>
+              </div>
+              {hierarchy.parent_600m ? (
+                <div className="flex justify-between gap-2">
+                  <dt className="text-ink-secondary">Induk 600 m</dt>
+                  <dd className="font-mono text-ink">{hierarchy.parent_600m}</dd>
+                </div>
+              ) : null}
+              {hierarchy.parent_300m ? (
+                <div className="flex justify-between gap-2">
+                  <dt className="text-ink-secondary">Induk 300 m</dt>
+                  <dd className="font-mono text-ink">{hierarchy.parent_300m}</dd>
+                </div>
+              ) : null}
+            </dl>
+          </div>
+
+          {/* B. Mangrove Source Evidence, Consensus & Disagreement */}
+          <div className="border-t border-ocean/12 pt-3">
+            <h4 className="font-bold text-ink">
+              2. Bukti Sumber Mangrove (Luas Raster Nominal 30 m)
+            </h4>
+            <dl className="mt-1.5 space-y-1">
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">GMW 2023 positif</dt>
+                <dd className="font-mono text-ink">
+                  {formatAreaHa(unitDetail.mang_gmw23_ha as number | null, {
+                    areaType: "nominal",
+                  })}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">CGMD 2023 positif</dt>
+                <dd className="font-mono text-ink">
+                  {formatAreaHa(unitDetail.mang_cgmd23_ha as number | null, {
+                    areaType: "nominal",
+                  })}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">Konsensus keduanya (2023)</dt>
+                <dd className="font-mono text-ink">
+                  {formatAreaHa(unitDetail.mang_both23_ha as number | null, {
+                    areaType: "nominal",
+                  })}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">Ketidaksepakatan sumber (2023)</dt>
+                <dd className="font-mono text-ink">
+                  {formatAreaHa(unitDetail.mang_disagree23_ha as number | null, {
+                    areaType: "nominal",
+                  })}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">Rasio irisan/gabungan (IoU 2023)</dt>
+                <dd className="font-mono text-ink">
+                  {unitDetail.mang_iou23 !== null && unitDetail.mang_iou23 !== undefined
+                    ? formatPercentId(Number(unitDetail.mang_iou23) * 100, 1)
+                    : "Data tidak tersedia"}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">Kehadiran GMW 2025 (tingkat unit)</dt>
+                <dd className="font-mono text-ink">
+                  {formatAreaHa(unitDetail.mang_gmw25_ha as number | null, {
+                    areaType: "nominal",
+                  })}
+                </dd>
+              </div>
+            </dl>
+            <div className="mt-2 rounded-xs bg-cloud p-2 text-[12px] text-ink-secondary">
+              <strong>Perbandingan Model:</strong> GMW 2023:{" "}
+              <span className="font-semibold text-ink">
+                {SCREENING_CATEGORIES[gmwCat].shortLabelId}
+              </span>{" "}
+              · CGMD 2023:{" "}
+              <span className="font-semibold text-ink">
+                {SCREENING_CATEGORIES[cgmdCat].shortLabelId}
+              </span>{" "}
+              · SMR:{" "}
+              <span className="font-semibold text-ink">
+                {SCREENING_CATEGORIES[smrCat].shortLabelId}
+              </span>
+              {stage6f2
+                ? ` · Stabilitas 243 skenario: ${String(stage6f2.stability_class)} (${formatPercentId(
+                    Number(stage6f2.base_match_pct),
+                    1
+                  )} cocok baseline)`
+                : ""}
+            </div>
+          </div>
+
+          {/* C. NDVI & Temporal Evidence (Distinguishing Median 6E.5 vs Mean 6D) */}
+          <div className="border-t border-ocean/12 pt-3">
+            <h4 className="font-bold text-ink">
+              3. Bukti NDVI &amp; Temporal Sentinel-2 (Median 6E.5 vs Rata-Rata 6D)
+            </h4>
+            {stage6e5 ? (
+              <div className="mt-2 grid grid-cols-2 gap-2.5 rounded-sm border border-ocean/12 bg-cloud/70 p-2.5">
+                <Metric
+                  label="Median NDVI 2025 (6E.5)"
+                  value={formatNumberId(Number(stage6e5.ndvi_median_2025), {
+                    minimumFractionDigits: 3,
+                    maximumFractionDigits: 3,
+                  })}
+                  qualifier="Audit visual 44 unit"
+                />
+                <Metric
+                  label="Median NDVI 2026 (6E.5)"
+                  value={formatNumberId(Number(stage6e5.ndvi_median_2026), {
+                    minimumFractionDigits: 3,
+                    maximumFractionDigits: 3,
+                  })}
+                  qualifier={`Δ median ${formatNumberId(
+                    Number(stage6e5.ndvi_median_difference),
+                    { minimumFractionDigits: 3, maximumFractionDigits: 3 }
+                  )}`}
+                />
+              </div>
+            ) : null}
+            <dl className="mt-2 space-y-1">
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">Rata-rata NDVI 2026 (Stage 6D)</dt>
+                <dd className="font-mono text-ink">
+                  {formatNumberId(unitDetail.ndvi_mean26 as number | null, {
+                    minimumFractionDigits: 3,
+                    maximumFractionDigits: 3,
+                  })}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">Selisih rata-rata NDVI 25-26 (6D)</dt>
+                <dd className="font-mono text-ink">
+                  {formatNumberId(unitDetail.ndvi_delta_mean as number | null, {
+                    minimumFractionDigits: 3,
+                    maximumFractionDigits: 3,
+                  })}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">Piksel valid Sentinel-2 2026 (10 m)</dt>
+                <dd className="font-mono text-ink">
+                  {String(unitDetail.s2_valid26_px ?? 0)} /{" "}
+                  {String(unitDetail.grid_10m_px ?? 0)}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          {/* D. Productive Asset Context & Conditional Economy vs Verified Loss */}
+          <div className="border-t border-ocean/12 pt-3">
+            <h4 className="font-bold text-ink">
+              4. Konteks Aset Produktif &amp; Proksi Ekonomi Bersyarat
+            </h4>
+            <dl className="mt-1.5 space-y-1">
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">LBS sawah terpetakan (poligon)</dt>
+                <dd className="font-mono text-ink">
+                  {formatAreaHa(unitDetail.lbs_big_ha as number | null, {
+                    areaType: "unit",
+                  })}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">Tambak terpetakan (poligon)</dt>
+                <dd className="font-mono text-ink">
+                  {formatAreaHa(unitDetail.tambak_rbi_ha as number | null, {
+                    areaType: "unit",
+                  })}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">Perkebunan terpetakan (poligon)</dt>
+                <dd className="font-mono text-ink">
+                  {formatAreaHa(unitDetail.perkebunan_rbi_ha as number | null, {
+                    areaType: "unit",
+                  })}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">Irisan konflik pada perkebunan</dt>
+                <dd className="font-mono text-ink">
+                  {formatAreaHa(
+                    unitDetail.perkebunan_rbi_mang_conflict23_ha as number | null,
+                    { areaType: "nominal" }
+                  )}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">Irisan konflik pada LBS sawah</dt>
+                <dd className="font-mono text-ink">
+                  {formatAreaHa(unitDetail.lbs_big_mang_conflict23_ha as number | null, {
+                    areaType: "nominal",
+                  })}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">Proksi bruto padi (50% aktif, 1 panen)</dt>
+                <dd className="font-mono text-ink">
+                  {formatCurrencyIdr(econ.gross_idr_50 as number | null)}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-secondary">Kerugian terverifikasi / NPV lokal</dt>
+                <dd className="font-mono font-semibold text-[#6E4E12]">
+                  HOLD (Data tidak tersedia)
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          {/* E. Provenance & Limitations */}
+          <SourceMetadata
+            datasetVersion={datasetVersion}
+            releaseDate={releaseDate}
+            className="bg-cloud/60"
+          />
+        </Collapsible.Content>
+      </Collapsible.Root>
+
+      {/* Export actions: Selected Unit CSV & Filtered List CSV */}
+      <div className="flex flex-wrap items-center gap-2 border-t border-ocean/12 pt-3">
+        <Button variant="primary" size="sm" asChild>
+          <a href={selectedUnitExportHref} download>
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>Unduh Unit Ini (CSV)</span>
+          </a>
+        </Button>
+        <Button variant="outline" size="sm" asChild>
+          <a href={filteredExportHref} download>
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>Unduh Daftar Terfilter</span>
+          </a>
+        </Button>
+      </div>
+    </div>
+  );
+}

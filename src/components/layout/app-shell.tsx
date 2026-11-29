@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 export interface AppShellProps {
   children: React.ReactNode;
   spatialBackdrop?: boolean;
+  fullBleedMap?: boolean;
+  mapSlot?: React.ReactNode;
   attributionText?: string;
   className?: string;
 }
@@ -20,6 +22,8 @@ export interface AppShellProps {
 export function AppShell({
   children,
   spatialBackdrop = false,
+  fullBleedMap = false,
+  mapSlot,
   attributionText = "Sentinel-2 2026 komposit tahunan 10 m (dipotong pada wilayah kajian Teluk Pakedai) · GMW/CGMD 2023 · BIG/RBI",
   className,
 }: AppShellProps) {
@@ -65,8 +69,15 @@ export function AppShell({
           Lewati ke konten utama
         </a>
 
-        {/* Real Sentinel-2 2026 study-area composite backdrop behind floating Coastal Glass surfaces */}
-        {spatialBackdrop ? (
+        {/* Full-bleed interactive MapLibre canvas slot behind floating Coastal Glass panels */}
+        {fullBleedMap && mapSlot ? (
+          <div className="fixed inset-0 z-0 overflow-hidden bg-[#d4e6e2]">
+            {mapSlot}
+          </div>
+        ) : null}
+
+        {/* Static Sentinel-2 2026 study-area composite backdrop for non-map hero views */}
+        {spatialBackdrop && !fullBleedMap ? (
           <div
             aria-hidden="true"
             className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden"
@@ -81,8 +92,13 @@ export function AppShell({
           </div>
         ) : null}
 
-        <div className="sticky top-0 z-30 w-full px-3 pt-3 sm:px-4 sm:pt-4">
-          <div className="mx-auto max-w-[1440px]">
+        <div
+          className={cn(
+            "sticky top-0 z-30 w-full px-3 pt-3 sm:px-4 sm:pt-3.5",
+            fullBleedMap && "pointer-events-none"
+          )}
+        >
+          <div className={cn("mx-auto max-w-[1440px]", fullBleedMap && "pointer-events-auto")}>
             <FloatingNavbar
               opaqueMode={opaqueMode}
               onToggleOpaqueMode={handleToggleOpaque}
@@ -92,10 +108,13 @@ export function AppShell({
 
         <main
           id="konten-utama"
-          className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-3 pb-4 pt-4 sm:px-4"
+          className={cn(
+            "relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-3 pb-3 pt-3 sm:px-4",
+            fullBleedMap && "pointer-events-none"
+          )}
         >
           <div className="flex flex-1 flex-col">{children}</div>
-          {spatialBackdrop ? (
+          {spatialBackdrop && !fullBleedMap ? (
             <div className="pointer-events-none mt-4 pt-1">
               <p className="inline-block rounded-xs bg-white/80 px-2.5 py-1 text-[12px] font-medium text-ink-secondary backdrop-blur-sm">
                 {attributionText}

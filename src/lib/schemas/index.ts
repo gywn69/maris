@@ -96,6 +96,7 @@ export const ExportQuerySchema = z.object({
   model: ModelSchema.default("SMR23"),
   category: ScreeningCategorySchema.optional(),
   priority: VerificationPrioritySchema.optional(),
+  unitId: UnitIdSchema.optional(),
 });
 
 export interface ScreeningCategoryMeta {

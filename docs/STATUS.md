@@ -1,22 +1,23 @@
 # Current status — 29 Nov 2026
-- **Phase 0**: APPROVED. **Phase 1**: APPROVED (`ab00b17` preserved). **Phase 2 (App Foundation, True Coastal Glass Tokens, Component Library, Responsive Indonesian Shell & Read-Only `/api/v1/*` API)**: COMPLETED. Next task: **Phase 3 (Peta Interaktif MapLibre GL JS Core Vertical Slice)** awaiting owner approval.
-- **Phase 1 Corrective Actions Verified**:
-  - Manifest/filesystem file counts reconciled without rerunning full ETL: `284` generated data artifacts + `1` versioned manifest (`285` in `public/datasets/research-snapshot-2026-11-27/`) + `1` root pointer (`286` total files in `public/datasets/`).
-  - Raster-to-vector alignment (`<= 9.2 m` / `< 1 px` envelope delta), MapLibre clockwise `[TL, TR, BR, BL]` corner ordering, `0` dirty transparent pixels (`633,662` nodata `alpha == 0`, `595/595` full 9 ha centroids `alpha == 255`), and unavailable Stage 5 layer notices verified and locked in `scripts/etl/test_golden.py`.
-  - Fresh Git clone bootstrap documented in `docs/BOOTSTRAP.md`.
-- **Phase 2 Architecture & Deliverables**:
-  - Stack: Next.js `15.3.4` App Router, React `19.1.0`, TypeScript `5.8.3` (`strict` + `noUncheckedIndexedAccess`), Tailwind CSS `3.4.17`, selective Radix UI primitives (`dialog`, `select`, `checkbox`, `tooltip`, `tabs`, `collapsible`, `slot`), `zod` `3.25.67`, `vitest` `3.2.4`, `playwright` + `@axe-core/playwright`, managed with `pnpm@12.23.0` (`pnpm-lock.yaml` + `pnpm-workspace.yaml` committed).
-  - Self-hosted fonts & brand: 6 WOFF2 files (`Plus Jakarta Sans` 400–700, `IBM Plex Mono` 400–500) + SIL OFL 1.1 licenses in `public/fonts/` (`0` external runtime requests); verbatim `Logo_SMR.png` (`316×377`) in `public/brand/Logo_SMR.png`.
-  - True Coastal Glass & UI Library: centralized tokens in `src/styles/tokens.css` & `src/styles/globals.css` (`#102F3A` / `#176B70` / `#58A68C` / `#B7D5CB` / `#F4F7F6` + live `Kontras Padat` `#F4F7F6` opaque fallback); 20 reusable components (`GlassSurface`, `FloatingNavbar`, `Button`, `IconButton`, `Select`, `SegmentedControl`, `Checkbox`, `Tooltip`, `Dialog`, `Sheet`, `AccessibleTabs`, `Metric`, `MapLegendItem`, `EvidenceStatus`, `EmptyState`, `ErrorState`, `UnavailableDataState`, `LoadingSkeleton`, `SourceMetadata`, `HelpTrigger`); Indonesian responsive `AppShell` (no global footer) and showcase over Sentinel-2 2026 imagery.
-  - Read-only Backend: `/api/v1/{manifest,summary,units,unit/[id],scenarios,scenarios/[id],economy,verification,export}` with Zod validation, path-traversal prevention, `null` preservation, CSV formula-injection escaping, `X-SMR-Dataset-Version` header, and `400/404/503` Indonesian JSON errors.
-- **Tests, Build & Visual/A11y Evidence**:
+- **Phase 0**: APPROVED. **Phase 1**: APPROVED (`ab00b17` preserved). **Phase 2**: APPROVED (`f3a77a9` preserved). **Phase 3 Section 0 Security Patch**: COMMITTED (`04afa0d` preserved). **Phase 3 (Peta Interaktif MapLibre GL JS Core Vertical Slice)**: COMPLETED. Next task: **Phase 4 (Analytical Pages: `/ringkasan`, `/analisis`, `/ekonomi`, `/verifikasi`, `/tentang`)** awaiting owner approval.
+- **Security Remediation (`04afa0d`)**:
+  - Upgraded `next` (`15.3.4` -> `15.5.29`), `eslint-config-next` (`15.5.29`), `react` & `react-dom` (`19.1.0` -> `19.3.1`), `zod` (`4.6.7`), `postcss` (`8.5.34`), `sharp` (`0.35.6`), `playwright` (`1.65.1`), `@axe-core/playwright` (`4.14.1`), `vitest` (`3.2.7`), plus `maplibre-gl` (`6.20.0`, `BSD-3-Clause`).
+  - `pnpm audit --prod` -> `No known vulnerabilities found` (`0` critical/high/moderate/low).
+- **Phase 3 Map Engine & Workspace Deliverables**:
+  - Replaced temporary `/peta` showcase (`coastal-glass-showcase.tsx` removed) with live full-viewport MapLibre GL JS workspace (`src/components/map/{smr-map-canvas,peta-workspace,peta-client-shell,evidence-inspector,no-webgl-fallback}.tsx`, `src/lib/geo/{map-style,workspace-state}.ts`, and static self-hosted Web Worker route `src/app/vendor/maplibre-gl-worker.mjs/route.ts`).
+  - Verified geographic alignment & nodata transparency: Sentinel-2 2025/2026 RGB & NIR + 2025–2026 ΔNDVI 10 m WebP overlays (`nearest` resampling, exterior `alpha == 0`), `792` (300 m) / `2,962` (150 m) / `225` (600 m) EPSG:32749-derived polygons, `pilot_aoi.geojson` boundary, `productive_assets.geojson`, and Stage 6F.3 150 m cross-scale sensitivity overlay.
+  - Spatial controls & URL sync: village (`ALL`, `Kuala Karang` = `291`, `Tanjung Bunga` = `501`), explicit analytical scale (`150`/`300`/`600` m, never altered by zoom; clears stale cross-scale unit with parent/child jump banner), protocol (`absolute`/`relative`), model (`SMR23`/`GMW23`/`CGMD23`), category filter (`28 / 144 / 260 / 36 / 324` baseline), Unit ID search, reset, and reload-safe URL query sync.
+  - Plain-language Indonesian `EvidenceInspector` + progressive technical disclosure (`Collapsible`): preserves Stage 6E.5 median NDVI vs Stage 6D mean NDVI, nominal raster ha vs clipped unit ha, `null` monetary semantics (`TB_300_980_33197`), `NOT_AUTHORIZED` (`792/792`), and selected-unit + filtered CSV exports (`/api/v1/export`).
+  - Synchronized Dual-Map Comparison (`swipe` with keyboard `<input type="range">` + `side_by_side`): Model Decision (`GMW23` vs `CGMD23` = `148 / 756` differing adequate units), Temporal Imagery (`2025` vs `2026`), and explicit `UnavailableDataState` for absent Stage 5 raw 30 m mangrove rasters. Evaluated `@maplibre/maplibre-gl-compare@0.5.0` (skipped: unmaintained CJS without TS types or accessible range input).
+  - Accessible paginated `NoWebglFallback` table (`?list=1` and automatic activation when WebGL context is unavailable) + mobile `< 1024px` bottom-sheet inspectors + `#F4F7F6` opaque accessibility mode.
+- **Tests, Build, Performance & Visual Evidence**:
   - `python tools/verify_package.py` -> `Bundled assets: 189; errors: 0` (PASS)
   - `.\.venv\Scripts\pytest.exe scripts/etl/test_golden.py -v` -> `14 passed` (PASS)
-  - `pnpm run typecheck` -> `0 errors` (PASS)
-  - `pnpm run lint` -> `0 errors, 0 warnings` (PASS)
-  - `pnpm run test` -> `3 test files, 14 passed` (PASS)
-  - `pnpm run build` -> `17/17 static & API routes compiled` (PASS)
-  - `node tests/e2e/verify-phase2-ui.mjs` -> screenshots captured at `1440×900` (glass + `#F4F7F6` opaque), `1024×768`, and `390×844` (viewport + bottom sheet); `0` external requests, `0` console errors, `0` automated `axe-core` violations across all 7 routes × 2 viewports (automated check only, not proof of full WCAG compliance).
+  - `pnpm audit --prod` -> `No known vulnerabilities found` (PASS)
+  - `pnpm run typecheck` -> `0 errors` (PASS); `pnpm run lint` -> `0 errors, 0 warnings` (PASS)
+  - `pnpm run test` -> `5 test files, 22 passed` (PASS)
+  - `pnpm run build` -> `18/18 static & API routes compiled`, `/peta` First Load JS `203 kB` gzipped (`30.7 kB` route + `103 kB` shared) (PASS)
+  - `node tests/e2e/verify-phase3-map.mjs` (Headless Chrome + WebGL on `127.0.0.1`, unthrottled): `PASS`; `0` external requests, `0` console errors, `0` `<footer>` elements, `0` automated `axe-core` violations (automated check only, not proof of full WCAG compliance); self-hosted fonts `76.5 KB`, Sentinel-2 RGB WebP `184.4 KB`, 300 m GeoJSON `1,006.4 KB` uncompressed (`6,519.3 KB` total uncompressed initial assets across 40 local requests); MapLibre `load` `259 ms` (`3,263 ms` cold nav-to-ready), category filter `152 ms`, unit select + inspector `299 ms`, model switch `368 ms`, `300 m -> 150 m` switch `508 ms`; 9 screenshots verified (`1440×900`, `1024×768`, `390×844` + 6 functional states).
 - **Open Blockers**:
-  - Stage 5 raw 30 m mangrove rasters and Stage 5C validated shoreline rates remain absent (unavailable states preserved).
-  - Independent thematic/field/hydrology/tenure/economic NPV validation remains **HOLD**; public deployment remains **BLOCKED** pending BIG/RBI licensing and GEOSAC 2027 originality clearance.
+  - Stage 5 raw 30 m mangrove rasters and Stage 5C validated shoreline rates remain absent (explicitly marked unavailable).
+  - Independent ecological/field/hydrology/tenure/economic NPV validation remains **HOLD**; public deployment remains **BLOCKED** pending BIG/RBI licensing and GEOSAC 2027 originality clearance.

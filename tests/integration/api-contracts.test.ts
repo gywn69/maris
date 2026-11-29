@@ -102,6 +102,15 @@ describe("Read-only /api/v1/* contracts", () => {
     expect(lines).toHaveLength(29); // 1 header + 28 asset-review rows
     expect(lines[0]).toContain("area_type");
     expect(csvText).toContain("clipped_unit_planar_epsg32749_ha");
+
+    const singleUnitExpReq = new NextRequest(
+      "http://localhost:3000/api/v1/export?source=units&scale=300&protocol=absolute&unitId=TB_300_980_33197"
+    );
+    const singleUnitExpRes = await getExport(singleUnitExpReq);
+    expect(singleUnitExpRes.status).toBe(200);
+    const singleCsvLines = (await singleUnitExpRes.text()).trim().split(/\r?\n/);
+    expect(singleCsvLines).toHaveLength(2);
+    expect(singleCsvLines[1]).toContain("TB_300_980_33197");
   });
 
   it("returns 503 DATASET_UNAVAILABLE when dataset directory does not exist", async () => {

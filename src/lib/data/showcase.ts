@@ -1,4 +1,3 @@
-import type { ShowcaseInitialData } from "@/components/layout/coastal-glass-showcase";
 import {
   DatasetUnavailableError,
   getDatasetManifest,
@@ -6,6 +5,40 @@ import {
   getSingleUnitDetail,
 } from "@/lib/data/repository";
 import type { ScreeningCategory, ScreeningModel } from "@/lib/schemas";
+
+export interface ShowcaseInitialData {
+  datasetVersion: string;
+  releaseDate: string;
+  totalAreaHa: number;
+  unitsByScale: Record<"150" | "300" | "600", number>;
+  modelCounts300m: Record<ScreeningModel, Record<ScreeningCategory, number>>;
+  unavailableLayers: Array<{
+    id: string;
+    label_id: string;
+    reason_id: string;
+  }>;
+  demoUnit: {
+    unit_id: string;
+    review_id: string;
+    desa: string;
+    area_ha: number;
+    verification_priority: string;
+    priority_label_id: string;
+    decision_reason_id: string;
+    verification_needed_id: string;
+    mang_gmw23_ha: number;
+    mang_cgmd23_ha: number;
+    perkebunan_rbi_ha: number;
+    perkebunan_rbi_mang_conflict23_ha: number;
+    mangrove_valid30_px: number;
+    grid_30m_px: number;
+    lbs_big_ha: number;
+    gross_idr_50: number | null;
+    ndvi_median_2025: number;
+    ndvi_median_2026: number;
+    ndvi_median_diff: number;
+  };
+}
 
 export async function loadShowcaseData(): Promise<ShowcaseInitialData | null> {
   try {

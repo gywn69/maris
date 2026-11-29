@@ -178,6 +178,20 @@
   }
 }
 
+/* Keep MapLibre metric scale bar unobstructed when left Coastal Glass panel is open */
+@media (min-width: 1024px) {
+  [data-left-open="true"] .maplibregl-ctrl-bottom-left {
+    left: 356px;
+    bottom: 24px;
+  }
+}
+@media (min-width: 1280px) {
+  [data-left-open="true"] .maplibregl-ctrl-bottom-left {
+    left: 372px;
+    bottom: 24px;
+  }
+}
+
 /* Respect reduced motion globally (Anti-Slop R-39) */
 @media (prefers-reduced-motion: reduce) {
   *,
