@@ -1,22 +1,22 @@
 # Current status — 29 Nov 2026
-- **Phase 0 (Audit & Plan)**: APPROVED. **Phase 1 (Offline ETL, Public Dataset Subset & Golden Tests)**: COMPLETED. Next task: **Phase 2 (UI Foundation, Coastal Glass Tokens, Self-Hosted Fonts, App Shell & Read-Only API)** awaiting owner approval.
-- **Research & Scientific Gates**: Stages 6B, 6C.2, 6C.3, 6D, 6E, 6E.5, 6F.1, 6F.2, 6F.3, 6G technical QC PASS (`189/189` bundled assets + `3/3` Stage 6B BigTIFFs verified by SHA-256). Independent accuracy validation, field verification, shoreline rate diagnostics (Stage 5C), hydrology, tenure, active land use, farmgate margins, local NPV/BCR, and avoided-loss estimates remain **HOLD**. `intervention_status = NOT_AUTHORIZED` on `792/792` units. Stage 6E.5 (`44/44` records) is a dependent visual crosscheck (`independent_verification = PENDING`).
-- **Approved Architecture & Decisions**:
-  - Python `.venv` (Python 3.13.15) with pinned geospatial stack (`geopandas==1.2.0`, `rasterio==1.5.2`, `pyogrio==0.13.0`, `fiona==1.10.1`, `shapely==2.2.0`, `pyproj==3.8.0`, `pandas==3.1.1`, `numpy==2.5.4`, `Pillow==13.0.0`, `pytest==9.2.0`, `affine==3.0.1`) in `scripts/etl/requirements.txt`.
-  - Stage 6B BigTIFF rasters resolved directly from `GEOSAC_SMR_STAGE6B_V2/` (with fallback to `data/research/SMR6B/`) without duplicating or mutating raw files.
-  - Authoritative planar areas (`EPSG:32749`) and frozen monetary values preserved at full float64 precision in JSON/GeoJSON; web geometry reprojected to `EPSG:4326` (`[lon, lat]`); rounding applied on UI display only.
-  - Package manager: `pnpm` (to be activated via `corepack` in Phase 2).
-  - Design: approved transparent `design/brand/Logo_SMR.png`, self-hosted `Plus Jakarta Sans` + `IBM Plex Mono`, Indonesian UI, True Coastal Glass (`#102F3A` / `#176B70` / `#58A68C` / `#B7D5CB` / `#F4F7F6`) with `#F4F7F6` opaque fallback, no global footer bar, 5-scene landing, 7-state action-driven tour.
-- **Phase 1 Deliverables & Changed Files**:
-  - `.gitignore`: added `/GEOSAC_SMR_STAGE6B_V2/` and `.pytest_cache/`.
-  - `scripts/etl/requirements.txt`: pinned Python geospatial dependencies.
-  - `scripts/etl/build_public_datasets.py`: deterministic offline ETL generating 284 versioned files (`82.51 MB` total; initial 300m map vector `1.09 MB` + Sentinel-2 2026 WebP overlay `184.4 KB`) under `public/datasets/research-snapshot-2026-11-27/` and `public/datasets/dataset_manifest.json`.
-  - `scripts/etl/test_golden.py`: 14 automated golden test suites covering source hashes, CRS, geometry validity, unique IDs, `2962/792/225` units, `6,181.677464 ha` area, `28/144/260/36/324` + `27 P1 / 1 P1B`, 6F.1 benchmark, 6F.2 `243` scenarios & `637/733` stability, 6F.3 `69.8303%` multiscale stability, 6G economics (`0.0000 IDR` formula error, `null` semantics, `k=0` undefined), 6E.5 `44` records & `TB_300_980_33197`, imagery bounds, and PII zero-check.
-- **Tests Run & Results**:
+- **Phase 0**: APPROVED. **Phase 1**: APPROVED (`ab00b17` preserved). **Phase 2 (App Foundation, True Coastal Glass Tokens, Component Library, Responsive Indonesian Shell & Read-Only `/api/v1/*` API)**: COMPLETED. Next task: **Phase 3 (Peta Interaktif MapLibre GL JS Core Vertical Slice)** awaiting owner approval.
+- **Phase 1 Corrective Actions Verified**:
+  - Manifest/filesystem file counts reconciled without rerunning full ETL: `284` generated data artifacts + `1` versioned manifest (`285` in `public/datasets/research-snapshot-2026-11-27/`) + `1` root pointer (`286` total files in `public/datasets/`).
+  - Raster-to-vector alignment (`<= 9.2 m` / `< 1 px` envelope delta), MapLibre clockwise `[TL, TR, BR, BL]` corner ordering, `0` dirty transparent pixels (`633,662` nodata `alpha == 0`, `595/595` full 9 ha centroids `alpha == 255`), and unavailable Stage 5 layer notices verified and locked in `scripts/etl/test_golden.py`.
+  - Fresh Git clone bootstrap documented in `docs/BOOTSTRAP.md`.
+- **Phase 2 Architecture & Deliverables**:
+  - Stack: Next.js `15.3.4` App Router, React `19.1.0`, TypeScript `5.8.3` (`strict` + `noUncheckedIndexedAccess`), Tailwind CSS `3.4.17`, selective Radix UI primitives (`dialog`, `select`, `checkbox`, `tooltip`, `tabs`, `collapsible`, `slot`), `zod` `3.25.67`, `vitest` `3.2.4`, `playwright` + `@axe-core/playwright`, managed with `pnpm@12.23.0` (`pnpm-lock.yaml` + `pnpm-workspace.yaml` committed).
+  - Self-hosted fonts & brand: 6 WOFF2 files (`Plus Jakarta Sans` 400–700, `IBM Plex Mono` 400–500) + SIL OFL 1.1 licenses in `public/fonts/` (`0` external runtime requests); verbatim `Logo_SMR.png` (`316×377`) in `public/brand/Logo_SMR.png`.
+  - True Coastal Glass & UI Library: centralized tokens in `src/styles/tokens.css` & `src/styles/globals.css` (`#102F3A` / `#176B70` / `#58A68C` / `#B7D5CB` / `#F4F7F6` + live `Kontras Padat` `#F4F7F6` opaque fallback); 20 reusable components (`GlassSurface`, `FloatingNavbar`, `Button`, `IconButton`, `Select`, `SegmentedControl`, `Checkbox`, `Tooltip`, `Dialog`, `Sheet`, `AccessibleTabs`, `Metric`, `MapLegendItem`, `EvidenceStatus`, `EmptyState`, `ErrorState`, `UnavailableDataState`, `LoadingSkeleton`, `SourceMetadata`, `HelpTrigger`); Indonesian responsive `AppShell` (no global footer) and showcase over Sentinel-2 2026 imagery.
+  - Read-only Backend: `/api/v1/{manifest,summary,units,unit/[id],scenarios,scenarios/[id],economy,verification,export}` with Zod validation, path-traversal prevention, `null` preservation, CSV formula-injection escaping, `X-SMR-Dataset-Version` header, and `400/404/503` Indonesian JSON errors.
+- **Tests, Build & Visual/A11y Evidence**:
   - `python tools/verify_package.py` -> `Bundled assets: 189; errors: 0` (PASS)
-  - `.\.venv\Scripts\python.exe scripts/etl/build_public_datasets.py` -> `284 files written` (PASS)
-  - `.\.venv\Scripts\pytest.exe scripts/etl/test_golden.py -v` -> `14 passed in 3.00s` (PASS)
-- **Open Blockers / Phase 2 Prerequisites**:
-  - Stage 5 raw 30 m mangrove rasters and Stage 5C validated shoreline rates are not in bundle (must render explicit unavailable states in UI).
-  - BIG/RBI (`SMR6C2`) redistribution review and GEOSAC 2027 originality rules restrict app to local/private demo until owner approves public deployment.
-  - Activate `pnpm` and bundle self-hosted WOFF2 fonts (`Plus Jakarta Sans`, `IBM Plex Mono`) + OFL licenses in Phase 2.
+  - `.\.venv\Scripts\pytest.exe scripts/etl/test_golden.py -v` -> `14 passed` (PASS)
+  - `pnpm run typecheck` -> `0 errors` (PASS)
+  - `pnpm run lint` -> `0 errors, 0 warnings` (PASS)
+  - `pnpm run test` -> `3 test files, 14 passed` (PASS)
+  - `pnpm run build` -> `17/17 static & API routes compiled` (PASS)
+  - `node tests/e2e/verify-phase2-ui.mjs` -> screenshots captured at `1440×900` (glass + `#F4F7F6` opaque), `1024×768`, and `390×844` (viewport + bottom sheet); `0` external requests, `0` console errors, `0` automated `axe-core` violations across all 7 routes × 2 viewports (automated check only, not proof of full WCAG compliance).
+- **Open Blockers**:
+  - Stage 5 raw 30 m mangrove rasters and Stage 5C validated shoreline rates remain absent (unavailable states preserved).
+  - Independent thematic/field/hydrology/tenure/economic NPV validation remains **HOLD**; public deployment remains **BLOCKED** pending BIG/RBI licensing and GEOSAC 2027 originality clearance.

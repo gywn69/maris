@@ -1,0 +1,196 @@
+import { type NextRequest, NextResponse } from "next/server";
+import {
+  getDatasetManifest,
+  getUnitsDetailMap,
+  getVerificationRegister,
+} from "@/lib/data/repository";
+import { handleApiError, searchParamsToObject } from "@/lib/data/api-response";
+import { serializeCsv } from "@/lib/formatters";
+import { ExportQuerySchema } from "@/lib/schemas";
+
+export async function GET(request: NextRequest) {
+  try {
+    const query = ExportQuerySchema.parse(searchParamsToObject(request.nextUrl.searchParams));
+    const manifest = await getDatasetManifest();
+
+    let headers: string[] = [];
+    const rows: Array<Record<string, unknown>> = [];
+    let filename = "";
+
+    if (query.source === "units") {
+      const detailsMap = await getUnitsDetailMap(query.scale, query.protocol);
+      headers = [
+        "dataset_version",
+        "unit_id",
+        "desa",
+        "scale_m",
+        "protocol",
+        "area_type",
+        "area_ha",
+        "adequate",
+        "model_selected",
+        "category_code",
+        "category_label_id",
+        "GMW23",
+        "CGMD23",
+        "SMR23",
+        "verification_priority",
+        "decision_route",
+        "intervention_status",
+        "lbs_big_ha",
+        "productive_union_ha",
+        "mangrove_valid30_px",
+        "mang_disagree23_nominal_ha",
+        "gross_idr_50_conditional",
+        "decision_reason_id",
+        "verification_needed_id",
+      ];
+
+      for (const rec of Object.values(detailsMap)) {
+        if (query.desa !== "ALL" && rec.desa !== query.desa) continue;
+        const selectedCat = String(rec[query.model] ?? "");
+        if (query.category && selectedCat !== query.category) continue;
+        const s6e = (rec.stage6e ?? {}) as Record<string, unknown>;
+        if (query.priority && s6e.verification_priority !== query.priority) continue;
+
+        const catLabels = (rec.category_labels_id ?? {}) as Record<string, string>;
+        const econ = (rec.economy_proxy ?? {}) as Record<string, unknown>;
+
+        rows.push({
+          dataset_version: manifest.dataset_version,
+          unit_id: rec.unit_id,
+          desa: rec.desa,
+          scale_m: query.scale,
+          protocol: query.protocol,
+          area_type: "clipped_unit_planar_epsg32749_ha",
+          area_ha: rec.area_ha,
+          adequate: rec.adequate,
+          model_selected: query.model,
+          category_code: selectedCat,
+          category_label_id: catLabels[query.model] ?? "",
+          GMW23: rec.GMW23,
+          CGMD23: rec.CGMD23,
+          SMR23: rec.SMR23,
+          verification_priority: s6e.verification_priority ?? null,
+          decision_route: s6e.decision_route ?? rec.decision_status ?? null,
+          intervention_status: rec.intervention_status,
+          lbs_big_ha: rec.lbs_big_ha,
+          productive_union_ha: rec.productive_union_ha,
+          mangrove_valid30_px: rec.mangrove_valid30_px,
+          mang_disagree23_nominal_ha: rec.mang_disagree23_ha,
+          gross_idr_50_conditional: econ.gross_idr_50 ?? null,
+          decision_reason_id: s6e.decision_reason_id ?? null,
+          verification_needed_id: s6e.verification_needed_id ?? null,
+        });
+      }
+      filename = `smr_units_${query.scale}m_${query.protocol}_${query.model}.csv`;
+    } else {
+      const register = await getVerificationRegister();
+      if (query.source === "verification_asset28") {
+        headers = [
+          "dataset_version",
+          "queue_scope",
+          "unit_id",
+          "desa",
+          "area_type",
+          "area_ha",
+          "productive_union_ha",
+          "lbs_big_ha",
+          "tambak_rbi_ha",
+          "perkebunan_rbi_ha",
+          "verification_priority",
+          "GMW23",
+          "CGMD23",
+          "SMR23",
+          "decision_route",
+          "intervention_status",
+          "decision_reason_id",
+          "verification_needed_id",
+        ];
+        for (const r of register.baseline_asset_review_28) {
+          if (query.desa !== "ALL" && r.desa !== query.desa) continue;
+          if (query.priority && r.verification_priority !== query.priority) continue;
+          rows.push({
+            dataset_version: manifest.dataset_version,
+            queue_scope: "STAGE6E_BASELINE_ASSET_REVIEW_28",
+            unit_id: r.unit_id,
+            desa: r.desa,
+            area_type: "clipped_unit_planar_epsg32749_ha",
+            area_ha: r.area_ha,
+            productive_union_ha: r.productive_union_ha,
+            lbs_big_ha: r.lbs_big_ha,
+            tambak_rbi_ha: r.tambak_rbi_ha,
+            perkebunan_rbi_ha: r.perkebunan_rbi_ha,
+            verification_priority: r.verification_priority,
+            GMW23: r.GMW23,
+            CGMD23: r.CGMD23,
+            SMR23: r.SMR23,
+            decision_route: r.decision_route,
+            intervention_status: r.intervention_status,
+            decision_reason_id: r.decision_reason_id,
+            verification_needed_id: r.verification_needed_id,
+          });
+        }
+        filename = "smr_prioritas_aset_28_300m.csv";
+      } else {
+        headers = [
+          "dataset_version",
+          "queue_scope",
+          "review_id",
+          "unit_id",
+          "desa",
+          "priority",
+          "sample_role",
+          "unit_area_ha",
+          "ndvi_median_2025",
+          "ndvi_median_2026",
+          "ndvi_median_difference",
+          "atlas_page",
+          "visual_review_status",
+          "independent_verification",
+          "decision_route_changed",
+          "visual_notes",
+          "followup",
+        ];
+        for (const r of register.visual_crosscheck_44) {
+          if (query.desa !== "ALL" && r.desa !== query.desa) continue;
+          if (query.priority && r.priority !== query.priority) continue;
+          rows.push({
+            dataset_version: manifest.dataset_version,
+            queue_scope: "STAGE6E5_DEPENDENT_VISUAL_CROSSCHECK_44",
+            review_id: r.review_id,
+            unit_id: r.unit_id,
+            desa: r.desa,
+            priority: r.priority,
+            sample_role: r.sample_role,
+            unit_area_ha: r.unit_area_ha,
+            ndvi_median_2025: r.ndvi_median_2025,
+            ndvi_median_2026: r.ndvi_median_2026,
+            ndvi_median_difference: r.ndvi_median_difference,
+            atlas_page: r.atlas_page,
+            visual_review_status: r.visual_review_status,
+            independent_verification: r.independent_verification,
+            decision_route_changed: r.decision_route_changed,
+            visual_notes: r.visual_notes,
+            followup: r.followup,
+          });
+        }
+        filename = "smr_pemeriksaan_visual_44_300m.csv";
+      }
+    }
+
+    const csvText = serializeCsv(headers, rows);
+    return new NextResponse(csvText, {
+      status: 200,
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "X-SMR-Dataset-Version": manifest.dataset_version,
+      },
+    });
+  } catch (err) {
+    return handleApiError(err);
+  }
+}

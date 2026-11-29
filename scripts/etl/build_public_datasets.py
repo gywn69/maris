@@ -1233,6 +1233,12 @@ def main() -> None:
             for name, path in tifs.items()
         },
         "generated_files_count": len(generated_files),
+        "manifest_files_paths": [
+            f"public/datasets/{dataset_version}/dataset_manifest.json",
+            "public/datasets/dataset_manifest.json",
+        ],
+        "version_dir_total_files": len(generated_files) + 1,
+        "public_datasets_total_files": len(generated_files) + 2,
         "generated_files_total_bytes": sum(f["bytes"] for f in generated_files),
         "generated_files": generated_files,
     }

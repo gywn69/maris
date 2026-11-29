@@ -1,0 +1,126 @@
+/* SMR True Coastal Glass — Semantic Design Tokens (Locked Identity) */
+
+:root {
+  /* 1. Brand Palette */
+  --smr-deep-ocean: #102f3a;
+  --smr-tidal-teal: #176b70;
+  --smr-tidal-teal-deep: #115559;
+  --smr-tidal-teal-hover: #13595d;
+  --smr-mangrove-green: #58a68c;
+  --smr-estuary-mist: #b7d5cb;
+  --smr-coastal-cloud: #f4f7f6;
+
+  /* 2. Contrast-Verified Text Hierarchy */
+  --smr-text-primary: #102f3a;
+  --smr-text-secondary: #244854;
+  --smr-text-muted: #3a5c66;
+  --smr-text-on-brand: #ffffff;
+
+  /* 3. Screening Category Tokens (Decision Screening, NOT Hazard/Risk) */
+  --smr-cat-asset: #a94343;
+  --smr-cat-asset-bg: #fcf1f1;
+  --smr-cat-asset-ink: #732424;
+
+  --smr-cat-habitat: #2d806c;
+  --smr-cat-habitat-bg: #eef7f4;
+  --smr-cat-habitat-ink: #195446;
+
+  --smr-cat-weak: #c99a43;
+  --smr-cat-weak-bg: #fcf7ec;
+  --smr-cat-weak-ink: #6e4e12;
+
+  --smr-cat-insufficient: #858c95;
+  --smr-cat-insufficient-bg: #f2f4f6;
+  --smr-cat-insufficient-ink: #3d444d;
+
+  --smr-cat-nosignal: #d8e1df;
+  --smr-cat-nosignal-border: #6e827e;
+  --smr-cat-nosignal-bg: #f4f7f6;
+  --smr-cat-nosignal-ink: #244854;
+
+  /* 4. Typography System */
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-display: clamp(2.125rem, 4.2vw, 4rem); /* 34px mobile -> 64px desktop (landing only) */
+  --text-page: clamp(1.5rem, 2.2vw, 1.875rem);  /* 24px - 30px */
+  --text-panel: 1.1875rem;                      /* 19px (18-20px target) */
+  --text-section: 0.9375rem;                    /* 15px (14-16px target) */
+  --text-body: 0.875rem;                        /* 14px */
+  --text-support: 0.8125rem;                    /* 13px (12-13px target) */
+  --text-metric: clamp(1.5rem, 2vw, 1.875rem);  /* 24px - 30px analytical metric */
+
+  /* 5. True Coastal Glass Material System */
+  --glass-saturate: 114%;
+
+  --glass-nav-bg: rgba(255, 255, 255, 0.68);
+  --glass-nav-blur: 22px;
+
+  --glass-control-bg: rgba(255, 255, 255, 0.62);
+  --glass-control-blur: 18px;
+
+  --glass-panel-bg: rgba(255, 255, 255, 0.64);
+  --glass-panel-blur: 24px;
+
+  --glass-inspector-bg: rgba(255, 255, 255, 0.76);
+  --glass-inspector-blur: 26px;
+
+  --glass-coachmark-bg: rgba(255, 255, 255, 0.96);
+  --glass-coachmark-blur: 20px;
+
+  /* Rim highlights, border transparency & depth */
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --glass-border-subtle: rgba(16, 47, 58, 0.12);
+  --glass-rim-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.86);
+
+  --glass-shadow-sm: 0 2px 8px rgba(16, 47, 58, 0.08), var(--glass-rim-highlight);
+  --glass-shadow-md: 0 8px 32px rgba(16, 47, 58, 0.10), 0 2px 8px rgba(16, 47, 58, 0.06), var(--glass-rim-highlight);
+  --glass-shadow-lg: 0 14px 40px rgba(16, 47, 58, 0.14), 0 4px 12px rgba(16, 47, 58, 0.08), var(--glass-rim-highlight);
+
+  /* Opaque Accessibility Fallback (#F4F7F6 Coastal Cloud) */
+  --glass-opaque-fallback: #f4f7f6;
+  --glass-opaque-elevated: #ffffff;
+  --glass-opaque-border: #9fc2b7;
+
+  /* 6. Shape & Touch Ergonomics */
+  --smr-radius-xs: 6px;
+  --smr-radius-sm: 10px;
+  --smr-radius-md: 13px;
+  --smr-radius-lg: 16px;
+  --smr-touch-min: 44px;
+
+  /* 7. Focus Ring */
+  --smr-focus-ring: #176b70;
+  --smr-focus-offset: 2px;
+}
+
+/* Explicit Opaque Accessibility Fallback: high-contrast OS setting or reduced transparency */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root {
+    --glass-nav-bg: var(--glass-opaque-fallback);
+    --glass-control-bg: var(--glass-opaque-elevated);
+    --glass-panel-bg: var(--glass-opaque-fallback);
+    --glass-inspector-bg: var(--glass-opaque-elevated);
+    --glass-coachmark-bg: var(--glass-opaque-elevated);
+    --glass-nav-blur: 0px;
+    --glass-control-blur: 0px;
+    --glass-panel-blur: 0px;
+    --glass-inspector-blur: 0px;
+    --glass-coachmark-blur: 0px;
+    --glass-border: var(--glass-opaque-border);
+  }
+}
+
+html[data-glass-mode="opaque"] {
+  --glass-nav-bg: var(--glass-opaque-fallback);
+  --glass-control-bg: var(--glass-opaque-elevated);
+  --glass-panel-bg: var(--glass-opaque-fallback);
+  --glass-inspector-bg: var(--glass-opaque-elevated);
+  --glass-coachmark-bg: var(--glass-opaque-elevated);
+  --glass-nav-blur: 0px;
+  --glass-control-blur: 0px;
+  --glass-panel-blur: 0px;
+  --glass-inspector-blur: 0px;
+  --glass-coachmark-blur: 0px;
+  --glass-border: var(--glass-opaque-border);
+}

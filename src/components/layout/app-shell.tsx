@@ -1,0 +1,109 @@
+"use client";
+
+import * as React from "react";
+import { FloatingNavbar } from "@/components/layout/floating-navbar";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
+
+export interface AppShellProps {
+  children: React.ReactNode;
+  spatialBackdrop?: boolean;
+  attributionText?: string;
+  className?: string;
+}
+
+/**
+ * Reusable Indonesian responsive shell for SMR.
+ * Intentionally omits any global footer or persistent bottom status bar per docs/DESIGN.md;
+ * retains compact, legible spatial attribution only when spatial imagery/map is displayed behind glass.
+ */
+export function AppShell({
+  children,
+  spatialBackdrop = false,
+  attributionText = "Sentinel-2 2026 komposit tahunan 10 m (dipotong pada wilayah kajian Teluk Pakedai) · GMW/CGMD 2023 · BIG/RBI",
+  className,
+}: AppShellProps) {
+  const [opaqueMode, setOpaqueMode] = React.useState(false);
+
+  React.useEffect(() => {
+    const saved = window.localStorage.getItem("smr-glass-mode");
+    if (saved === "opaque") {
+      setOpaqueMode(true);
+      document.documentElement.setAttribute("data-glass-mode", "opaque");
+    }
+  }, []);
+
+  const handleToggleOpaque = React.useCallback(() => {
+    setOpaqueMode((prev) => {
+      const next = !prev;
+      if (next) {
+        document.documentElement.setAttribute("data-glass-mode", "opaque");
+        window.localStorage.setItem("smr-glass-mode", "opaque");
+      } else {
+        document.documentElement.removeAttribute("data-glass-mode");
+        window.localStorage.removeItem("smr-glass-mode");
+      }
+      return next;
+    });
+  }, []);
+
+  return (
+    <TooltipProvider>
+      <div
+        className={cn(
+          "relative flex min-h-[100dvh] flex-col",
+          spatialBackdrop
+            ? "bg-[radial-gradient(ellipse_at_18%_20%,#b7d5cb_0%,transparent_54%),radial-gradient(ellipse_at_84%_76%,#8dbdb2_0%,transparent_58%),#d4e6e2]"
+            : "bg-cloud",
+          className
+        )}
+      >
+        <a
+          href="#konten-utama"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-tidal focus:px-4 focus:py-2.5 focus:font-semibold focus:text-white"
+        >
+          Lewati ke konten utama
+        </a>
+
+        {/* Real Sentinel-2 2026 study-area composite backdrop behind floating Coastal Glass surfaces */}
+        {spatialBackdrop ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden"
+          >
+            <img
+              src="/datasets/research-snapshot-2026-11-27/imagery/s2_2026_rgb.webp"
+              alt=""
+              width={776}
+              height={1613}
+              className="h-[94dvh] w-auto max-w-none select-none object-contain opacity-95 drop-shadow-[0_12px_32px_rgba(16,47,58,0.14)]"
+            />
+          </div>
+        ) : null}
+
+        <div className="sticky top-0 z-30 w-full px-3 pt-3 sm:px-4 sm:pt-4">
+          <div className="mx-auto max-w-[1440px]">
+            <FloatingNavbar
+              opaqueMode={opaqueMode}
+              onToggleOpaqueMode={handleToggleOpaque}
+            />
+          </div>
+        </div>
+
+        <main
+          id="konten-utama"
+          className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-3 pb-4 pt-4 sm:px-4"
+        >
+          <div className="flex flex-1 flex-col">{children}</div>
+          {spatialBackdrop ? (
+            <div className="pointer-events-none mt-4 pt-1">
+              <p className="inline-block rounded-xs bg-white/80 px-2.5 py-1 text-[12px] font-medium text-ink-secondary backdrop-blur-sm">
+                {attributionText}
+              </p>
+            </div>
+          ) : null}
+        </main>
+      </div>
+    </TooltipProvider>
+  );
+}

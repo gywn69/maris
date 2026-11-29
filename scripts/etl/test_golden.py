@@ -62,6 +62,15 @@ def test_source_immutability_and_manifest_hashes():
         with fp.open("rb") as s:
             assert hashlib.file_digest(s, "sha256").hexdigest() == gf["sha256"]
 
+    # Reconcile exact filesystem counts against manifest
+    actual_ver_files = [p for p in OUT_DIR.rglob("*") if p.is_file()]
+    actual_all_ds_files = [p for p in (ROOT / "public" / "datasets").rglob("*") if p.is_file()]
+    assert len(pub_manifest["generated_files"]) == 284
+    assert pub_manifest["version_dir_total_files"] == 285
+    assert pub_manifest["public_datasets_total_files"] == 286
+    assert len(actual_ver_files) == pub_manifest["version_dir_total_files"]
+    assert len(actual_all_ds_files) == pub_manifest["public_datasets_total_files"]
+
 
 @pytest.mark.parametrize(
     "scale_m,expected_total,expected_kk,expected_tb",
@@ -371,15 +380,35 @@ def test_stage6g_economy_formulas_nulls_and_scale_effect():
 
 
 def test_imagery_overlays_and_privacy_gate():
+    import numpy as np
+    from shapely.geometry import Point
+    from shapely.ops import unary_union
+
     manifest = load_json("dataset_manifest.json")
     overlays = manifest["available_layers"]["imagery_overlays"]
     expected_keys = {"s2_2026_rgb", "s2_2026_nir", "s2_2025_rgb", "s2_2025_nir", "s2_delta_ndvi_2025_2026"}
     assert set(overlays.keys()) == expected_keys
 
+    aoi_fc = load_json("reference/pilot_aoi.geojson")
+    aoi_union = unary_union([shape(f["geometry"]) for f in aoi_fc["features"]])
+    aoi_w, aoi_s, aoi_e, aoi_n = aoi_union.bounds
+
     for key, meta in overlays.items():
         west, south, east, north = meta["bounds"]
         assert 109.05 < west < east < 109.25
         assert -0.55 < south < north < -0.25
+        # Verify raster-to-vector envelope alignment within 0.0002 deg (~22 m)
+        assert abs(west - aoi_w) < 0.0002
+        assert abs(south - aoi_s) < 0.0002
+        assert abs(east - aoi_e) < 0.0002
+        assert abs(north - aoi_n) < 0.0002
+        # Verify MapLibre clockwise corner ordering: [TL, TR, BR, BL] = [[W,N], [E,N], [E,S], [W,S]]
+        assert meta["maplibre_coordinates"] == [
+            [west, north],
+            [east, north],
+            [east, south],
+            [west, south],
+        ]
         assert meta["valid_pixels"] > 500_000
         for ext in ("webp", "png"):
             img_path = OUT_DIR / "imagery" / f"{key}.{ext}"
@@ -387,6 +416,24 @@ def test_imagery_overlays_and_privacy_gate():
             with Image.open(img_path) as im:
                 assert im.mode == "RGBA"
                 assert im.size == (meta["width"], meta["height"])
+                if ext == "png" and key == "s2_2026_rgb":
+                    arr = np.array(im)
+                    h, w, _ = arr.shape
+                    # Clean nodata transparency: exterior pixels have alpha == 0 and RGB == 0
+                    assert int((arr[:, :, 3] == 0).sum()) > 600_000
+                    assert int(((arr[:, :, 3] == 0) & (arr[:, :, :3].sum(axis=2) > 0)).sum()) == 0
+                    # Check demo unit centroid hits valid opaque pixel
+                    details_300 = load_json("details/units_300m_absolute.json")
+                    lon, lat = details_300["TB_300_980_33197"]["centroid_wgs84"]
+                    col = int((lon - west) / (east - west) * w)
+                    row = int((north - lat) / (north - south) * h)
+                    assert int(arr[row, col, 3]) == 255
+                    # Check concave exterior point outside AOI hits alpha == 0
+                    ext_lon, ext_lat = east - 0.002, south + 0.002
+                    assert not aoi_union.contains(Point(ext_lon, ext_lat))
+                    ecol = int((ext_lon - west) / (east - west) * w)
+                    erow = int((north - ext_lat) / (north - south) * h)
+                    assert int(arr[erow, ecol, 3]) == 0
 
     # PII check on productive_assets.geojson
     prod = load_json("reference/productive_assets.geojson")
