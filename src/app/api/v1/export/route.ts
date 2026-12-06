@@ -1,7 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { ZodError, z } from "zod";
 import {
   getDatasetManifest,
   getEconomyContext,
+  getScenarioById,
   getUnitsDetailMap,
   getVerificationRegister,
 } from "@/lib/data/repository";
@@ -19,24 +21,50 @@ export async function GET(request: NextRequest) {
     let filename = "";
 
     if (query.source === "units") {
-      const detailsMap = await getUnitsDetailMap(query.scale, query.protocol);
+      if (query.scenario && query.scale !== 300) {
+        throw new ZodError([
+          {
+            code: z.ZodIssueCode.custom,
+            path: ["scenario"],
+            message: "Skenario sensitivitas Stage 6F.2 hanya tersedia pada skala 300 m.",
+          },
+        ]);
+      }
+
+      const [detailsMap, scenarioShard] = await Promise.all([
+        getUnitsDetailMap(query.scale, query.protocol),
+        query.scenario ? getScenarioById(query.scenario) : Promise.resolve(null),
+      ]);
+      const scenarioUnits = (scenarioShard?.units ?? null) as Record<
+        string,
+        {
+          adequate: boolean;
+          GMW23: string;
+          CGMD23: string;
+          SMR23: string;
+        }
+      > | null;
+
       headers = [
         "dataset_version",
         "unit_id",
         "desa",
         "scale_m",
         "protocol",
+        "scenario_id",
         "area_type",
         "area_ha",
         "adequate",
         "model_selected",
         "category_code",
         "category_label_id",
+        "baseline_SMR23",
         "GMW23",
         "CGMD23",
         "SMR23",
         "verification_priority",
         "decision_route",
+        "baseline_context_scope",
         "intervention_status",
         "lbs_big_ha",
         "productive_union_ha",
@@ -50,7 +78,18 @@ export async function GET(request: NextRequest) {
       for (const rec of Object.values(detailsMap)) {
         if (query.unitId && rec.unit_id !== query.unitId) continue;
         if (query.desa !== "ALL" && rec.desa !== query.desa) continue;
-        const selectedCat = String(rec[query.model] ?? "");
+        const uid = String(rec.unit_id ?? "");
+        const scOverride = scenarioUnits?.[uid] ?? null;
+        const effGmw = String(scOverride?.GMW23 ?? rec.GMW23 ?? "");
+        const effCgmd = String(scOverride?.CGMD23 ?? rec.CGMD23 ?? "");
+        const effSmr = String(scOverride?.SMR23 ?? rec.SMR23 ?? "");
+        const effAdequate = scOverride ? scOverride.adequate : rec.adequate;
+        const effByModel: Record<string, string> = {
+          GMW23: effGmw,
+          CGMD23: effCgmd,
+          SMR23: effSmr,
+        };
+        const selectedCat = effByModel[query.model] ?? effSmr;
         if (query.category && selectedCat !== query.category) continue;
         const s6e = (rec.stage6e ?? {}) as Record<string, unknown>;
         if (query.priority && s6e.verification_priority !== query.priority) continue;
@@ -64,17 +103,20 @@ export async function GET(request: NextRequest) {
           desa: rec.desa,
           scale_m: query.scale,
           protocol: query.protocol,
+          scenario_id: query.scenario ?? "S121_BASELINE",
           area_type: "clipped_unit_planar_epsg32749_ha",
           area_ha: rec.area_ha,
-          adequate: rec.adequate,
+          adequate: effAdequate,
           model_selected: query.model,
           category_code: selectedCat,
-          category_label_id: catLabels[query.model] ?? "",
-          GMW23: rec.GMW23,
-          CGMD23: rec.CGMD23,
-          SMR23: rec.SMR23,
+          category_label_id: query.scenario ? selectedCat : catLabels[query.model] ?? "",
+          baseline_SMR23: rec.SMR23,
+          GMW23: effGmw,
+          CGMD23: effCgmd,
+          SMR23: effSmr,
           verification_priority: s6e.verification_priority ?? null,
           decision_route: s6e.decision_route ?? rec.decision_status ?? null,
+          baseline_context_scope: query.scenario ? "BASELINE_S121_ONLY" : "MATCHES_BASELINE_S121",
           intervention_status: rec.intervention_status,
           lbs_big_ha: rec.lbs_big_ha,
           productive_union_ha: rec.productive_union_ha,
@@ -85,9 +127,10 @@ export async function GET(request: NextRequest) {
           verification_needed_id: s6e.verification_needed_id ?? null,
         });
       }
+      const scSuffix = query.scenario ? `_${query.scenario}` : "";
       filename = query.unitId
-        ? `smr_unit_${query.unitId}_${query.protocol}.csv`
-        : `smr_units_${query.scale}m_${query.protocol}_${query.model}.csv`;
+        ? `smr_unit_${query.unitId}_${query.protocol}${scSuffix}.csv`
+        : `smr_units_${query.scale}m_${query.protocol}_${query.model}${scSuffix}.csv`;
     } else if (query.source === "economy_context") {
       const economy = await getEconomyContext();
       headers = [

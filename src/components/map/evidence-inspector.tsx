@@ -26,6 +26,15 @@ import {
 } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
+export interface ActiveUnitScenarioContext {
+  id: string;
+  GMW23: ScreeningCategory;
+  CGMD23: ScreeningCategory;
+  SMR23: ScreeningCategory;
+  adequate: boolean;
+  changedVsBase: boolean;
+}
+
 export interface EvidenceInspectorProps {
   datasetVersion: string;
   releaseDate: string;
@@ -33,6 +42,7 @@ export interface EvidenceInspectorProps {
   scale: ScaleMeters;
   protocol: ProtocolType;
   activeModel: ScreeningModel;
+  activeScenario?: ActiveUnitScenarioContext | null;
   unitDetail: Record<string, unknown> | null;
   loading: boolean;
   error: string | null;
@@ -95,6 +105,7 @@ export function EvidenceInspector({
   scale,
   protocol,
   activeModel,
+  activeScenario = null,
   unitDetail,
   loading,
   error,
@@ -230,11 +241,25 @@ export function EvidenceInspector({
 
   const desa = String(unitDetail.desa ?? "");
   const areaHa = Number(unitDetail.area_ha ?? 0);
-  const adequate = Boolean(unitDetail.adequate);
-  const gmwCat = String(unitDetail.GMW23 ?? "NO_SIGNAL") as ScreeningCategory;
-  const cgmdCat = String(unitDetail.CGMD23 ?? "NO_SIGNAL") as ScreeningCategory;
-  const smrCat = String(unitDetail.SMR23 ?? "NO_SIGNAL") as ScreeningCategory;
-  const selectedCat = String(unitDetail[activeModel] ?? smrCat) as ScreeningCategory;
+  const adequate = Boolean(
+    activeScenario && scale === 300 ? activeScenario.adequate : unitDetail.adequate
+  );
+  const gmwCat = (
+    activeScenario && scale === 300 ? activeScenario.GMW23 : unitDetail.GMW23 ?? "NO_SIGNAL"
+  ) as ScreeningCategory;
+  const cgmdCat = (
+    activeScenario && scale === 300 ? activeScenario.CGMD23 : unitDetail.CGMD23 ?? "NO_SIGNAL"
+  ) as ScreeningCategory;
+  const smrCat = (
+    activeScenario && scale === 300 ? activeScenario.SMR23 : unitDetail.SMR23 ?? "NO_SIGNAL"
+  ) as ScreeningCategory;
+  const effectiveMap: Record<ScreeningModel, ScreeningCategory> = {
+    GMW23: gmwCat,
+    CGMD23: cgmdCat,
+    SMR23: smrCat,
+  };
+  const selectedCat = effectiveMap[activeModel] ?? smrCat;
+  const baselineSelectedCat = String(unitDetail[activeModel] ?? unitDetail.SMR23 ?? "NO_SIGNAL") as ScreeningCategory;
   const selectedCatMeta = SCREENING_CATEGORIES[selectedCat];
 
   const stage6e = (unitDetail.stage6e ?? null) as Record<string, string> | null;
@@ -267,7 +292,7 @@ export function EvidenceInspector({
 
   const selectedUnitExportHref = `/api/v1/export?source=units&scale=${scale}&protocol=${protocol}&model=${activeModel}&unitId=${encodeURIComponent(
     selectedUnitId
-  )}`;
+  )}${activeScenario && scale === 300 ? `&scenario=${encodeURIComponent(activeScenario.id)}` : ""}`;
 
   return (
     <div data-testid="evidence-inspector" className="space-y-4">
@@ -294,6 +319,36 @@ export function EvidenceInspector({
         </IconButton>
       </div>
 
+      {/* 0. Active Sensitivity Scenario Context Banner (when ?scenario=Sxxx is active at 300 m) */}
+      {activeScenario && scale === 300 ? (
+        <div
+          data-testid="inspector-scenario-banner"
+          className="rounded-md border border-tidal/35 bg-cloud px-3 py-2.5 text-[12px] leading-snug text-ink"
+        >
+          <div className="font-mono font-bold text-tidal-deep">
+            Skenario Sensitivitas {activeScenario.id}: {selectedCatMeta.labelId}
+          </div>
+          <p className="mt-1 text-ink-secondary">
+            {selectedCat !== baselineSelectedCat ? (
+              <>
+                Berubah dari baseline S121 ({" "}
+                <strong className="text-ink">
+                  {SCREENING_CATEGORIES[baselineSelectedCat].shortLabelId}
+                </strong>
+                {" "}→{" "}
+                <strong className="text-ink">{selectedCatMeta.shortLabelId}</strong>).
+              </>
+            ) : (
+              <>
+                Kategori sama dengan baseline S121 ({" "}
+                <strong className="text-ink">{selectedCatMeta.shortLabelId}</strong>).
+              </>
+            )}{" "}
+            Prioritas Stage 6E, audit visual Stage 6E.5, dan proksi ekonomi di bawah tetap merujuk <strong>Konteks Baseline (S121)</strong> karena tidak didefinisikan ulang per skenario.
+          </p>
+        </div>
+      ) : null}
+
       {/* 1. Prioritas pemeriksaan */}
       <EvidenceStatus
         tone={
@@ -303,7 +358,11 @@ export function EvidenceInspector({
               ? "habitat_priority"
               : "hold"
         }
-        label={priorityTitle}
+        label={
+          activeScenario && scale === 300 && stage6e
+            ? `${priorityTitle} · Konteks Baseline (S121)`
+            : priorityTitle
+        }
         detail={
           selectedCat === "NO_SIGNAL"
             ? "Tidak ada indikasi dalam skrining bukan berarti aman atau bebas pengaruh pesisir."
@@ -602,6 +661,7 @@ export function EvidenceInspector({
           <div className="border-t border-ocean/12 pt-3">
             <h4 className="font-bold text-ink">
               4. Konteks Aset Produktif &amp; Proksi Ekonomi Bersyarat
+              {activeScenario && scale === 300 ? " · Konteks Baseline (S121)" : ""}
             </h4>
             <dl className="mt-1.5 space-y-1">
               <div className="flex justify-between gap-2">

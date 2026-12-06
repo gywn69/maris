@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import {
   Columns2,
   Compass,
@@ -15,12 +14,16 @@ import {
   PanelLeftOpen,
   PanelRightClose,
   PanelRightOpen,
-  RotateCcw,
   Search,
   SlidersHorizontal,
   SplitSquareHorizontal,
 } from "lucide-react";
-import { EvidenceInspector } from "@/components/map/evidence-inspector";
+import {
+  EvidenceInspector,
+  type ActiveUnitScenarioContext,
+} from "@/components/map/evidence-inspector";
+import { LayerLegendPanel } from "@/components/map/layer-legend-panel";
+import { ScenarioBanner } from "@/components/map/scenario-banner";
 import {
   NoWebglFallback,
   type FallbackUnitRow,
@@ -37,20 +40,17 @@ import {
   type TourStepId,
 } from "@/lib/tour/tour-machine";
 import { Button, IconButton } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { GlassSurface } from "@/components/ui/glass-surface";
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
-import { MapLegendItem } from "@/components/ui/map-legend-item";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
   EmptyState,
   ErrorState,
-  UnavailableDataState,
 } from "@/components/ui/states";
 import { Tooltip } from "@/components/ui/tooltip";
-import { formatAreaHa, formatNumberId } from "@/lib/formatters";
+import { formatNumberId } from "@/lib/formatters";
 import { detectWebglSupport } from "@/lib/geo/map-style";
 import { useScenarioOverlay } from "@/lib/geo/use-scenario-overlay";
 import {
@@ -70,7 +70,6 @@ import {
   type ScaleMeters,
   type ScreeningCategory,
   type ScreeningModel,
-  type VillageFilter,
 } from "@/lib/schemas";
 
 const SmrMapCanvas = dynamic(
@@ -116,20 +115,6 @@ const MODEL_SELECT_OPTIONS = [
   { value: "GMW23", label: "Model GMW 2023" },
   { value: "CGMD23", label: "Model CGMD 2023" },
 ] as const;
-
-const VILLAGE_SELECT_OPTIONS = [
-  { value: "ALL", label: "Kedua Desa Pilot (Teluk Pakedai)" },
-  { value: "Kuala Karang", label: "Desa Kuala Karang" },
-  { value: "Tanjung Bunga", label: "Desa Tanjung Bunga" },
-] as const;
-
-const CATEGORY_ORDER: readonly ScreeningCategory[] = [
-  "ASSET_REVIEW",
-  "HABITAT_REVIEW",
-  "WEAK_REVIEW",
-  "INSUFFICIENT",
-  "NO_SIGNAL",
-];
 
 function computeGeometryBbox(coords: unknown): [number, number, number, number] | null {
   let minX = Infinity;
@@ -186,6 +171,12 @@ export function PetaWorkspace({
           suggestedUnit: null,
           suggestedRelation: null,
         }
+      : null
+  );
+
+  const [scenarioScaleNotice, setScenarioScaleNotice] = React.useState<string | null>(
+    initialParsed.scenarioScaleMismatch
+      ? `Skenario ${initialParsed.scenarioScaleMismatch} dinonaktifkan karena hanya berlaku pada skala baseline 300 m.`
       : null
   );
 
@@ -246,7 +237,11 @@ export function PetaWorkspace({
       const parsed = parseWorkspaceSearchParams(
         new URLSearchParams(window.location.search)
       );
-      setState(parsed.state);
+      const nextSerialized = serializeWorkspaceSearchParams(parsed.state);
+      const initialSerialized = serializeWorkspaceSearchParams(initialParsed.state);
+      if (nextSerialized !== initialSerialized) {
+        setState(parsed.state);
+      }
       activeUnit = parsed.state.unit;
       if (parsed.state.unit) {
         setSearchInput(parsed.state.unit);
@@ -258,6 +253,11 @@ export function PetaWorkspace({
           suggestedUnit: null,
           suggestedRelation: null,
         });
+      }
+      if (parsed.scenarioScaleMismatch) {
+        setScenarioScaleNotice(
+          `Skenario ${parsed.scenarioScaleMismatch} dinonaktifkan karena hanya berlaku pada skala baseline 300 m.`
+        );
       }
       if (parsed.startTour) {
         preTourSnapshotRef.current = {
@@ -579,6 +579,12 @@ export function PetaWorkspace({
       setScaleChangeNotice(null);
     }
 
+    setScenarioScaleNotice(
+      state.scenario && nextScale !== 300
+        ? `Skenario ${state.scenario} dinonaktifkan karena hanya berlaku pada skala baseline 300 m.`
+        : null
+    );
+
     setSearchInput("");
     setSearchError(null);
     setState((prev) => ({
@@ -619,6 +625,26 @@ export function PetaWorkspace({
     }));
   };
 
+  const activeUnitScenario = React.useMemo<ActiveUnitScenarioContext | null>(() => {
+    if (!state.scenario || state.scale !== 300 || !state.unit || !effectiveUnitsGeoJson) {
+      return null;
+    }
+    const feat = effectiveUnitsGeoJson.features.find(
+      (f) => String(f.properties.unit_id ?? f.id) === state.unit
+    );
+    if (!feat || typeof feat.properties.scenario_id !== "string") {
+      return null;
+    }
+    return {
+      id: feat.properties.scenario_id,
+      GMW23: feat.properties.GMW23 as ScreeningCategory,
+      CGMD23: feat.properties.CGMD23 as ScreeningCategory,
+      SMR23: feat.properties.SMR23 as ScreeningCategory,
+      adequate: Boolean(feat.properties.adequate),
+      changedVsBase: Boolean(feat.properties.scenario_changed_vs_base),
+    };
+  }, [state.scenario, state.scale, state.unit, effectiveUnitsGeoJson]);
+
   const filteredExportHref = React.useMemo(() => {
     const sp = new URLSearchParams({
       source: "units",
@@ -630,8 +656,11 @@ export function PetaWorkspace({
     if (state.category) {
       sp.set("category", state.category);
     }
+    if (state.scenario && state.scale === 300) {
+      sp.set("scenario", state.scenario);
+    }
     return `/api/v1/export?${sp.toString()}`;
-  }, [state.scale, state.protocol, state.desa, state.model, state.category]);
+  }, [state.scale, state.protocol, state.desa, state.model, state.category, state.scenario]);
 
   const lastStepDirectionRef = React.useRef<"forward" | "back">("forward");
 
@@ -648,6 +677,9 @@ export function PetaWorkspace({
           setRightOpen(true);
           setMobileLayersOpen(false);
           setMobileInspectorOpen(false);
+          setState((prev) =>
+            prev.scenario ? { ...prev, scenario: null } : prev
+          );
           break;
         case "step1_layer":
           setLeftOpen(true);
@@ -660,6 +692,7 @@ export function PetaWorkspace({
             desa: "ALL",
             category: null,
             compare: false,
+            scenario: null,
             showScreeningGrid:
               direction === "forward" ? false : prev.showScreeningGrid,
           }));
@@ -924,227 +957,15 @@ export function PetaWorkspace({
     !webglAvailable || Boolean(mapRuntimeError) || state.fallbackList;
 
   const layerPanelContent = (
-    <div className="space-y-4">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <span className="text-support font-semibold text-tidal-deep">
-            Lapisan Peta &amp; Filter
-          </span>
-          <h2 className="mt-0.5 text-panel font-bold text-ink">
-            Kontrol Spasial
-          </h2>
-        </div>
-        <button
-          type="button"
-          onClick={handleResetAll}
-          className="inline-flex min-h-[36px] items-center gap-1 rounded-xs px-2 py-1 text-support font-semibold text-tidal-deep hover:bg-white/75"
-        >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Reset</span>
-        </button>
-      </div>
-
-      <div className="space-y-2.5 sm:hidden">
-        <Select
-          label="Model Keputusan Skrining"
-          value={state.model}
-          onValueChange={(v) =>
-            setState((prev) => ({ ...prev, model: v as ScreeningModel }))
-          }
-          options={MODEL_SELECT_OPTIONS}
-        />
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant={state.compare ? "primary" : "outline"}
-            size="sm"
-            aria-pressed={state.compare}
-            onClick={() =>
-              setState((prev) => ({ ...prev, compare: !prev.compare }))
-            }
-          >
-            <SplitSquareHorizontal className="h-4 w-4" aria-hidden="true" />
-            <span>Bandingkan</span>
-          </Button>
-          <Button
-            variant={state.fallbackList ? "primary" : "outline"}
-            size="sm"
-            aria-pressed={state.fallbackList}
-            onClick={() =>
-              setState((prev) => ({
-                ...prev,
-                fallbackList: !prev.fallbackList,
-              }))
-            }
-          >
-            <List className="h-4 w-4" aria-hidden="true" />
-            <span>Daftar Tabel</span>
-          </Button>
-        </div>
-      </div>
-
-      <Select
-        label="Desa Wilayah Kajian"
-        value={state.desa}
-        onValueChange={(v) =>
-          setState((prev) => ({ ...prev, desa: v as VillageFilter }))
-        }
-        options={VILLAGE_SELECT_OPTIONS}
-      />
-
-      {/* Interactive Category Legend (Above the fold for immediate visual orientation) */}
-      <div data-tour="category-legend" className="space-y-1.5 border-t border-ocean/12 pt-3">
-        <div className="flex items-center justify-between">
-          <span className="text-support font-bold text-ink">
-            Legenda Skrining ({state.scale} m)
-          </span>
-          {state.category ? (
-            <button
-              type="button"
-              onClick={() => setState((prev) => ({ ...prev, category: null }))}
-              className="text-support font-semibold text-tidal-deep underline"
-            >
-              Semua kategori
-            </button>
-          ) : null}
-        </div>
-
-        {CATEGORY_ORDER.map((cat) => (
-          <MapLegendItem
-            key={cat}
-            category={cat}
-            count={derivedStats.counts[cat]}
-            active={state.category === cat}
-            onSelect={(c) =>
-              setState((prev) => ({
-                ...prev,
-                category: prev.category === c ? null : c,
-              }))
-            }
-          />
-        ))}
-
-        <div className="rounded-sm bg-white/75 p-2.5 text-support leading-relaxed text-ink-secondary">
-          <strong className="font-mono text-ink">
-            {formatNumberId(derivedStats.villageUnitCount)} unit
-          </strong>{" "}
-          · {formatAreaHa(derivedStats.villageAreaHa)} ({state.scale} m,{" "}
-          {state.protocol === "absolute" ? "absolut" : "relatif"}).{" "}
-          <strong className="text-ink">
-            Tidak ada indikasi bukan berarti aman.
-          </strong>
-        </div>
-      </div>
-
-      <div className="space-y-2.5 border-t border-ocean/12 pt-3">
-        <Select
-          label="Lapisan Citra Satelit (Stage 6B)"
-          value={state.imagery}
-          onValueChange={(v) =>
-            setState((prev) => ({ ...prev, imagery: v as ImageryLayerKey }))
-          }
-          options={IMAGERY_OPTIONS_ID}
-        />
-
-        {state.imagery !== "none" ? (
-          <div className="space-y-1">
-            <div className="flex justify-between text-support">
-              <label htmlFor="slider-imagery-opacity" className="font-medium text-ink-secondary">
-                Opasitas citra satelit
-              </label>
-              <span className="font-mono text-ink">{state.imageryOpacity}%</span>
-            </div>
-            <input
-              id="slider-imagery-opacity"
-              type="range"
-              min={0}
-              max={100}
-              step={2}
-              value={state.imageryOpacity}
-              onChange={(e) =>
-                setState((prev) => ({
-                  ...prev,
-                  imageryOpacity: Number(e.target.value),
-                }))
-              }
-              className="h-5 w-full accent-tidal"
-            />
-          </div>
-        ) : null}
-      </div>
-
-      <div className="space-y-1.5 border-t border-ocean/12 pt-3">
-        <span className="text-support font-semibold text-ink-secondary">
-          Lapisan Analitis &amp; Referensi
-        </span>
-        <div data-tour="layer-screening-toggle">
-          <Checkbox
-            checked={state.showScreeningGrid}
-            onCheckedChange={(v) =>
-              setState((prev) => ({ ...prev, showScreeningGrid: v }))
-            }
-            label={`Grid keputusan ${state.scale} m (${formatNumberId(
-              derivedStats.villageUnitCount
-            )} unit)`}
-            description={MODEL_LABELS_ID[state.model].label}
-          />
-        </div>
-
-        {state.showScreeningGrid ? (
-          <div className="space-y-1 pb-1 pl-8">
-            <div className="flex justify-between text-support">
-              <label htmlFor="slider-grid-opacity" className="text-ink-secondary">
-                Opasitas warna kategori
-              </label>
-              <span className="font-mono text-ink">{state.gridOpacity}%</span>
-            </div>
-            <input
-              id="slider-grid-opacity"
-              type="range"
-              min={15}
-              max={95}
-              step={1}
-              value={state.gridOpacity}
-              onChange={(e) =>
-                setState((prev) => ({
-                  ...prev,
-                  gridOpacity: Number(e.target.value),
-                }))
-              }
-              className="h-5 w-full accent-tidal"
-            />
-          </div>
-        ) : null}
-
-        <Checkbox
-          checked={state.showProductiveAssets}
-          onCheckedChange={(v) =>
-            setState((prev) => ({ ...prev, showProductiveAssets: v }))
-          }
-          label="Poligon aset & sungai (BIG/RBI)"
-          description="LBS sawah, tambak, perkebunan, permukiman, sungai"
-        />
-
-        <Checkbox
-          checked={state.showScaleOverlay}
-          onCheckedChange={(v) =>
-            setState((prev) => ({ ...prev, showScaleOverlay: v }))
-          }
-          label="Overlay sensitivitas skala (150 m)"
-          description="Garis merah menandai area yang berubah kategori lintas 150/300/600 m"
-        />
-      </div>
-
-      {/* Explicit Unavailable Stage 5 Layers */}
-      <div className="space-y-2 border-t border-ocean/12 pt-3">
-        {bootstrap.unavailableLayers.map((u) => (
-          <UnavailableDataState
-            key={u.id}
-            layerName={u.label_id}
-            reason={u.reason_id}
-          />
-        ))}
-      </div>
-    </div>
+    <LayerLegendPanel
+      state={state}
+      counts={derivedStats.counts}
+      villageUnitCount={derivedStats.villageUnitCount}
+      villageAreaHa={derivedStats.villageAreaHa}
+      unavailableLayers={bootstrap.unavailableLayers}
+      onUpdateState={setState}
+      onResetAll={handleResetAll}
+    />
   );
 
   const inspectorPanelContent = (
@@ -1155,6 +976,7 @@ export function PetaWorkspace({
       scale={state.scale}
       protocol={state.protocol}
       activeModel={state.model}
+      activeScenario={activeUnitScenario}
       unitDetail={unitDetail}
       loading={unitDetailLoading}
       error={unitDetailError}
@@ -1423,47 +1245,30 @@ export function PetaWorkspace({
 
         {/* Active Sensitivity Scenario Banner (?scenario=Sxxx on 300 m) */}
         {state.scenario && state.scale === 300 ? (
+          <ScenarioBanner
+            scenarioId={state.scenario}
+            overlay={scenarioOverlay}
+            onResetBaseline={() =>
+              setState((prev) => ({ ...prev, scenario: null }))
+            }
+          />
+        ) : null}
+
+        {scenarioScaleNotice ? (
           <GlassSurface
-            data-testid="scenario-active-banner"
+            role="status"
             variant="coachmark"
             radius="md"
-            className="pointer-events-auto flex max-w-2xl flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 text-support"
+            className="pointer-events-auto flex max-w-xl flex-wrap items-center justify-between gap-2 px-3.5 py-2 text-support text-ink"
           >
-            <div>
-              <span className="font-bold text-ink">
-                Skenario Sensitivitas Aktif:{" "}
-                <span className="font-mono text-tidal-deep">{state.scenario}</span>
-              </span>
-              {scenarioOverlay.scenarioLoading ? (
-                <span className="ml-2 text-ink-secondary">Memuat skenario...</span>
-              ) : scenarioOverlay.scenarioError ? (
-                <span className="ml-2 text-[#732424]">{scenarioOverlay.scenarioError}</span>
-              ) : scenarioOverlay.scenarioParams ? (
-                <span className="ml-2 font-mono text-[12px] text-ink-secondary">
-                  min_px={scenarioOverlay.scenarioParams.min_pixels} · fraksi={Math.round(scenarioOverlay.scenarioParams.fraction * 100)}% · agr={Math.round(scenarioOverlay.scenarioParams.agreement * 100)}% · {scenarioOverlay.scenarioParams.temporal} ·{" "}
-                  <strong className="text-ink">
-                    {formatNumberId(scenarioOverlay.scenarioChangedCount)} unit SMR berubah
-                  </strong>
-                  {scenarioOverlay.scenarioChangedAreaHa !== null
-                    ? ` (${formatAreaHa(scenarioOverlay.scenarioChangedAreaHa)})`
-                    : ""}
-                </span>
-              ) : null}
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Button variant="outline" size="sm" asChild>
-                <Link href={`/analisis?tab=sensitivitas&scenario=${state.scenario}`}>
-                  <span>Kembali ke Analisis</span>
-                </Link>
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setState((prev) => ({ ...prev, scenario: null }))}
-              >
-                Reset Baseline (S121)
-              </Button>
-            </div>
+            <span>{scenarioScaleNotice}</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setScenarioScaleNotice(null)}
+            >
+              Tutup
+            </Button>
           </GlassSurface>
         ) : null}
 

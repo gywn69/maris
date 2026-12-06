@@ -99,6 +99,7 @@ export const ExportQuerySchema = z.object({
   category: ScreeningCategorySchema.optional(),
   priority: VerificationPrioritySchema.optional(),
   unitId: UnitIdSchema.optional(),
+  scenario: ScenarioIdSchema.optional(),
 });
 
 export interface ScreeningCategoryMeta {

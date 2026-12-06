@@ -139,6 +139,8 @@ function SingleMapPane({
   const loadedRef = React.useRef(false);
   const hoveredIdRef = React.useRef<string | null>(null);
   const applyingSyncRef = React.useRef(false);
+  const productiveLoadedRef = React.useRef(false);
+  const scaleOverlayLoadedProtocolRef = React.useRef<ProtocolType | null>(null);
 
   const onSelectRef = React.useRef(onSelectUnit);
   onSelectRef.current = onSelectUnit;
@@ -247,10 +249,13 @@ function SingleMapPane({
         });
       }
 
-      // Productive & hydrological reference polygons
+      // Productive & hydrological reference polygons (lazy-loaded on toggle to save initial transfer & parsing)
+      productiveLoadedRef.current = showProductiveAssets;
       map.addSource("smr-productive", {
         type: "geojson",
-        data: `/datasets/${datasetVersion}/reference/productive_assets.geojson`,
+        data: showProductiveAssets
+          ? `/datasets/${datasetVersion}/reference/productive_assets.geojson`
+          : { type: "FeatureCollection", features: [] },
       });
       map.addLayer({
         id: "smr-productive-fill",
@@ -301,10 +306,13 @@ function SingleMapPane({
         },
       });
 
-      // Stage 6F.3 150m cross-scale sensitivity overlay
+      // Stage 6F.3 150m cross-scale sensitivity overlay (lazy-loaded when toggled on)
+      scaleOverlayLoadedProtocolRef.current = showScaleOverlay ? protocol : null;
       map.addSource("smr-scale-overlay", {
         type: "geojson",
-        data: `/datasets/${datasetVersion}/units/150m/${protocol}_overlay.geojson`,
+        data: showScaleOverlay
+          ? `/datasets/${datasetVersion}/units/150m/${protocol}_overlay.geojson`
+          : { type: "FeatureCollection", features: [] },
       });
       map.addLayer({
         id: "smr-scale-overlay-line",
@@ -570,15 +578,22 @@ function SingleMapPane({
     }
   }, [unitsGeoJson]);
 
-  // Update scale overlay protocol source
+  // Lazily load / update scale overlay protocol source only when visible
   React.useEffect(() => {
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
     const ovSrc = map.getSource("smr-scale-overlay") as GeoJSONSource | undefined;
-    if (ovSrc) {
-      ovSrc.setData(`/datasets/${datasetVersion}/units/150m/${protocol}_overlay.geojson`);
+    if (
+      ovSrc &&
+      showScaleOverlay &&
+      scaleOverlayLoadedProtocolRef.current !== protocol
+    ) {
+      scaleOverlayLoadedProtocolRef.current = protocol;
+      ovSrc.setData(
+        `/datasets/${datasetVersion}/units/150m/${protocol}_overlay.geojson`
+      );
     }
-  }, [datasetVersion, protocol]);
+  }, [datasetVersion, protocol, showScaleOverlay]);
 
   // Update model color expression, village/category filter, visibility & grid opacity
   React.useEffect(() => {
@@ -646,11 +661,18 @@ function SingleMapPane({
     map.setPaintProperty("smr-imagery-layer", "raster-opacity", imageryOpacity / 100);
   }, [imageryKey, imageryOpacity, imageryOverlays]);
 
-  // Update optional overlays visibility
+  // Update optional overlays visibility & lazy-load productive polygons when enabled
   React.useEffect(() => {
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
     const prodVis = showProductiveAssets ? "visible" : "none";
+    if (showProductiveAssets && !productiveLoadedRef.current) {
+      const prodSrc = map.getSource("smr-productive") as GeoJSONSource | undefined;
+      if (prodSrc) {
+        productiveLoadedRef.current = true;
+        prodSrc.setData(`/datasets/${datasetVersion}/reference/productive_assets.geojson`);
+      }
+    }
     if (map.getLayer("smr-productive-fill")) {
       map.setLayoutProperty("smr-productive-fill", "visibility", prodVis);
       map.setLayoutProperty("smr-productive-line", "visibility", prodVis);
@@ -662,7 +684,7 @@ function SingleMapPane({
         showScaleOverlay ? "visible" : "none"
       );
     }
-  }, [showProductiveAssets, showScaleOverlay]);
+  }, [datasetVersion, showProductiveAssets, showScaleOverlay]);
 
   // Update selected unit outline filter
   React.useEffect(() => {

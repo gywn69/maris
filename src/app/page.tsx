@@ -14,7 +14,12 @@ export default async function HomePage() {
   }
 
   if (data?.imagery2026RgbUrl) {
-    preload(data.imagery2026RgbUrl, { as: "image", fetchPriority: "high" });
+    preload(data.imagery2026RgbUrl, {
+      as: "image",
+      imageSrcSet: `${data.imagery2026RgbMobileUrl} 360w, ${data.imagery2026RgbUrl} 776w`,
+      imageSizes: "(max-width: 640px) 260px, 340px",
+      fetchPriority: "high",
+    });
   }
 
   return (

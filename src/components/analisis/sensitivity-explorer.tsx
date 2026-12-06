@@ -292,7 +292,8 @@ export function SensitivityExplorer({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="text-support font-bold text-ink">
-                1. Minimum Piksel Valid 30 m (`min_pixels`)
+                1. Minimum Piksel Valid 30 m (
+                <span className="font-mono text-[12px]">min_pixels</span>)
               </span>
               <span className="font-mono text-[12px] text-tidal-deep">
                 Baseline: 10
@@ -318,7 +319,8 @@ export function SensitivityExplorer({
           <div className="space-y-1.5 rounded-md border border-ocean/12 bg-cloud/60 p-3">
             <div className="flex flex-wrap items-center justify-between gap-1">
               <span className="text-support font-bold text-ink">
-                2. Cakupan Pengamatan (`coverage`)
+                2. Cakupan Pengamatan (
+                <span className="font-mono text-[12px]">coverage</span>)
               </span>
               <span className="rounded-xs bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-ink-secondary">
                 Inert pada data amatan
@@ -343,7 +345,8 @@ export function SensitivityExplorer({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="text-support font-bold text-ink">
-                3. Fraksi Habitat Mangrove (`fraction`)
+                3. Fraksi Habitat Mangrove (
+                <span className="font-mono text-[12px]">fraction</span>)
               </span>
               <span className="font-mono text-[12px] text-tidal-deep">
                 Baseline: 20%
@@ -368,7 +371,8 @@ export function SensitivityExplorer({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="text-support font-bold text-ink">
-                4. Ambang Kesepakatan Model (`agreement`)
+                4. Ambang Kesepakatan Model (
+                <span className="font-mono text-[12px]">agreement</span>)
               </span>
               <span className="font-mono text-[12px] text-tidal-deep">
                 Baseline: 80%
@@ -393,7 +397,8 @@ export function SensitivityExplorer({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="text-support font-bold text-ink">
-                5. Gerbang Temporal GMW 2025 (`temporal`)
+                5. Gerbang Temporal GMW 2025 (
+                <span className="font-mono text-[12px]">temporal</span>)
               </span>
             </div>
             <SegmentedControl

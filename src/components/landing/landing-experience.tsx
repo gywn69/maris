@@ -255,6 +255,8 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
             >
               <img
                 src={data.imagery2026RgbUrl}
+                srcSet={`${data.imagery2026RgbMobileUrl} 360w, ${data.imagery2026RgbUrl} 776w`}
+                sizes="(max-width: 640px) 260px, 340px"
                 alt="Komposit tahunan Sentinel-2 2026 10 m wilayah kajian Desa Kuala Karang dan Tanjung Bunga di Teluk Pakedai"
                 width={776}
                 height={1613}

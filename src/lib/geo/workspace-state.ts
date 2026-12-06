@@ -124,7 +124,12 @@ export function isValidImageryKey(val: string | null | undefined): val is Imager
 
 export function parseWorkspaceSearchParams(
   params: URLSearchParams | Record<string, string | string[] | undefined>
-): { state: MapWorkspaceState; scaleMismatchUnit: string | null; startTour: boolean } {
+): {
+  state: MapWorkspaceState;
+  scaleMismatchUnit: string | null;
+  scenarioScaleMismatch: string | null;
+  startTour: boolean;
+} {
   const getParam = (key: string): string | undefined => {
     if (params instanceof URLSearchParams) {
       return params.get(key) ?? undefined;
@@ -192,9 +197,11 @@ export function parseWorkspaceSearchParams(
 
   const scRes = ScenarioIdSchema.safeParse(getParam("scenario"));
   const scenario = scale === 300 && scRes.success ? scRes.data : null;
+  const scenarioScaleMismatch = scale !== 300 && scRes.success ? scRes.data : null;
 
   return {
     scaleMismatchUnit,
+    scenarioScaleMismatch,
     startTour,
     state: {
       ...DEFAULT_WORKSPACE_STATE,

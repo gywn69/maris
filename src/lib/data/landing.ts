@@ -3,21 +3,13 @@ import {
   getPilotSummary,
   getUnitsGeoJson,
 } from "@/lib/data/repository";
+import {
+  LANDING_CATEGORY_INDEX,
+  type CompactLandingSvgCell,
+} from "@/lib/geo/landing-grid-types";
 import type { ScreeningCategory } from "@/lib/schemas";
 
-export interface LandingSvgCell {
-  id: string;
-  /** Compact axis-aligned rect `[x, y, width, height]` for uniform 300 m grid cells */
-  r?: [number, number, number, number];
-  /** Full SVG path only for clipped irregular boundary cells */
-  d?: string;
-  gmw23: ScreeningCategory;
-  cgmd23: ScreeningCategory;
-  smr23: ScreeningCategory;
-  hasMangrove23: boolean;
-  hasDisagreement23: boolean;
-  hasProductiveAsset: boolean;
-}
+export { LANDING_CATEGORY_INDEX, type CompactLandingSvgCell };
 
 export interface LandingCategoryStat {
   category: ScreeningCategory;
@@ -31,6 +23,7 @@ export interface LandingPageData {
   datasetVersion: string;
   releaseDate: string;
   imagery2026RgbUrl: string;
+  imagery2026RgbMobileUrl: string;
   totalAreaHa: number;
   totalUnits: number;
   adequateUnits: number;
@@ -43,7 +36,7 @@ export interface LandingPageData {
   categoriesSmr23: Record<ScreeningCategory, number>;
   categoryStatsAll: LandingCategoryStat[];
   svgViewBox: string;
-  cells: LandingSvgCell[];
+  cells: CompactLandingSvgCell[];
 }
 
 function collectLonLatRings(geometry: { type: string; coordinates: unknown }): number[][][] {
@@ -212,7 +205,11 @@ export async function loadLandingData(): Promise<LandingPageData> {
 
   const { viewBox, geomById } = projectToSvgPaths(geojson.features);
 
-  const cells: LandingSvgCell[] = geojson.features.map((feat) => {
+  const catIndexMap = new Map<string, number>(
+    LANDING_CATEGORY_INDEX.map((c, idx) => [c, idx])
+  );
+
+  const cells: CompactLandingSvgCell[] = geojson.features.map((feat) => {
     const p = feat.properties;
     const mangGmw = Number(p.mang_gmw23_ha ?? 0);
     const mangCgmd = Number(p.mang_cgmd23_ha ?? 0);
@@ -220,16 +217,18 @@ export async function loadLandingData(): Promise<LandingPageData> {
     const prodUnion = Number(p.productive_union_ha ?? 0);
     const geom = geomById.get(feat.id);
 
-    return {
-      id: feat.id,
-      ...(geom?.r ? { r: geom.r } : { d: geom?.d ?? "" }),
-      gmw23: p.GMW23 as ScreeningCategory,
-      cgmd23: p.CGMD23 as ScreeningCategory,
-      smr23: p.SMR23 as ScreeningCategory,
-      hasMangrove23: mangGmw > 0 || mangCgmd > 0,
-      hasDisagreement23: mangDisagree > 0,
-      hasProductiveAsset: prodUnion > 0,
-    };
+    const flags =
+      (mangGmw > 0 || mangCgmd > 0 ? 1 : 0) |
+      (mangDisagree > 0 ? 2 : 0) |
+      (prodUnion > 0 ? 4 : 0);
+
+    return [
+      geom?.r ?? geom?.d ?? "",
+      catIndexMap.get(String(p.GMW23)) ?? 4,
+      catIndexMap.get(String(p.CGMD23)) ?? 4,
+      catIndexMap.get(String(p.SMR23)) ?? 4,
+      flags,
+    ];
   });
 
   const s2Rgb = manifest.available_layers.imagery_overlays.s2_2026_rgb;
@@ -239,6 +238,7 @@ export async function loadLandingData(): Promise<LandingPageData> {
     releaseDate: manifest.release_date,
     imagery2026RgbUrl:
       s2Rgb?.webp_url ?? `/datasets/${manifest.dataset_version}/imagery/s2_2026_rgb.webp`,
+    imagery2026RgbMobileUrl: "/imagery/s2_2026_rgb_mobile.webp",
     totalAreaHa: pilotScope.total_area_ha,
     totalUnits: baseline.total_units,
     adequateUnits: baseline.adequate_units,

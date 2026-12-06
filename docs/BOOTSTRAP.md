@@ -20,19 +20,21 @@ python tools/verify_package.py
 Expected output: `Bundled assets: 189; errors: 0`.
 
 ## 3. Set Up Python `.venv` and Generate Public Datasets
-Create the virtual environment, install pinned geospatial packages, build the versioned web dataset (`public/datasets/research-snapshot-2026-11-27/`), and run the golden test suite:
+Create the virtual environment, install pinned geospatial packages, build the versioned web dataset (`public/datasets/research-snapshot-2026-11-27/` + targeted canonical revision `research-snapshot-2026-11-27-r2/`), generate the 360 px mobile landing derivative (`public/imagery/s2_2026_rgb_mobile.webp`), and run the golden test suite:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\pip.exe install -r scripts/etl/requirements.txt
-.\.venv\Scripts\python.exe scripts/etl/build_public_datasets.py
+.\.venv\Scripts\python.exe scripts/etl/build_public_datasets.py --targeted-revision-from research-snapshot-2026-11-27 --output-version research-snapshot-2026-11-27-r2
+.\.venv\Scripts\python.exe scripts/etl/generate_mobile_hero_derivative.py
 .\.venv\Scripts\pytest.exe scripts/etl/test_golden.py -v
 ```
 
 Expected file inventory in `public/datasets/`:
-- `284` generated spatial, analytical, verification, economic, and raster overlay files listed in `generated_files`.
-- `1` versioned manifest (`public/datasets/research-snapshot-2026-11-27/dataset_manifest.json`) -> `285` files in the version directory.
-- `1` active manifest pointer (`public/datasets/dataset_manifest.json`) -> `286` total files under `public/datasets/`.
+- Preserved initial snapshot: `research-snapshot-2026-11-27/` (`284` generated files + `1` manifest = `285` files).
+- Active snapshot (`src/lib/data/version.ts`): `research-snapshot-2026-11-27-r2/` (`284` generated files + `1` manifest = `285` files).
+- `1` active manifest pointer (`public/datasets/dataset_manifest.json`) -> `571` total files under `public/datasets/`.
+- Optional deployment staging (excludes archived snapshots): `python scripts/etl/prepare_active_snapshot_dist.py --dry-run`.
 
 ## 4. Install Frontend Dependencies & Run Checks
 ```powershell

@@ -49,15 +49,23 @@ export function useScrollScene(
     if (typeof window === "undefined") return;
 
     const updateViewport = () => {
-      setIsDesktop(window.innerWidth >= 1024);
+      setIsDesktop((prev) => {
+        const next = window.innerWidth >= 1024;
+        return prev === next ? prev : next;
+      });
     };
     updateViewport();
+    window.addEventListener("resize", updateViewport, { passive: true });
+    return () => window.removeEventListener("resize", updateViewport);
+  }, []);
 
-    if (reducedMotion) {
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    if (reducedMotion || !isDesktop) {
       setScrollY(0);
       setClosingDelta(0);
-      window.addEventListener("resize", updateViewport, { passive: true });
-      return () => window.removeEventListener("resize", updateViewport);
+      return;
     }
 
     let rafId: number | null = null;
@@ -73,23 +81,20 @@ export function useScrollScene(
       }
     };
 
-    const onScrollOrResize = () => {
-      updateViewport();
+    const onScroll = () => {
       if (rafId === null) {
         rafId = window.requestAnimationFrame(measure);
       }
     };
 
     measure();
-    window.addEventListener("scroll", onScrollOrResize, { passive: true });
-    window.addEventListener("resize", onScrollOrResize, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", onScrollOrResize);
-      window.removeEventListener("resize", onScrollOrResize);
+      window.removeEventListener("scroll", onScroll);
     };
-  }, [reducedMotion, closingRef]);
+  }, [reducedMotion, isDesktop, closingRef]);
 
   const parallaxActive = !reducedMotion && isDesktop;
   const clampedHeroScroll = Math.min(scrollY, 720);
