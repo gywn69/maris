@@ -4,6 +4,7 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 import {
   Columns2,
+  Compass,
   Download,
   Info,
   Layers,
@@ -27,6 +28,13 @@ import type {
   ImageryOverlaySpec,
   UnitsFeatureCollection,
 } from "@/components/map/smr-map-canvas";
+import { GuidedTourOverlay } from "@/components/tour/guided-tour-overlay";
+import {
+  getPrevTourStep,
+  saveTourStatus,
+  TOUR_CANONICAL_UNIT_ID,
+  type TourStepId,
+} from "@/lib/tour/tour-machine";
 import { Button, IconButton } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { GlassSurface } from "@/components/ui/glass-surface";
@@ -184,7 +192,20 @@ export function PetaWorkspace({
 
   const [leftOpen, setLeftOpen] = React.useState(true);
   const [rightOpen, setRightOpen] = React.useState(true);
+  const [mobileLayersOpen, setMobileLayersOpen] = React.useState(false);
   const [mobileInspectorOpen, setMobileInspectorOpen] = React.useState(false);
+  const [inspectorTechOpen, setInspectorTechOpen] = React.useState(false);
+
+  // Guided Tour 7-state machine
+  const [tourActive, setTourActive] = React.useState(initialParsed.startTour);
+  const [tourStep, setTourStep] = React.useState<TourStepId>("welcome");
+  const tourTriggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const preTourSnapshotRef = React.useRef<{
+    state: MapWorkspaceState;
+    leftOpen: boolean;
+    rightOpen: boolean;
+    inspectorTechOpen: boolean;
+  } | null>(null);
 
   const [searchInput, setSearchInput] = React.useState(
     initialParsed.state.unit ?? ""
@@ -236,6 +257,16 @@ export function PetaWorkspace({
           suggestedRelation: null,
         });
       }
+      if (parsed.startTour) {
+        preTourSnapshotRef.current = {
+          state: parsed.state,
+          leftOpen: true,
+          rightOpen: true,
+          inspectorTechOpen: false,
+        };
+        setTourStep("welcome");
+        setTourActive(true);
+      }
     }
     if (typeof window !== "undefined" && window.innerWidth < 1024 && activeUnit) {
       setMobileInspectorOpen(true);
@@ -244,6 +275,7 @@ export function PetaWorkspace({
     const onResize = () => {
       if (window.innerWidth >= 1024) {
         setMobileInspectorOpen(false);
+        setMobileLayersOpen(false);
       }
     };
     window.addEventListener("resize", onResize);
@@ -594,6 +626,293 @@ export function PetaWorkspace({
     return `/api/v1/export?${sp.toString()}`;
   }, [state.scale, state.protocol, state.desa, state.model, state.category]);
 
+  const lastStepDirectionRef = React.useRef<"forward" | "back">("forward");
+
+  const goToTourStep = React.useCallback(
+    (nextStep: TourStepId, direction: "forward" | "back") => {
+      const isNarrow =
+        typeof window !== "undefined" && window.innerWidth < 1024;
+      lastStepDirectionRef.current = direction;
+      setTourStep(nextStep);
+
+      switch (nextStep) {
+        case "welcome":
+          setLeftOpen(true);
+          setRightOpen(true);
+          setMobileLayersOpen(false);
+          setMobileInspectorOpen(false);
+          break;
+        case "step1_layer":
+          setLeftOpen(true);
+          setMobileInspectorOpen(false);
+          setMobileLayersOpen(isNarrow);
+          setState((prev) => ({
+            ...prev,
+            scale: 300,
+            protocol: "absolute",
+            desa: "ALL",
+            category: null,
+            compare: false,
+            showScreeningGrid:
+              direction === "forward" ? false : prev.showScreeningGrid,
+          }));
+          break;
+        case "step2_legend":
+          setLeftOpen(true);
+          setMobileInspectorOpen(false);
+          setMobileLayersOpen(isNarrow);
+          setState((prev) => ({ ...prev, showScreeningGrid: true }));
+          break;
+        case "step3_select_unit":
+          setMobileLayersOpen(false);
+          setMobileInspectorOpen(false);
+          setState((prev) => ({
+            ...prev,
+            scale: 300,
+            protocol: "absolute",
+            desa: "ALL",
+            category: null,
+            showScreeningGrid: true,
+            unit: direction === "forward" ? null : prev.unit,
+          }));
+          break;
+        case "step4_rationale":
+          setMobileLayersOpen(false);
+          setRightOpen(true);
+          setMobileInspectorOpen(isNarrow);
+          if (state.unit !== TOUR_CANONICAL_UNIT_ID) {
+            handleSelectUnit(TOUR_CANONICAL_UNIT_ID, true);
+          }
+          break;
+        case "step5_evidence":
+          setMobileLayersOpen(false);
+          setRightOpen(true);
+          setMobileInspectorOpen(isNarrow);
+          if (direction === "forward") {
+            setInspectorTechOpen(false);
+          }
+          break;
+        case "complete":
+          setMobileLayersOpen(false);
+          setMobileInspectorOpen(false);
+          saveTourStatus("completed");
+          break;
+      }
+    },
+    [handleSelectUnit, state.unit]
+  );
+
+  const startTourFlow = React.useCallback(() => {
+    if (!tourActive) {
+      preTourSnapshotRef.current = {
+        state,
+        leftOpen,
+        rightOpen,
+        inspectorTechOpen,
+      };
+    }
+    setTourActive(true);
+    goToTourStep("welcome", "forward");
+  }, [tourActive, state, leftOpen, rightOpen, inspectorTechOpen, goToTourStep]);
+
+  // Listen for Navbar "Panduan Interaktif" clicks while already on /peta
+  React.useEffect(() => {
+    const onStartTour = () => startTourFlow();
+    window.addEventListener("smr:start-tour", onStartTour);
+    return () => window.removeEventListener("smr:start-tour", onStartTour);
+  }, [startTourFlow]);
+
+  const tourActionConfirmed = React.useMemo(() => {
+    if (tourStep === "step1_layer") return state.showScreeningGrid === true;
+    if (tourStep === "step3_select_unit") {
+      return (
+        state.unit === TOUR_CANONICAL_UNIT_ID &&
+        !unitDetailLoading &&
+        unitDetail?.unit_id === TOUR_CANONICAL_UNIT_ID
+      );
+    }
+    if (tourStep === "step5_evidence") return inspectorTechOpen === true;
+    return true;
+  }, [
+    tourStep,
+    state.showScreeningGrid,
+    state.unit,
+    unitDetailLoading,
+    unitDetail,
+    inspectorTechOpen,
+  ]);
+
+  // Advance action-gated steps when user completes the real UI action directly
+  const prevStep1ConfirmedRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!tourActive) {
+      lastStepDirectionRef.current = "forward";
+      prevStep1ConfirmedRef.current = false;
+      return;
+    }
+    if (tourStep !== "step1_layer") {
+      prevStep1ConfirmedRef.current = false;
+      return;
+    }
+    if (!state.showScreeningGrid) {
+      lastStepDirectionRef.current = "forward";
+      prevStep1ConfirmedRef.current = false;
+      return;
+    }
+    if (lastStepDirectionRef.current === "back") {
+      return;
+    }
+    if (state.showScreeningGrid && !prevStep1ConfirmedRef.current) {
+      prevStep1ConfirmedRef.current = true;
+      goToTourStep("step2_legend", "forward");
+    }
+  }, [tourActive, tourStep, state.showScreeningGrid, goToTourStep]);
+
+  const prevStep3ConfirmedRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!tourActive) {
+      prevStep3ConfirmedRef.current = false;
+      return;
+    }
+    if (tourStep !== "step3_select_unit") {
+      prevStep3ConfirmedRef.current = false;
+      return;
+    }
+    if (state.unit !== TOUR_CANONICAL_UNIT_ID) {
+      lastStepDirectionRef.current = "forward";
+      prevStep3ConfirmedRef.current = false;
+      return;
+    }
+    if (lastStepDirectionRef.current === "back") {
+      return;
+    }
+    const ready =
+      state.unit === TOUR_CANONICAL_UNIT_ID &&
+      !unitDetailLoading &&
+      unitDetail?.unit_id === TOUR_CANONICAL_UNIT_ID;
+    if (ready && !prevStep3ConfirmedRef.current) {
+      prevStep3ConfirmedRef.current = true;
+      goToTourStep("step4_rationale", "forward");
+    }
+  }, [
+    tourActive,
+    tourStep,
+    state.unit,
+    unitDetailLoading,
+    unitDetail,
+    goToTourStep,
+  ]);
+
+  const handleTourPrimaryAction = React.useCallback(() => {
+    if (tourStep === "welcome") {
+      goToTourStep("step1_layer", "forward");
+      return;
+    }
+    if (tourStep === "step1_layer") {
+      if (!state.showScreeningGrid) {
+        setState((prev) => ({ ...prev, showScreeningGrid: true }));
+      } else {
+        goToTourStep("step2_legend", "forward");
+      }
+      return;
+    }
+    if (tourStep === "step2_legend") {
+      goToTourStep("step3_select_unit", "forward");
+      return;
+    }
+    if (tourStep === "step3_select_unit") {
+      if (state.unit !== TOUR_CANONICAL_UNIT_ID) {
+        handleSelectUnit(TOUR_CANONICAL_UNIT_ID, true);
+      } else if (unitDetail?.unit_id === TOUR_CANONICAL_UNIT_ID) {
+        goToTourStep("step4_rationale", "forward");
+      }
+      return;
+    }
+    if (tourStep === "step4_rationale") {
+      goToTourStep("step5_evidence", "forward");
+      return;
+    }
+    if (tourStep === "step5_evidence") {
+      if (!inspectorTechOpen) {
+        setInspectorTechOpen(true);
+      } else {
+        goToTourStep("complete", "forward");
+      }
+      return;
+    }
+    if (tourStep === "complete") {
+      saveTourStatus("completed");
+      setTourActive(false);
+      preTourSnapshotRef.current = null;
+      requestAnimationFrame(() => tourTriggerRef.current?.focus());
+    }
+  }, [
+    tourStep,
+    state.showScreeningGrid,
+    state.unit,
+    unitDetail,
+    inspectorTechOpen,
+    goToTourStep,
+    handleSelectUnit,
+  ]);
+
+  const handleTourBack = React.useCallback(() => {
+    const prev = getPrevTourStep(tourStep);
+    goToTourStep(prev, "back");
+  }, [tourStep, goToTourStep]);
+
+  const handleTourSkip = React.useCallback(() => {
+    saveTourStatus("dismissed");
+    setTourActive(false);
+    setMobileLayersOpen(false);
+    setMobileInspectorOpen(false);
+    const snap = preTourSnapshotRef.current;
+    if (snap) {
+      setState(snap.state);
+      setSearchInput(snap.state.unit ?? "");
+      setLeftOpen(snap.leftOpen);
+      setRightOpen(snap.rightOpen);
+      setInspectorTechOpen(snap.inspectorTechOpen);
+      preTourSnapshotRef.current = null;
+    }
+    requestAnimationFrame(() => tourTriggerRef.current?.focus());
+  }, []);
+
+  const tourPendingLabel = React.useMemo(() => {
+    if (tourStep === "step1_layer" && !state.showScreeningGrid) {
+      return "Menunggu lapisan Grid keputusan diaktifkan...";
+    }
+    if (tourStep === "step3_select_unit" && !tourActionConfirmed) {
+      return state.unit === TOUR_CANONICAL_UNIT_ID && unitDetailLoading
+        ? "Memuat detail bukti TB_300_980_33197..."
+        : "Menunggu unit TB_300_980_33197 dipilih...";
+    }
+    if (tourStep === "step5_evidence" && !inspectorTechOpen) {
+      return "Klik bagian Data Teknis pada inspektor atau tekan tombol di bawah.";
+    }
+    return undefined;
+  }, [
+    tourStep,
+    state.showScreeningGrid,
+    state.unit,
+    unitDetailLoading,
+    tourActionConfirmed,
+    inspectorTechOpen,
+  ]);
+
+  const tourTargetMissingNote = React.useMemo(() => {
+    if (unitsError) {
+      return "Data unit spasial gagal dimuat. Anda dapat menutup panduan lalu menekan tombol muat ulang.";
+    }
+    if (
+      (tourStep === "step4_rationale" || tourStep === "step5_evidence") &&
+      unitDetailError
+    ) {
+      return "Detail lokasi TB_300_980_33197 gagal dimuat. Gunakan tombol coba muat ulang pada panel inspektor.";
+    }
+    return null;
+  }, [unitsError, unitDetailError, tourStep]);
+
   const useFallbackList =
     !webglAvailable || Boolean(mapRuntimeError) || state.fallbackList;
 
@@ -666,7 +985,7 @@ export function PetaWorkspace({
       />
 
       {/* Interactive Category Legend (Above the fold for immediate visual orientation) */}
-      <div className="space-y-1.5 border-t border-ocean/12 pt-3">
+      <div data-tour="category-legend" className="space-y-1.5 border-t border-ocean/12 pt-3">
         <div className="flex items-center justify-between">
           <span className="text-support font-bold text-ink">
             Legenda Skrining ({state.scale} m)
@@ -750,16 +1069,18 @@ export function PetaWorkspace({
         <span className="text-support font-semibold text-ink-secondary">
           Lapisan Analitis &amp; Referensi
         </span>
-        <Checkbox
-          checked={state.showScreeningGrid}
-          onCheckedChange={(v) =>
-            setState((prev) => ({ ...prev, showScreeningGrid: v }))
-          }
-          label={`Grid keputusan ${state.scale} m (${formatNumberId(
-            derivedStats.villageUnitCount
-          )} unit)`}
-          description={MODEL_LABELS_ID[state.model].label}
-        />
+        <div data-tour="layer-screening-toggle">
+          <Checkbox
+            checked={state.showScreeningGrid}
+            onCheckedChange={(v) =>
+              setState((prev) => ({ ...prev, showScreeningGrid: v }))
+            }
+            label={`Grid keputusan ${state.scale} m (${formatNumberId(
+              derivedStats.villageUnitCount
+            )} unit)`}
+            description={MODEL_LABELS_ID[state.model].label}
+          />
+        </div>
 
         {state.showScreeningGrid ? (
           <div className="space-y-1 pb-1 pl-8">
@@ -831,6 +1152,8 @@ export function PetaWorkspace({
       loading={unitDetailLoading}
       error={unitDetailError}
       filteredExportHref={filteredExportHref}
+      technicalOpen={inspectorTechOpen}
+      onTechnicalOpenChange={setInspectorTechOpen}
       onRetry={() => setDetailReloadTick((t) => t + 1)}
       onSelectUnit={(uid) => handleSelectUnit(uid, true)}
       onClearSelection={() => {
@@ -966,6 +1289,7 @@ export function PetaWorkspace({
 
             {/* Unit ID Search */}
             <form
+              data-tour="demo-unit-selector"
               onSubmit={handleSearchSubmit}
               className="relative flex items-center gap-1"
             >
@@ -1054,6 +1378,19 @@ export function PetaWorkspace({
                   <span>Daftar Tabel</span>
                 </>
               )}
+            </Button>
+
+            {/* Contextual Guided Tour Trigger */}
+            <Button
+              ref={tourTriggerRef}
+              type="button"
+              variant={tourActive ? "primary" : "outline"}
+              size="sm"
+              aria-pressed={tourActive}
+              onClick={() => startTourFlow()}
+            >
+              <Compass className="h-4 w-4" aria-hidden="true" />
+              <span>Panduan</span>
             </Button>
           </GlassSurface>
 
@@ -1252,9 +1589,13 @@ export function PetaWorkspace({
 
         {/* Mobile Bottom Sheet Action Triggers (< 1024px) */}
         <div className="pointer-events-auto flex flex-wrap items-center gap-2 lg:hidden">
-          <Sheet>
+          <Sheet
+            open={mobileLayersOpen}
+            onOpenChange={setMobileLayersOpen}
+            modal={!tourActive}
+          >
             <SheetTrigger asChild>
-              <Button variant="secondary" size="sm">
+              <Button data-tour="mobile-layers-trigger" variant="secondary" size="sm">
                 <Layers className="h-4 w-4 text-tidal" aria-hidden="true" />
                 <span>Lapisan &amp; Legenda</span>
               </Button>
@@ -1263,6 +1604,7 @@ export function PetaWorkspace({
               side="bottom"
               title="Lapisan Peta & Legenda"
               description="Pengaturan cakupan desa, citra Sentinel-2, opasitas, dan kategori"
+              className={tourActive ? "max-h-[52dvh]" : undefined}
             >
               {layerPanelContent}
             </SheetContent>
@@ -1271,9 +1613,10 @@ export function PetaWorkspace({
           <Sheet
             open={mobileInspectorOpen}
             onOpenChange={setMobileInspectorOpen}
+            modal={!tourActive}
           >
             <SheetTrigger asChild>
-              <Button variant="primary" size="sm">
+              <Button data-tour="mobile-inspector-trigger" variant="primary" size="sm">
                 <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
                 <span>
                   {state.unit ? `Detail ${state.unit}` : "Inspektor Bukti"}
@@ -1288,6 +1631,7 @@ export function PetaWorkspace({
                   : "Inspektor Bukti Spasial"
               }
               description={`Skala ${state.scale} m · ${MODEL_LABELS_ID[state.model].label}`}
+              className={tourActive ? "max-h-[52dvh]" : undefined}
             >
               {inspectorPanelContent}
             </SheetContent>
@@ -1389,6 +1733,18 @@ export function PetaWorkspace({
           ) : null}
         </div>
       </main>
+
+      <GuidedTourOverlay
+        active={tourActive}
+        step={tourStep}
+        actionConfirmed={tourActionConfirmed}
+        actionPendingLabel={tourPendingLabel}
+        targetMissingNote={tourTargetMissingNote}
+        onPrimaryAction={handleTourPrimaryAction}
+        onBack={handleTourBack}
+        onSkip={handleTourSkip}
+        onRestart={() => startTourFlow()}
+      />
     </div>
   );
 }

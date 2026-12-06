@@ -22,6 +22,13 @@ export function FloatingNavbar({
 }: FloatingNavbarProps) {
   const pathname = usePathname();
 
+  const handleGuideClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (pathname === "/peta") {
+      e.preventDefault();
+      window.dispatchEvent(new CustomEvent("smr:start-tour"));
+    }
+  };
+
   return (
     <GlassSurface
       as="header"
@@ -87,7 +94,7 @@ export function FloatingNavbar({
           asChild
           className="hidden md:inline-flex"
         >
-          <Link href="/peta?tour=1">
+          <Link href="/peta?tour=1" onClick={handleGuideClick}>
             <Compass className="h-4 w-4 text-tidal" aria-hidden="true" />
             <span>Panduan Interaktif</span>
           </Link>
@@ -149,7 +156,7 @@ export function FloatingNavbar({
               <div className="mt-5 space-y-2.5 border-t border-ocean/15 pt-4">
                 <SheetClose asChild>
                   <Button variant="outline" size="md" asChild className="w-full justify-start">
-                    <Link href="/peta?tour=1">
+                    <Link href="/peta?tour=1" onClick={handleGuideClick}>
                       <Compass className="h-4 w-4 text-tidal" aria-hidden="true" />
                       <span>Panduan Interaktif (5 Langkah)</span>
                     </Link>

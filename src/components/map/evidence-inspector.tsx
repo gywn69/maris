@@ -37,6 +37,8 @@ export interface EvidenceInspectorProps {
   loading: boolean;
   error: string | null;
   filteredExportHref: string;
+  technicalOpen?: boolean;
+  onTechnicalOpenChange?: (open: boolean) => void;
   onRetry: () => void;
   onSelectUnit: (unitId: string) => void;
   onClearSelection: () => void;
@@ -97,24 +99,34 @@ export function EvidenceInspector({
   loading,
   error,
   filteredExportHref,
+  technicalOpen,
+  onTechnicalOpenChange,
   onRetry,
   onSelectUnit,
   onClearSelection,
 }: EvidenceInspectorProps) {
-  const [techOpen, setTechOpen] = React.useState(false);
+  const [internalTechOpen, setInternalTechOpen] = React.useState(false);
+  const techOpen = technicalOpen ?? internalTechOpen;
   const techTriggerRef = React.useRef<HTMLButtonElement | null>(null);
 
-  const handleTechOpenChange = React.useCallback((next: boolean) => {
-    setTechOpen(next);
-    if (next) {
-      requestAnimationFrame(() => {
-        techTriggerRef.current?.scrollIntoView?.({
-          behavior: "auto",
-          block: "start",
+  const handleTechOpenChange = React.useCallback(
+    (next: boolean) => {
+      if (onTechnicalOpenChange) {
+        onTechnicalOpenChange(next);
+      } else {
+        setInternalTechOpen(next);
+      }
+      if (next) {
+        requestAnimationFrame(() => {
+          techTriggerRef.current?.scrollIntoView?.({
+            behavior: "auto",
+            block: "start",
+          });
         });
-      });
-    }
-  }, []);
+      }
+    },
+    [onTechnicalOpenChange]
+  );
 
   // Empty prompt when no unit is selected
   if (!selectedUnitId) {
@@ -300,7 +312,7 @@ export function EvidenceInspector({
       />
 
       {/* 2. Alasan lokasi diprioritaskan (Plain Indonesian) */}
-      <div className="space-y-1">
+      <div data-tour="inspector-rationale" className="space-y-1">
         <h3 className="text-section font-bold text-ink">
           Alasan Lokasi Diprioritaskan
         </h3>
@@ -377,6 +389,7 @@ export function EvidenceInspector({
           ref={techTriggerRef}
           type="button"
           data-testid="technical-disclosure-trigger"
+          data-tour="inspector-technical-trigger"
           className="flex min-h-[44px] w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-support font-bold text-ink hover:bg-white"
         >
           <span>Data Teknis, Bukti Mangrove, NDVI &amp; Ekonomi</span>

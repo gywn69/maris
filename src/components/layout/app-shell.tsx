@@ -10,6 +10,7 @@ export interface AppShellProps {
   children: React.ReactNode;
   spatialBackdrop?: boolean;
   fullBleedMap?: boolean;
+  fullWidthContent?: boolean;
   mapSlot?: React.ReactNode;
   attributionText?: string;
   className?: string;
@@ -24,6 +25,7 @@ export function AppShell({
   children,
   spatialBackdrop = false,
   fullBleedMap = false,
+  fullWidthContent = false,
   mapSlot,
   attributionText = "Sentinel-2 2026 komposit tahunan 10 m (dipotong pada wilayah kajian Teluk Pakedai) · GMW/CGMD 2023 · BIG/RBI",
   className,
@@ -96,7 +98,8 @@ export function AppShell({
         <div
           className={cn(
             "sticky top-0 z-30 w-full px-3 pt-3 sm:px-4 sm:pt-3.5",
-            fullBleedMap && "pointer-events-none"
+            fullBleedMap && "pointer-events-none",
+            fullWidthContent && "fixed left-0 right-0 top-0"
           )}
         >
           <div className={cn("mx-auto max-w-[1440px]", fullBleedMap && "pointer-events-auto")}>
@@ -110,7 +113,8 @@ export function AppShell({
         <main
           id="konten-utama"
           className={cn(
-            "relative z-10 mx-auto flex w-full min-w-0 max-w-[1440px] flex-1 flex-col px-3 pb-3 pt-3 sm:px-4",
+            "relative z-10 flex w-full min-w-0 flex-1 flex-col",
+            !fullWidthContent && "mx-auto max-w-[1440px] px-3 pb-3 pt-3 sm:px-4",
             fullBleedMap && "pointer-events-none"
           )}
         >

@@ -121,7 +121,7 @@ export function isValidImageryKey(val: string | null | undefined): val is Imager
 
 export function parseWorkspaceSearchParams(
   params: URLSearchParams | Record<string, string | string[] | undefined>
-): { state: MapWorkspaceState; scaleMismatchUnit: string | null } {
+): { state: MapWorkspaceState; scaleMismatchUnit: string | null; startTour: boolean } {
   const getParam = (key: string): string | undefined => {
     if (params instanceof URLSearchParams) {
       return params.get(key) ?? undefined;
@@ -184,9 +184,12 @@ export function parseWorkspaceSearchParams(
 
   const rawLeftImg = getParam("leftImagery");
   const rawRightImg = getParam("rightImagery");
+  const rawTour = getParam("tour");
+  const startTour = rawTour === "1" || rawTour === "true";
 
   return {
     scaleMismatchUnit,
+    startTour,
     state: {
       ...DEFAULT_WORKSPACE_STATE,
       desa,
