@@ -47,6 +47,7 @@ async function measurePageLoad(browser, { route, viewport, waitSelector, throttl
   let encodedBytes = 0;
   let decodedBytes = 0;
   let jsDecodedBytes = 0;
+  let htmlDecodedBytes = 0;
   let resourceCount = 0;
   const externalRequests = [];
 
@@ -68,6 +69,9 @@ async function measurePageLoad(browser, { route, viewport, waitSelector, throttl
       decodedBytes += dec;
       encodedBytes += enc;
       resourceCount += 1;
+      if (url.pathname === route) {
+        htmlDecodedBytes += dec;
+      }
       if (url.pathname.startsWith("/_next/static/") && url.pathname.endsWith(".js")) {
         jsDecodedBytes += dec;
       }
@@ -77,11 +81,17 @@ async function measurePageLoad(browser, { route, viewport, waitSelector, throttl
   });
 
   await page.addInitScript(() => {
-    window.__smrPerf = { lcp: 0, cls: 0 };
+    window.__smrPerf = { lcp: 0, cls: 0, lcpElement: "" };
     try {
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
           window.__smrPerf.lcp = Math.max(window.__smrPerf.lcp, entry.startTime);
+          const el = entry.element;
+          if (el) {
+            const tag = el.tagName ? el.tagName.toLowerCase() : "";
+            const src = el.currentSrc || el.getAttribute?.("src") || "";
+            window.__smrPerf.lcpElement = src ? `${tag}:${src.split("/").pop()}` : tag;
+          }
         }
       }).observe({ type: "largest-contentful-paint", buffered: true });
       new PerformanceObserver((list) => {
@@ -108,6 +118,7 @@ async function measurePageLoad(browser, { route, viewport, waitSelector, throttl
     const nav = performance.getEntriesByType("navigation")[0];
     return {
       lcpMs: Math.round(window.__smrPerf?.lcp ?? 0),
+      lcpElement: window.__smrPerf?.lcpElement ?? "",
       cls: Number((window.__smrPerf?.cls ?? 0).toFixed(4)),
       domInteractiveMs: nav ? Math.round(nav.domInteractive) : 0,
     };
@@ -120,6 +131,7 @@ async function measurePageLoad(browser, { route, viewport, waitSelector, throttl
     encodedKB: Number((encodedBytes / 1024).toFixed(1)),
     decodedKB: Number((decodedBytes / 1024).toFixed(1)),
     jsDecodedKB: Number((jsDecodedBytes / 1024).toFixed(1)),
+    htmlDecodedKB: Number((htmlDecodedBytes / 1024).toFixed(1)),
     resourceCount,
     externalRequestsCount: externalRequests.length,
   };
@@ -136,10 +148,12 @@ async function runSeries(browser, opts, runs = 3) {
     runs,
     medianReadyMs: median(samples.map((s) => s.readyMs)),
     medianLcpMs: median(samples.map((s) => s.lcpMs)),
+    lcpElement: samples[samples.length - 1].lcpElement,
     medianCls: median(samples.map((s) => s.cls)),
     encodedKB: samples[samples.length - 1].encodedKB,
     decodedKB: samples[samples.length - 1].decodedKB,
     jsDecodedKB: samples[samples.length - 1].jsDecodedKB,
+    htmlDecodedKB: samples[samples.length - 1].htmlDecodedKB,
     resourceCount: samples[samples.length - 1].resourceCount,
     externalRequestsCount: samples.reduce((a, b) => a + b.externalRequestsCount, 0),
     rawReadyMs: samples.map((s) => s.readyMs),

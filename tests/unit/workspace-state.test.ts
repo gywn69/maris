@@ -55,6 +55,16 @@ describe("Workspace URL state & MapLibre expression helpers", () => {
     expect(scaleMismatchUnit).toBe("TB_300_980_33197");
   });
 
+  it("parses and serializes sensitivity scenario only at 300 m baseline scale", () => {
+    const ok = parseWorkspaceSearchParams(new URLSearchParams("scale=300&scenario=S118"));
+    expect(ok.state.scenario).toBe("S118");
+    expect(serializeWorkspaceSearchParams(ok.state)).toBe("scenario=S118");
+
+    const wrongScale = parseWorkspaceSearchParams(new URLSearchParams("scale=150&scenario=S118"));
+    expect(wrongScale.state.scenario).toBeNull();
+    expect(serializeWorkspaceSearchParams(wrongScale.state)).toBe("scale=150");
+  });
+
   it("builds offline MapLibre style without external glyph or tile URLs", () => {
     const style = createOfflineMapStyle();
     expect(style.version).toBe(8);

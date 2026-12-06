@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import type { LandingSvgCell } from "@/lib/data/landing";
 import { SCREENING_CATEGORIES } from "@/lib/schemas";
@@ -17,6 +19,8 @@ export interface SpatialGridSvgProps {
   mode: SpatialGridMode;
   ariaLabel: string;
   className?: string;
+  /** Defer painting heavy 792-node SVG until after initial hydration to keep SSR HTML & mobile LCP fast */
+  deferUntilMounted?: boolean;
 }
 
 function getCellStyle(cell: LandingSvgCell, mode: SpatialGridMode): { fill: string; stroke: string } {
@@ -63,7 +67,30 @@ export function SpatialGridSvg({
   mode,
   ariaLabel,
   className,
+  deferUntilMounted = false,
 }: SpatialGridSvgProps) {
+  const [ready, setReady] = React.useState(!deferUntilMounted);
+
+  React.useEffect(() => {
+    if (!deferUntilMounted || ready) return;
+    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+      const idleId = window.requestIdleCallback(() => setReady(true), { timeout: 250 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+    const timer = globalThis.setTimeout(() => setReady(true), 0);
+    return () => globalThis.clearTimeout(timer);
+  }, [deferUntilMounted, ready]);
+
+  if (!ready) {
+    return (
+      <div
+        role="img"
+        aria-label={ariaLabel}
+        className={cn("aspect-[260/540] w-full rounded-xs bg-ocean/[0.04]", className)}
+      />
+    );
+  }
+
   return (
     <svg
       viewBox={viewBox}
@@ -74,10 +101,25 @@ export function SpatialGridSvg({
       <title>{ariaLabel}</title>
       {cells.map((cell) => {
         const { fill, stroke } = getCellStyle(cell, mode);
+        if (cell.r) {
+          return (
+            <rect
+              key={cell.id}
+              x={cell.r[0]}
+              y={cell.r[1]}
+              width={cell.r[2]}
+              height={cell.r[3]}
+              fill={fill}
+              stroke={stroke}
+              strokeWidth={0.45}
+              vectorEffect="non-scaling-stroke"
+            />
+          );
+        }
         return (
           <path
             key={cell.id}
-            d={cell.d}
+            d={cell.d ?? ""}
             fill={fill}
             stroke={stroke}
             strokeWidth={0.45}

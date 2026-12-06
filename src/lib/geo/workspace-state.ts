@@ -2,6 +2,7 @@ import {
   ModelSchema,
   ProtocolSchema,
   ScaleSchema,
+  ScenarioIdSchema,
   ScreeningCategorySchema,
   UnitIdSchema,
   VillageFilterSchema,
@@ -84,6 +85,7 @@ export interface MapWorkspaceState {
   compareLeftImagery: Exclude<ImageryLayerKey, "none">;
   compareRightImagery: Exclude<ImageryLayerKey, "none">;
   fallbackList: boolean;
+  scenario: string | null;
 }
 
 export const DEFAULT_WORKSPACE_STATE: MapWorkspaceState = {
@@ -107,6 +109,7 @@ export const DEFAULT_WORKSPACE_STATE: MapWorkspaceState = {
   compareLeftImagery: "s2_2025_rgb",
   compareRightImagery: "s2_2026_rgb",
   fallbackList: false,
+  scenario: null,
 };
 
 export function extractUnitScale(unitId: string): ScaleMeters | null {
@@ -187,6 +190,9 @@ export function parseWorkspaceSearchParams(
   const rawTour = getParam("tour");
   const startTour = rawTour === "1" || rawTour === "true";
 
+  const scRes = ScenarioIdSchema.safeParse(getParam("scenario"));
+  const scenario = scale === 300 && scRes.success ? scRes.data : null;
+
   return {
     scaleMismatchUnit,
     startTour,
@@ -211,6 +217,7 @@ export function parseWorkspaceSearchParams(
       compareRightImagery:
         isValidImageryKey(rawRightImg) && rawRightImg !== "none" ? rawRightImg : "s2_2026_rgb",
       fallbackList: getParam("list") === "1",
+      scenario,
     },
   };
 }
@@ -226,6 +233,7 @@ export function serializeWorkspaceSearchParams(state: MapWorkspaceState): string
   if (state.imagery !== "s2_2026_rgb") sp.set("imagery", state.imagery);
   if (state.showProductiveAssets) sp.set("assets", "1");
   if (state.showScaleOverlay) sp.set("overlay", "1");
+  if (state.scenario && state.scale === 300) sp.set("scenario", state.scenario);
   if (state.compare) {
     sp.set("compare", "1");
     if (state.compareTab !== "model") sp.set("compareTab", state.compareTab);

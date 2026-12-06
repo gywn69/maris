@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import {
   Columns2,
   Compass,
@@ -51,6 +52,7 @@ import {
 import { Tooltip } from "@/components/ui/tooltip";
 import { formatAreaHa, formatNumberId } from "@/lib/formatters";
 import { detectWebglSupport } from "@/lib/geo/map-style";
+import { useScenarioOverlay } from "@/lib/geo/use-scenario-overlay";
 import {
   DEFAULT_WORKSPACE_STATE,
   IMAGERY_OPTIONS_ID,
@@ -403,6 +405,10 @@ export function PetaWorkspace({
     return () => controller.abort();
   }, [state.unit, state.scale, state.protocol, detailReloadTick]);
 
+  // Overlay Stage 6F.2 scenario decisions when ?scenario=Sxxx is active at 300 m
+  const scenarioOverlay = useScenarioOverlay(unitsGeoJson, state.scale, state.scenario);
+  const effectiveUnitsGeoJson = scenarioOverlay.effectiveUnitsGeoJson;
+
   // Compute live legend counts, filtered list, and model comparison stats from loaded GeoJSON
   const derivedStats = React.useMemo(() => {
     const counts: Record<ScreeningCategory, number> = {
@@ -418,7 +424,7 @@ export function PetaWorkspace({
     let compareDifferCount = 0;
     const filteredRows: FallbackUnitRow[] = [];
 
-    const features = unitsGeoJson?.features ?? [];
+    const features = effectiveUnitsGeoJson?.features ?? [];
     const q = searchInput.trim().toUpperCase();
 
     for (const feat of features) {
@@ -481,7 +487,7 @@ export function PetaWorkspace({
       filteredRows,
     };
   }, [
-    unitsGeoJson,
+    effectiveUnitsGeoJson,
     state.desa,
     state.model,
     state.category,
@@ -495,7 +501,7 @@ export function PetaWorkspace({
   const searchSuggestions = React.useMemo(() => {
     const q = searchInput.trim().toUpperCase();
     if (!q || q === state.unit?.toUpperCase()) return [];
-    const features = unitsGeoJson?.features ?? [];
+    const features = effectiveUnitsGeoJson?.features ?? [];
     const matches: Array<{ unit_id: string; desa: string; category: ScreeningCategory }> = [];
     for (const f of features) {
       const uid = String(f.properties.unit_id ?? f.id);
@@ -511,7 +517,7 @@ export function PetaWorkspace({
       }
     }
     return matches;
-  }, [searchInput, state.unit, state.model, unitsGeoJson]);
+  }, [searchInput, state.unit, state.model, effectiveUnitsGeoJson]);
 
   const handleSelectUnit = React.useCallback(
     (unitId: string, panToUnit = false) => {
@@ -523,15 +529,15 @@ export function PetaWorkspace({
       if (typeof window !== "undefined" && window.innerWidth < 1024) {
         setMobileInspectorOpen(true);
       }
-      if (panToUnit && unitsGeoJson) {
-        const feat = unitsGeoJson.features.find((f) => f.id === unitId);
+      if (panToUnit && effectiveUnitsGeoJson) {
+        const feat = effectiveUnitsGeoJson.features.find((f) => f.id === unitId);
         if (feat) {
           const bbox = computeGeometryBbox(feat.geometry.coordinates);
           if (bbox) setFocusBbox(bbox);
         }
       }
     },
-    [unitsGeoJson]
+    [effectiveUnitsGeoJson]
   );
 
   // Explicit scale-change handler: NEVER silently retain cross-scale ID
@@ -579,6 +585,7 @@ export function PetaWorkspace({
       ...prev,
       scale: nextScale,
       unit: null,
+      scenario: nextScale === 300 ? prev.scenario : null,
     }));
   };
 
@@ -589,7 +596,7 @@ export function PetaWorkspace({
       setSearchError(null);
       return;
     }
-    const features = unitsGeoJson?.features ?? [];
+    const features = effectiveUnitsGeoJson?.features ?? [];
     const exact = features.find((f) => f.id.toUpperCase() === q);
     const target = exact ?? searchSuggestions[0];
     if (target) {
@@ -1173,7 +1180,7 @@ export function PetaWorkspace({
         >
           <SmrMapCanvas
             datasetVersion={bootstrap.datasetVersion}
-            unitsGeoJson={unitsGeoJson}
+            unitsGeoJson={effectiveUnitsGeoJson}
             imageryOverlays={bootstrap.imageryOverlays}
             imageryKey={state.imagery}
             imageryOpacity={state.imageryOpacity}
@@ -1413,6 +1420,52 @@ export function PetaWorkspace({
             </IconButton>
           </div>
         </div>
+
+        {/* Active Sensitivity Scenario Banner (?scenario=Sxxx on 300 m) */}
+        {state.scenario && state.scale === 300 ? (
+          <GlassSurface
+            data-testid="scenario-active-banner"
+            variant="coachmark"
+            radius="md"
+            className="pointer-events-auto flex max-w-2xl flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 text-support"
+          >
+            <div>
+              <span className="font-bold text-ink">
+                Skenario Sensitivitas Aktif:{" "}
+                <span className="font-mono text-tidal-deep">{state.scenario}</span>
+              </span>
+              {scenarioOverlay.scenarioLoading ? (
+                <span className="ml-2 text-ink-secondary">Memuat skenario...</span>
+              ) : scenarioOverlay.scenarioError ? (
+                <span className="ml-2 text-[#732424]">{scenarioOverlay.scenarioError}</span>
+              ) : scenarioOverlay.scenarioParams ? (
+                <span className="ml-2 font-mono text-[12px] text-ink-secondary">
+                  min_px={scenarioOverlay.scenarioParams.min_pixels} · fraksi={Math.round(scenarioOverlay.scenarioParams.fraction * 100)}% · agr={Math.round(scenarioOverlay.scenarioParams.agreement * 100)}% · {scenarioOverlay.scenarioParams.temporal} ·{" "}
+                  <strong className="text-ink">
+                    {formatNumberId(scenarioOverlay.scenarioChangedCount)} unit SMR berubah
+                  </strong>
+                  {scenarioOverlay.scenarioChangedAreaHa !== null
+                    ? ` (${formatAreaHa(scenarioOverlay.scenarioChangedAreaHa)})`
+                    : ""}
+                </span>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Button variant="outline" size="sm" asChild>
+                <Link href={`/analisis?tab=sensitivitas&scenario=${state.scenario}`}>
+                  <span>Kembali ke Analisis</span>
+                </Link>
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setState((prev) => ({ ...prev, scenario: null }))}
+              >
+                Reset Baseline (S121)
+              </Button>
+            </div>
+          </GlassSurface>
+        ) : null}
 
         {/* Inline Feedback Banners: Search Error, Scale Remap Notice, or Comparison Toolbar */}
         {searchError ? (

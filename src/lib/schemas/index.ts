@@ -89,7 +89,9 @@ export const VerificationQuerySchema = z.object({
 });
 
 export const ExportQuerySchema = z.object({
-  source: z.enum(["units", "verification_asset28", "verification_crosscheck44"]).default("units"),
+  source: z
+    .enum(["units", "verification_asset28", "verification_crosscheck44", "economy_context"])
+    .default("units"),
   scale: ScaleSchema.default(300),
   protocol: ProtocolSchema.default("absolute"),
   desa: VillageFilterSchema.default("ALL"),

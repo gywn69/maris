@@ -138,6 +138,24 @@ describe("Read-only /api/v1/* contracts", () => {
     expect(kkAssetRes.status).toBe(200);
     const kkAssetLines = (await kkAssetRes.text()).trim().split(/\r?\n/);
     expect(kkAssetLines).toHaveLength(6);
+
+    const econExpReq = new NextRequest(
+      "http://localhost:3000/api/v1/export?source=economy_context"
+    );
+    const econExpRes = await getExport(econExpReq);
+    expect(econExpRes.status).toBe(200);
+    const econCsv = await econExpRes.text();
+    expect(econCsv).toContain("research-snapshot-2026-11-27-r2");
+    expect(econCsv).toContain("NO_MAPPED_LBS_NOT_ZERO_PRODUCTION");
+    expect(econCsv).toContain("204453140.92046073");
+
+    const s118Req = new NextRequest(
+      "http://localhost:3000/api/v1/scenarios/S118?scope=FIXED_ADEQUATE"
+    );
+    const s118Res = await getScenarioById(s118Req, { params: Promise.resolve({ id: "S118" }) });
+    expect(s118Res.status).toBe(200);
+    const s118Body = await s118Res.json();
+    expect(s118Body.scope_summary.SMR23_changed_vs_base_units).toBe(47);
   });
 
   it("returns 503 DATASET_UNAVAILABLE when dataset directory does not exist", async () => {

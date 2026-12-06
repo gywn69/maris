@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import {
   getDatasetManifest,
+  getEconomyContext,
   getUnitsDetailMap,
   getVerificationRegister,
 } from "@/lib/data/repository";
@@ -87,6 +88,110 @@ export async function GET(request: NextRequest) {
       filename = query.unitId
         ? `smr_unit_${query.unitId}_${query.protocol}.csv`
         : `smr_units_${query.scale}m_${query.protocol}_${query.model}.csv`;
+    } else if (query.source === "economy_context") {
+      const economy = await getEconomyContext();
+      headers = [
+        "dataset_version",
+        "context_group",
+        "scope_or_model_or_scale",
+        "desa",
+        "category",
+        "units",
+        "unit_footprint_ha",
+        "mapped_lbs_units",
+        "lbs_big_ha",
+        "gross_status",
+        "gkg_ton_25",
+        "gross_idr_25",
+        "gkg_ton_50",
+        "gross_idr_50",
+        "gkg_ton_100",
+        "gross_idr_100",
+        "area_type",
+        "caveat_id",
+      ];
+      const caveat =
+        "Nilai bruto bersyarat setara penggilingan (A*f*2894*7831*1); bukan pendapatan bersih petani, NPV, atau kerugian dihindari.";
+
+      const byVillageCat = (economy.economy_by_village_category ?? []) as Array<
+        Record<string, unknown>
+      >;
+      for (const r of byVillageCat) {
+        if (query.desa !== "ALL" && r.desa !== "ALL" && r.desa !== query.desa) continue;
+        rows.push({
+          dataset_version: manifest.dataset_version,
+          context_group: "VILLAGE_CATEGORY_300M",
+          scope_or_model_or_scale: "SMR23_300m",
+          desa: r.desa,
+          category: r.category,
+          units: r.units,
+          unit_footprint_ha: r.unit_footprint_ha,
+          mapped_lbs_units: r.mapped_lbs_units,
+          lbs_big_ha: r.lbs_big_ha,
+          gross_status: r.gross_status,
+          gkg_ton_25: r.gkg_ton_25 ?? null,
+          gross_idr_25: r.gross_idr_25 ?? null,
+          gkg_ton_50: r.gkg_ton_50 ?? null,
+          gross_idr_50: r.gross_idr_50 ?? null,
+          gkg_ton_100: r.gkg_ton_100 ?? null,
+          gross_idr_100: r.gross_idr_100 ?? null,
+          area_type: "clipped_unit_planar_epsg32749_ha",
+          caveat_id: caveat,
+        });
+      }
+
+      const byScale = (economy.scale_economy_context ?? []) as Array<Record<string, unknown>>;
+      for (const r of byScale) {
+        rows.push({
+          dataset_version: manifest.dataset_version,
+          context_group: "MULTISCALE_ASSET_REVIEW",
+          scope_or_model_or_scale: `${r.scale_m}m`,
+          desa: "ALL",
+          category: r.category,
+          units: r.units,
+          unit_footprint_ha: r.unit_footprint_ha,
+          mapped_lbs_units: r.mapped_lbs_units,
+          lbs_big_ha: r.lbs_big_ha,
+          gross_status: r.gross_status,
+          gkg_ton_25: r.gkg_ton_25 ?? null,
+          gross_idr_25: r.gross_idr_25 ?? null,
+          gkg_ton_50: r.gkg_ton_50 ?? null,
+          gross_idr_50: r.gross_idr_50 ?? null,
+          gkg_ton_100: r.gkg_ton_100 ?? null,
+          gross_idr_100: r.gross_idr_100 ?? null,
+          area_type: "clipped_unit_planar_epsg32749_ha",
+          caveat_id: caveat,
+        });
+      }
+
+      const byModel = (economy.model_economy_comparison ?? []) as Array<Record<string, unknown>>;
+      for (const r of byModel) {
+        rows.push({
+          dataset_version: manifest.dataset_version,
+          context_group: "MODEL_COMPARISON_300M",
+          scope_or_model_or_scale: r.model,
+          desa: "ALL",
+          category: r.category,
+          units: r.units,
+          unit_footprint_ha: r.unit_footprint_ha,
+          mapped_lbs_units: r.mapped_lbs_units,
+          lbs_big_ha: r.lbs_big_ha,
+          gross_status: r.gross_status,
+          gkg_ton_25: r.gkg_ton_25 ?? null,
+          gross_idr_25: r.gross_idr_25 ?? null,
+          gkg_ton_50: r.gkg_ton_50 ?? null,
+          gross_idr_50: r.gross_idr_50 ?? null,
+          gkg_ton_100: r.gkg_ton_100 ?? null,
+          gross_idr_100: r.gross_idr_100 ?? null,
+          area_type: "clipped_unit_planar_epsg32749_ha",
+          caveat_id: caveat,
+        });
+      }
+
+      filename =
+        query.desa !== "ALL"
+          ? `smr_konteks_ekonomi_${query.desa.toLowerCase().replace(/\s+/g, "_")}.csv`
+          : "smr_konteks_ekonomi_stage6g.csv";
     } else {
       const register = await getVerificationRegister();
       if (query.source === "verification_asset28") {

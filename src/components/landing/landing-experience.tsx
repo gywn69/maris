@@ -259,6 +259,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                 width={776}
                 height={1613}
                 fetchPriority="high"
+                decoding="sync"
                 className="max-h-[540px] w-auto select-none object-contain drop-shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
               />
             </div>
@@ -347,6 +348,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                   mode="gmw23"
                   ariaLabel="Peta grid keputusan 300 m berdasarkan Model GMW 2023"
                   className="mx-auto max-h-[380px]"
+                  deferUntilMounted
                 />
               </div>
 
@@ -361,6 +363,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                   mode="cgmd23"
                   ariaLabel="Peta grid keputusan 300 m berdasarkan Model CGMD 2023"
                   className="mx-auto max-h-[380px]"
+                  deferUntilMounted
                 />
               </div>
             </div>
@@ -380,6 +383,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                       mode="gmw23"
                       ariaLabel="Peta grid keputusan 300 m berdasarkan Model GMW 2023"
                       className="mx-auto max-h-[340px]"
+                      deferUntilMounted
                     />
                   </div>
                 </AccessibleTabsContent>
@@ -391,6 +395,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                       mode="cgmd23"
                       ariaLabel="Peta grid keputusan 300 m berdasarkan Model CGMD 2023"
                       className="mx-auto max-h-[340px]"
+                      deferUntilMounted
                     />
                   </div>
                 </AccessibleTabsContent>
@@ -479,6 +484,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                       mode={activeStep.gridMode ?? "smr23"}
                       ariaLabel={`${activeStep.title}: ${activeStep.visualCaption}`}
                       className="max-h-[380px] transition-opacity duration-200"
+                      deferUntilMounted
                     />
                   )}
                 </div>
@@ -676,6 +682,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                 mode="smr23"
                 ariaLabel="Peta hasil skrining SMR 300 m untuk 792 unit kajian Teluk Pakedai"
                 className="mx-auto max-h-[440px]"
+                deferUntilMounted
               />
 
               <GlassSurface
@@ -796,6 +803,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                 width={776}
                 height={1613}
                 loading="lazy"
+                decoding="async"
                 className="max-h-[440px] w-auto select-none object-contain opacity-95 drop-shadow-[0_16px_32px_rgba(0,0,0,0.35)]"
               />
             </div>

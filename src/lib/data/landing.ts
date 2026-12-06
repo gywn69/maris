@@ -7,7 +7,10 @@ import type { ScreeningCategory } from "@/lib/schemas";
 
 export interface LandingSvgCell {
   id: string;
-  d: string;
+  /** Compact axis-aligned rect `[x, y, width, height]` for uniform 300 m grid cells */
+  r?: [number, number, number, number];
+  /** Full SVG path only for clipped irregular boundary cells */
+  d?: string;
   gmw23: ScreeningCategory;
   cgmd23: ScreeningCategory;
   smr23: ScreeningCategory;
@@ -54,9 +57,34 @@ function collectLonLatRings(geometry: { type: string; coordinates: unknown }): n
   return [];
 }
 
+type ProjectedGeometry = {
+  r?: [number, number, number, number];
+  d?: string;
+};
+
+function round1(v: number): number {
+  return Math.round(v * 10) / 10;
+}
+
+function tryExtractAxisAlignedRect(
+  pts: Array<[number, number]>
+): [number, number, number, number] | null {
+  // Closed rectangle ring has 5 vertices where first == last and adjacent edges are axis-aligned
+  if (pts.length !== 5) return null;
+  const xs = new Set(pts.map((p) => round1(p[0])));
+  const ys = new Set(pts.map((p) => round1(p[1])));
+  if (xs.size !== 2 || ys.size !== 2) return null;
+  const xArr = Array.from(xs).sort((a, b) => a - b);
+  const yArr = Array.from(ys).sort((a, b) => a - b);
+  const w = round1((xArr[1] ?? 0) - (xArr[0] ?? 0));
+  const h = round1((yArr[1] ?? 0) - (yArr[0] ?? 0));
+  if (w <= 0 || h <= 0) return null;
+  return [xArr[0] ?? 0, yArr[0] ?? 0, w, h];
+}
+
 function projectToSvgPaths(
   features: Array<{ id: string; geometry: { type: string; coordinates: unknown } }>
-): { viewBox: string; pathsById: Map<string, string> } {
+): { viewBox: string; geomById: Map<string, ProjectedGeometry> } {
   const width = 260;
   const height = 540;
   const pad = 12;
@@ -90,9 +118,21 @@ function projectToSvgPaths(
   const offsetX = (width - drawW) / 2;
   const offsetY = (height - drawH) / 2;
 
-  const pathsById = new Map<string, string>();
+  const geomById = new Map<string, ProjectedGeometry>();
   for (const feat of features) {
     const rings = collectLonLatRings(feat.geometry);
+    if (rings.length === 1 && rings[0]) {
+      const projected = rings[0].map((pt): [number, number] => [
+        offsetX + ((pt[0] ?? 0) - minLon) * lonScale * scale,
+        offsetY + (maxLat - (pt[1] ?? 0)) * scale,
+      ]);
+      const rect = tryExtractAxisAlignedRect(projected);
+      if (rect) {
+        geomById.set(feat.id, { r: rect });
+        continue;
+      }
+    }
+
     const parts: string[] = [];
     for (const ring of rings) {
       if (ring.length < 3) continue;
@@ -104,10 +144,10 @@ function projectToSvgPaths(
       cmds.push("Z");
       parts.push(cmds.join(""));
     }
-    pathsById.set(feat.id, parts.join(""));
+    geomById.set(feat.id, { d: parts.join("") });
   }
 
-  return { viewBox: `0 0 ${width} ${height}`, pathsById };
+  return { viewBox: `0 0 ${width} ${height}`, geomById };
 }
 
 export async function loadLandingData(): Promise<LandingPageData> {
@@ -170,7 +210,7 @@ export async function loadLandingData(): Promise<LandingPageData> {
     };
   });
 
-  const { viewBox, pathsById } = projectToSvgPaths(geojson.features);
+  const { viewBox, geomById } = projectToSvgPaths(geojson.features);
 
   const cells: LandingSvgCell[] = geojson.features.map((feat) => {
     const p = feat.properties;
@@ -178,10 +218,11 @@ export async function loadLandingData(): Promise<LandingPageData> {
     const mangCgmd = Number(p.mang_cgmd23_ha ?? 0);
     const mangDisagree = Number(p.mang_disagree23_ha ?? 0);
     const prodUnion = Number(p.productive_union_ha ?? 0);
+    const geom = geomById.get(feat.id);
 
     return {
       id: feat.id,
-      d: pathsById.get(feat.id) ?? "",
+      ...(geom?.r ? { r: geom.r } : { d: geom?.d ?? "" }),
       gmw23: p.GMW23 as ScreeningCategory,
       cgmd23: p.CGMD23 as ScreeningCategory,
       smr23: p.SMR23 as ScreeningCategory,

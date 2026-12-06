@@ -1,3 +1,4 @@
+import { preload } from "react-dom";
 import { AppShell } from "@/components/layout/app-shell";
 import { LandingExperience } from "@/components/landing/landing-experience";
 import { UnavailableDataState } from "@/components/ui/states";
@@ -10,6 +11,10 @@ export default async function HomePage() {
     data = await loadLandingData();
   } catch (err) {
     if (!(err instanceof DatasetUnavailableError)) throw err;
+  }
+
+  if (data?.imagery2026RgbUrl) {
+    preload(data.imagery2026RgbUrl, { as: "image", fetchPriority: "high" });
   }
 
   return (

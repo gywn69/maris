@@ -2,20 +2,39 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowUpRight, Info, Layers, SplitSquareHorizontal } from "lucide-react";
+import { ArrowUpRight, Info, Layers, SlidersHorizontal, SplitSquareHorizontal } from "lucide-react";
+import { MultiscaleRobustnessPanel } from "@/components/analisis/multiscale-robustness-panel";
+import { SensitivityExplorer } from "@/components/analisis/sensitivity-explorer";
 import {
   ModelComparisonChart,
   type ModelComparisonRow,
 } from "@/components/charts/model-comparison-chart";
 import { TransitionMatrixGrid } from "@/components/charts/transition-matrix-grid";
+import {
+  AccessibleTabs,
+  AccessibleTabsContent,
+  AccessibleTabsList,
+  AccessibleTabsTrigger,
+} from "@/components/ui/accessible-tabs";
 import { Button } from "@/components/ui/button";
 import { EvidenceStatus } from "@/components/ui/evidence-status";
 import { Metric } from "@/components/ui/metric";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SourceMetadata } from "@/components/ui/source-metadata";
-import type { AnalisisPageData, BenchmarkScope } from "@/lib/data/analytical";
+import type {
+  AnalisisPageData,
+  BenchmarkScope,
+  Stage6f3Protocol,
+} from "@/lib/data/analytical";
 import { formatAreaHa, formatNumberId, formatPercentId } from "@/lib/formatters";
-import { MODEL_LABELS_ID, type ScreeningModel, type VillageFilter } from "@/lib/schemas";
+import {
+  MODEL_LABELS_ID,
+  ScenarioIdSchema,
+  ScenarioScopeSchema,
+  type ScenarioScope,
+  type ScreeningModel,
+  type VillageFilter,
+} from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
 type ModelPairKey = "GMW23__SMR23" | "CGMD23__SMR23" | "GMW23__CGMD23";
@@ -63,14 +82,82 @@ const PAIR_OPTIONS: ReadonlyArray<{ value: ModelPairKey; label: string }> = [
   { value: "GMW23__CGMD23", label: "GMW23 → CGMD23" },
 ];
 
+type AnalisisTabKey = "model" | "sensitivitas" | "multiskala";
+
 export function AnalisisView({ data }: { data: AnalisisPageData }) {
+  const [activeTab, setActiveTab] = React.useState<AnalisisTabKey>("model");
+  const [urlScenarioId, setUrlScenarioId] = React.useState<string | null>(null);
+  const [urlScenarioScope, setUrlScenarioScope] = React.useState<ScenarioScope>("FIXED_ADEQUATE");
+  const [urlProtocol, setUrlProtocol] = React.useState<Stage6f3Protocol>("ABSOLUTE");
+  const [urlHydrated, setUrlHydrated] = React.useState(false);
+
   const [scope, setScope] = React.useState<BenchmarkScope>("COMMON_ADEQUATE");
   const [desa, setDesa] = React.useState<VillageFilter>("ALL");
   const [metricMode, setMetricMode] = React.useState<"units" | "area">("units");
   const [selectedPair, setSelectedPair] = React.useState<ModelPairKey>("GMW23__SMR23");
 
-  const { manifestMeta, adequateComparisons756, assetReviewUnion, categorySummary, changeSummary, nonZeroTransitions } =
-    data;
+  const {
+    manifestMeta,
+    adequateComparisons756,
+    assetReviewUnion,
+    categorySummary,
+    changeSummary,
+    nonZeroTransitions,
+    sensitivityMeta,
+    multiscaleData,
+  } = data;
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const tabParam = sp.get("tab");
+    if (tabParam === "sensitivitas" || tabParam === "multiskala" || tabParam === "model") {
+      setActiveTab(tabParam);
+    }
+    const scRes = ScenarioIdSchema.safeParse(sp.get("scenario"));
+    if (scRes.success) {
+      setUrlScenarioId(scRes.data);
+    }
+    const scopeRes = ScenarioScopeSchema.safeParse(sp.get("scope"));
+    if (scopeRes.success) {
+      setUrlScenarioScope(scopeRes.data);
+    }
+    const protParam = sp.get("protocol")?.toUpperCase();
+    if (protParam === "RELATIVE") {
+      setUrlProtocol("RELATIVE");
+    }
+    setUrlHydrated(true);
+  }, []);
+
+  React.useEffect(() => {
+    if (!urlHydrated || typeof window === "undefined") return;
+    const sp = new URLSearchParams();
+    if (activeTab !== "model") sp.set("tab", activeTab);
+    if (activeTab === "sensitivitas") {
+      if (urlScenarioId && urlScenarioId !== sensitivityMeta.baselineScenarioId) {
+        sp.set("scenario", urlScenarioId);
+      }
+      if (urlScenarioScope !== "FIXED_ADEQUATE") {
+        sp.set("scope", urlScenarioScope);
+      }
+    }
+    if (activeTab === "multiskala" && urlProtocol !== "ABSOLUTE") {
+      sp.set("protocol", urlProtocol.toLowerCase());
+    }
+    const qs = sp.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(null, "", nextUrl);
+    }
+  }, [
+    urlHydrated,
+    activeTab,
+    urlScenarioId,
+    urlScenarioScope,
+    urlProtocol,
+    sensitivityMeta.baselineScenarioId,
+  ]);
 
   const filteredCategoryRows: ModelComparisonRow[] = React.useMemo(
     () =>
@@ -170,6 +257,25 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
           </div>
         </div>
       </section>
+
+      <AccessibleTabs
+        value={activeTab}
+        onValueChange={(v) => setActiveTab(v as AnalisisTabKey)}
+        className="space-y-5"
+      >
+        <AccessibleTabsList className="w-full flex-wrap justify-start">
+          <AccessibleTabsTrigger value="model">
+            Perbandingan Model (Stage 6F.1 · 756 Unit)
+          </AccessibleTabsTrigger>
+          <AccessibleTabsTrigger value="sensitivitas">
+            Sensitivitas 243 Skenario (Stage 6F.2)
+          </AccessibleTabsTrigger>
+          <AccessibleTabsTrigger value="multiskala">
+            Ketangguhan Multiskala &amp; MAUP (Stage 6F.3)
+          </AccessibleTabsTrigger>
+        </AccessibleTabsList>
+
+        <AccessibleTabsContent value="model" className="space-y-6">
 
       {/* Golden Stage 6F.1 Adequate Scope Strip (756 units) */}
       <section aria-label="Ringkasan Metrik Patokan Stage 6F.1 (Cakupan Memadai 756 Unit)" className="space-y-2.5">
@@ -456,9 +562,26 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 rounded-xs border border-ocean/12 bg-cloud px-3 py-2 text-support text-ink-secondary">
-              Catatan cakupan: Penjelajah penuh 243 skenario sensitivitas ambang (Stage 6F.2) dan perbandingan lintas skala penuh (Stage 6F.3) belum diaktifkan pada tahap ini.
-            </p>
+            <div className="mt-3 flex flex-wrap gap-2 rounded-xs border border-ocean/12 bg-cloud px-3 py-2.5 text-support text-ink-secondary">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setActiveTab("sensitivitas")}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Jelajahi 243 Skenario (Stage 6F.2)</span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setActiveTab("multiskala")}
+              >
+                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Buka Multiskala 150/300/600 m (Stage 6F.3)</span>
+              </Button>
+            </div>
           </div>
 
           <SourceMetadata
@@ -468,6 +591,30 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
           />
         </div>
       </section>
+        </AccessibleTabsContent>
+
+        <AccessibleTabsContent value="sensitivitas" className="space-y-6">
+          <SensitivityExplorer
+            key={urlHydrated ? "sens-hyd" : "sens-ssr"}
+            meta={sensitivityMeta}
+            initialScenarioId={urlScenarioId}
+            initialScope={urlScenarioScope}
+            onScenarioChange={(scId, scScope) => {
+              setUrlScenarioId(scId);
+              setUrlScenarioScope(scScope);
+            }}
+          />
+        </AccessibleTabsContent>
+
+        <AccessibleTabsContent value="multiskala" className="space-y-6">
+          <MultiscaleRobustnessPanel
+            key={urlHydrated ? "ms-hyd" : "ms-ssr"}
+            data={multiscaleData}
+            initialProtocol={urlProtocol}
+            onProtocolChange={setUrlProtocol}
+          />
+        </AccessibleTabsContent>
+      </AccessibleTabs>
     </div>
   );
 }
