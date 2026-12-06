@@ -25,7 +25,8 @@ from PIL import Image
 from shapely.geometry import shape
 
 ROOT = Path(__file__).resolve().parents[2]
-DATASET_VERSION = "research-snapshot-2026-11-27"
+DATASET_VERSION = "research-snapshot-2026-11-27-r2"
+PREV_DATASET_VERSION = "research-snapshot-2026-11-27"
 OUT_DIR = ROOT / "public" / "datasets" / DATASET_VERSION
 
 AREA_TOL = 1e-5
@@ -62,14 +63,22 @@ def test_source_immutability_and_manifest_hashes():
         with fp.open("rb") as s:
             assert hashlib.file_digest(s, "sha256").hexdigest() == gf["sha256"]
 
-    # Reconcile exact filesystem counts against manifest
+    # Reconcile exact filesystem counts against manifest and verify preserved previous snapshot
     actual_ver_files = [p for p in OUT_DIR.rglob("*") if p.is_file()]
     actual_all_ds_files = [p for p in (ROOT / "public" / "datasets").rglob("*") if p.is_file()]
     assert len(pub_manifest["generated_files"]) == 284
     assert pub_manifest["version_dir_total_files"] == 285
-    assert pub_manifest["public_datasets_total_files"] == 286
+    assert pub_manifest["public_datasets_total_files"] == 571
     assert len(actual_ver_files) == pub_manifest["version_dir_total_files"]
     assert len(actual_all_ds_files) == pub_manifest["public_datasets_total_files"]
+    assert pub_manifest["revision_of"] == PREV_DATASET_VERSION
+    assert PREV_DATASET_VERSION in pub_manifest["preserved_snapshots"]
+
+    prev_manifest_path = ROOT / "public" / "datasets" / PREV_DATASET_VERSION / "dataset_manifest.json"
+    assert prev_manifest_path.is_file()
+    prev_manifest = json.loads(prev_manifest_path.read_text(encoding="utf-8"))
+    assert prev_manifest["dataset_version"] == PREV_DATASET_VERSION
+    assert prev_manifest["version_dir_total_files"] == 285
 
 
 @pytest.mark.parametrize(
@@ -441,3 +450,57 @@ def test_imagery_overlays_and_privacy_gate():
     forbidden_keys = {"owner", "pemilik", "nik", "ktp", "nama_pemilik", "phone", "address"}
     for feat in prod["features"]:
         assert forbidden_keys.isdisjoint({k.lower() for k in feat["properties"].keys()})
+
+
+def test_cross_artifact_demo_unit_consistency():
+    """Verify TB_300_980_33197 matches across summary.json, details, GeoJSON, verification register, and canonical Stage 6F.1 GPKG."""
+    import sqlite3
+
+    uid = "TB_300_980_33197"
+    summary = load_json("summary.json")
+    details = load_json("details/units_300m_absolute.json")
+    units_fc = load_json("units/300m/absolute.geojson")
+    ver = load_json("verification/register.json")
+
+    demo_summary = summary["baseline_300m"]["demo_unit"]
+    demo_detail = details[uid]
+    demo_feat = next(f for f in units_fc["features"] if f["id"] == uid)["properties"]
+    demo_28 = next(r for r in ver["baseline_asset_review_28"] if r["unit_id"] == uid)
+    demo_44 = next(r for r in ver["visual_crosscheck_44"] if r["unit_id"] == uid)
+
+    con = sqlite3.connect(str(ROOT / "data/research/SMR6F1/SMR6F1_Benchmark.gpkg"))
+    cur = con.cursor()
+    cols = [c[1] for c in cur.execute("PRAGMA table_info(benchmark_300m)").fetchall()]
+    row = cur.execute("SELECT * FROM benchmark_300m WHERE unit_id = ?", (uid,)).fetchone()
+    con.close()
+    canon = {k: v for k, v in zip(cols, row) if k != "geom"}
+
+    # All artifacts must agree strictly on model categories & priority
+    for src_name, rec in (
+        ("summary.demo_unit", demo_summary),
+        ("details_300m", demo_detail),
+        ("geojson_300m", demo_feat),
+        ("register_28", demo_28),
+        ("gpkg_6f1", canon),
+    ):
+        assert rec["GMW23"] == "ASSET_REVIEW", f"{src_name} GMW23 mismatch: {rec['GMW23']}"
+        assert rec["CGMD23"] == "WEAK_REVIEW", f"{src_name} CGMD23 mismatch: {rec['CGMD23']}"
+        assert rec["SMR23"] == "ASSET_REVIEW", f"{src_name} SMR23 mismatch: {rec['SMR23']}"
+        assert rec["desa"] == "Tanjung Bunga", f"{src_name} desa mismatch"
+        assert abs(float(rec["area_ha"]) - 9.0) < AREA_TOL, f"{src_name} area_ha mismatch"
+
+    assert demo_summary["verification_priority"] == canon["verification_priority"] == demo_28["verification_priority"] == demo_44["priority"] == "P1_ASSET_DISAGREEMENT"
+    assert abs(float(demo_summary["mang_gmw23_ha"]) - float(canon["mang_gmw23_ha"])) < AREA_TOL
+    assert abs(float(demo_summary["mang_cgmd23_ha"]) - float(canon["mang_cgmd23_ha"])) < AREA_TOL
+    assert abs(float(demo_summary["perkebunan_rbi_ha"]) - float(canon["perkebunan_rbi_ha"])) < AREA_TOL
+    assert abs(float(demo_summary["perkebunan_rbi_mang_conflict23_ha"]) - float(canon["perkebunan_rbi_mang_conflict23_ha"])) < AREA_TOL
+    assert int(demo_summary["mangrove_valid30_px"]) == int(canon["mangrove_valid30_px"]) == 100
+    assert int(demo_summary["grid_30m_px"]) == int(canon["grid_30m_px"]) == 100
+    assert demo_summary["review_id"] == demo_28["review_id"] == demo_44["review_id"] == "R22"
+    assert int(demo_summary["atlas_page"]) == int(demo_28["atlas_page"]) == int(demo_44["atlas_page"]) == 6
+    assert abs(float(demo_summary["ndvi_median_2025_6e5"]) - float(demo_44["ndvi_median_2025"])) < NDVI_TOL
+    assert abs(float(demo_summary["ndvi_median_2026_6e5"]) - float(demo_44["ndvi_median_2026"])) < NDVI_TOL
+    assert abs(float(demo_summary["ndvi_median_diff_6e5"]) - float(demo_44["ndvi_median_difference"])) < NDVI_TOL
+    assert abs(float(demo_summary["ndvi_mean26_6d"]) - float(canon["ndvi_mean26"])) < NDVI_TOL
+    assert abs(float(demo_summary["ndvi_delta_mean_6d"]) - float(canon["ndvi_delta_mean"])) < NDVI_TOL
+    assert f"/datasets/{DATASET_VERSION}/verification/atlas/atlas_06.png" == demo_44["atlas_url"]

@@ -10,6 +10,7 @@ and all scientific HOLD gates.
 
 from __future__ import annotations
 
+import argparse
 import csv
 import gzip
 import hashlib
@@ -38,6 +39,7 @@ from shapely.geometry import mapping
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST_PATH = ROOT / "data" / "manifest.json"
+DEFAULT_OUTPUT_VERSION = "research-snapshot-2026-11-27-r2"
 
 STAGE6B_EXPECTED_TIFS = {
     "SMR6B_V2_2025_Evidence_10m.tif": {
@@ -383,11 +385,315 @@ def build_imagery_overlays(tifs: dict[str, Path], out_dir: Path) -> tuple[dict[s
     return layers_meta, generated_files
 
 
+def csv_to_records(path: Path) -> list[dict[str, Any]]:
+    df = pd.read_csv(path)
+    return [
+        {k: clean_val(v, 6) for k, v in rec.items()}
+        for rec in df.to_dict(orient="records")
+    ]
+
+
+def build_demo_unit_from_canonical(
+    uid: str,
+    map_6e: dict[str, dict[str, Any]],
+    map_6f1: dict[str, dict[str, Any]],
+    map_6e5: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Derive baseline_300m.demo_unit strictly from canonical Stage 6E, 6F.1, and 6E.5 tables."""
+    r6e = map_6e[uid]
+    r6f1 = map_6f1[uid]
+    r6e5 = map_6e5[uid]
+
+    if str(r6e["verification_priority"]) != str(r6f1["verification_priority"]):
+        raise ValueError(
+            f"verification_priority mismatch for {uid}: 6E={r6e['verification_priority']} vs 6F1={r6f1['verification_priority']}"
+        )
+    if uid == "TB_300_980_33197":
+        assert str(r6f1["GMW23"]) == "ASSET_REVIEW", f"Unexpected GMW23: {r6f1['GMW23']}"
+        assert str(r6f1["CGMD23"]) == "WEAK_REVIEW", f"Unexpected CGMD23: {r6f1['CGMD23']}"
+        assert str(r6f1["SMR23"]) == "ASSET_REVIEW", f"Unexpected SMR23: {r6f1['SMR23']}"
+
+    return {
+        "unit_id": uid,
+        "review_id": str(r6e5["review_id"]),
+        "desa": str(r6f1["desa"]),
+        "area_ha": clean_val(r6f1["area_ha"], 6),
+        "verification_priority": str(r6e["verification_priority"]),
+        "SMR23": str(r6f1["SMR23"]),
+        "GMW23": str(r6f1["GMW23"]),
+        "CGMD23": str(r6f1["CGMD23"]),
+        "mang_gmw23_ha": clean_val(r6f1["mang_gmw23_ha"], 4),
+        "mang_cgmd23_ha": clean_val(r6f1["mang_cgmd23_ha"], 4),
+        "perkebunan_rbi_ha": clean_val(r6f1["perkebunan_rbi_ha"], 6),
+        "perkebunan_rbi_mang_conflict23_ha": clean_val(r6f1["perkebunan_rbi_mang_conflict23_ha"], 4),
+        "mangrove_valid30_px": int(r6f1["mangrove_valid30_px"]),
+        "grid_30m_px": int(r6f1["grid_30m_px"]),
+        "ndvi_median_2025_6e5": clean_val(r6e5["ndvi_median_2025"], 6),
+        "ndvi_median_2026_6e5": clean_val(r6e5["ndvi_median_2026"], 6),
+        "ndvi_median_diff_6e5": clean_val(r6e5["ndvi_median_difference"], 6),
+        "ndvi_mean26_6d": clean_val(r6e["ndvi_mean26"], 6),
+        "ndvi_delta_mean_6d": clean_val(r6e["ndvi_delta_mean"], 6),
+        "atlas_page": int(r6e5["atlas_page"]),
+    }
+
+
+def build_summary_payload(
+    dataset_version: str,
+    map_6e: dict[str, dict[str, Any]],
+    map_6f1: dict[str, dict[str, Any]],
+    map_6e5: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    return {
+        "dataset_version": dataset_version,
+        "pilot_scope": {
+            "kecamatan": "Teluk Pakedai",
+            "kabupaten": "Kubu Raya",
+            "provinsi": "Kalimantan Barat",
+            "villages": [
+                {
+                    "desa": "Kuala Karang",
+                    "desa_id": "61.12.08.2004",
+                    "area_ha": 2235.172501,
+                    "units_by_scale": {"150": 1086, "300": 291, "600": 83},
+                },
+                {
+                    "desa": "Tanjung Bunga",
+                    "desa_id": "61.12.08.2011",
+                    "area_ha": 3946.504962,
+                    "units_by_scale": {"150": 1876, "300": 501, "600": 142},
+                },
+            ],
+            "total_area_ha": 6181.677464,
+            "units_by_scale": {"150": 2962, "300": 792, "600": 225},
+        },
+        "baseline_300m": {
+            "total_units": 792,
+            "adequate_units": 756,
+            "adequate_area_ha": 6172.248480,
+            "insufficient_units": 36,
+            "insufficient_area_ha": 9.428984,
+            "categories_smr23": {
+                "ASSET_REVIEW": 28,
+                "HABITAT_REVIEW": 144,
+                "WEAK_REVIEW": 260,
+                "INSUFFICIENT": 36,
+                "NO_SIGNAL": 324,
+            },
+            "priorities_stage6e": {
+                "P1_ASSET_DISAGREEMENT": 27,
+                "P1B_ASSET_CONSENSUS": 1,
+                "P3_HABITAT_REVIEW": 144,
+                "P2_CONFLICT_OR_WEAK": 260,
+                "P2_INSUFFICIENT_DATA": 36,
+                "P4_NO_SCREEN_SIGNAL": 324,
+            },
+            "decision_routes": {
+                "DEFER_VERIFY": 468,
+                "NOT_SCREENED_SCOPE_PROXY": 324,
+            },
+            "intervention_status": {
+                "NOT_AUTHORIZED": 792,
+            },
+            "demo_unit": build_demo_unit_from_canonical("TB_300_980_33197", map_6e, map_6f1, map_6e5),
+        },
+        "stage6f1_benchmark": {
+            "models_all_792": {
+                "GMW23": {"ASSET_REVIEW": 20, "HABITAT_REVIEW": 234, "WEAK_REVIEW": 99, "INSUFFICIENT": 36, "NO_SIGNAL": 403},
+                "CGMD23": {"ASSET_REVIEW": 22, "HABITAT_REVIEW": 274, "WEAK_REVIEW": 136, "INSUFFICIENT": 36, "NO_SIGNAL": 324},
+                "SMR23": {"ASSET_REVIEW": 28, "HABITAT_REVIEW": 144, "WEAK_REVIEW": 260, "INSUFFICIENT": 36, "NO_SIGNAL": 324},
+            },
+            "common_adequate_756_comparisons": {
+                "GMW23_vs_SMR23": {"changed_units": 172, "changed_area_ha": 1404.298259, "changed_unit_pct": 22.751323},
+                "CGMD23_vs_SMR23": {"changed_units": 136, "changed_area_ha": 1105.371888, "changed_unit_pct": 17.989418},
+                "GMW23_vs_CGMD23": {"changed_units": 148, "changed_area_ha": 1256.516761, "changed_unit_pct": 19.576720},
+                "all_three_agree_adequate_units": 528,
+                "any_model_differs_adequate_units": 228,
+                "all_three_agree_total_units": 564,
+            },
+            "asset_review_union": {
+                "smr_total": 28,
+                "both_gmw_and_cgmd": 14,
+                "cgmd_only_not_flagged_by_gmw": 8,
+                "gmw_only_not_flagged_by_cgmd": 6,
+            },
+            "category_summary": csv_to_records(ROOT / "data/research/SMR6F1/category_summary.csv"),
+            "change_summary": csv_to_records(ROOT / "data/research/SMR6F1/change_summary.csv"),
+            "transition_matrix": csv_to_records(ROOT / "data/research/SMR6F1/transition_matrix.csv"),
+        },
+        "stage6f2_sensitivity": {
+            "total_scenarios": 243,
+            "effective_combinations": 81,
+            "fixed_adequate_units": 733,
+            "fixed_adequate_area_ha": 6145.942836,
+            "invariant_units": 637,
+            "invariant_unit_pct": 86.903138,
+            "invariant_area_ha": 5373.227432,
+            "invariant_area_pct": 87.427228,
+            "match_ge75_units": 9,
+            "match_lt75_units": 87,
+            "not_fixed_adequate_units": 59,
+        },
+        "stage6f3_multiscale": {
+            "total_mangrove_disagreement_nominal_ha_all_scales": 1080.0,
+            "total_mangrove_disagreement_pixels_30m": 12000,
+            "absolute_all_scales_adequate": {
+                "denominator_ha": 6127.584222,
+                "smr23_stable_ha": 4278.911729,
+                "smr23_stable_pct": 69.830321,
+                "smr23_changed_ha": 1848.672493,
+            },
+            "relative_all_scales_adequate": {
+                "denominator_ha": 6152.986105,
+                "smr23_stable_ha": 4285.013207,
+                "smr23_stable_pct": 69.641198,
+                "smr23_changed_ha": 1867.972898,
+            },
+            "category_summary": csv_to_records(ROOT / "data/research/SMR6F3/category_summary.csv"),
+            "model_benchmark_by_scale": csv_to_records(ROOT / "data/research/SMR6F3/model_benchmark_by_scale.csv"),
+            "pairwise_area_agreement": csv_to_records(ROOT / "data/research/SMR6F3/pairwise_area_agreement.csv"),
+            "area_transition_matrix": csv_to_records(ROOT / "data/research/SMR6F3/area_transition_matrix.csv"),
+            "category_iou": csv_to_records(ROOT / "data/research/SMR6F3/category_iou.csv"),
+            "three_scale_stability": csv_to_records(ROOT / "data/research/SMR6F3/three_scale_stability.csv"),
+            "asset_footprint": csv_to_records(ROOT / "data/research/SMR6F3/asset_footprint.csv"),
+            "data_support": csv_to_records(ROOT / "data/research/SMR6F3/data_support.csv"),
+            "protocol_comparison": csv_to_records(ROOT / "data/research/SMR6F3/protocol_comparison.csv"),
+        },
+        "stage6b_village_statistics": {
+            "comparison_qc": csv_to_records(ROOT / "data/research/SMR6B/SMR6B_V2_Comparison_QC.csv"),
+            "village_statistics": csv_to_records(ROOT / "data/research/SMR6B/SMR6B_V2_Village_Statistics.csv"),
+        },
+    }
+
+
+def _rewrite_url_prefix(obj: Any, old_prefix: str, new_prefix: str) -> Any:
+    if isinstance(obj, str):
+        return obj.replace(old_prefix, new_prefix)
+    if isinstance(obj, list):
+        return [_rewrite_url_prefix(item, old_prefix, new_prefix) for item in obj]
+    if isinstance(obj, dict):
+        return {k: _rewrite_url_prefix(v, old_prefix, new_prefix) for k, v in obj.items()}
+    return obj
+
+
+def run_targeted_revision(prev_version: str, output_version: str) -> None:
+    """Create a reproducible targeted revision preserving the previous snapshot & avoiding raster rebuild."""
+    if prev_version == output_version:
+        raise ValueError("Output revision version must differ from preserved snapshot version.")
+
+    print(f"1. Verifying immutable source manifest for targeted revision ({prev_version} -> {output_version})...")
+    verify_source_manifest()
+
+    prev_dir = ROOT / "public" / "datasets" / prev_version
+    prev_manifest_path = prev_dir / "dataset_manifest.json"
+    if not prev_dir.is_dir() or not prev_manifest_path.is_file():
+        raise FileNotFoundError(f"Previous snapshot not found: {prev_dir}")
+
+    out_dir = ROOT / "public" / "datasets" / output_version
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+
+    print(f"2. Copying unchanged derived artifacts from {prev_version} (preserving original snapshot)...")
+    shutil.copytree(prev_dir, out_dir)
+    manifest_copy = out_dir / "dataset_manifest.json"
+    if manifest_copy.exists():
+        manifest_copy.unlink()
+
+    print("3. Loading canonical Stage 6E / 6F.1 / 6E.5 tables...")
+    gdf_6e = gpd.read_file(ROOT / "data/research/SMR6E/SMR6E_Decisions.gpkg", layer="units_300m")
+    gdf_6f1 = gpd.read_file(ROOT / "data/research/SMR6F1/SMR6F1_Benchmark.gpkg", layer="benchmark_300m")
+    df_6e5 = pd.read_csv(ROOT / "data/research/SMR6E5/SMR6E5_Review_Register.csv")
+
+    map_6e = gdf_6e.drop(columns=["geometry"]).set_index("unit_id").to_dict(orient="index")
+    map_6f1 = gdf_6f1.drop(columns=["geometry"]).set_index("unit_id").to_dict(orient="index")
+    map_6e5 = df_6e5.set_index("unit_id").to_dict(orient="index")
+
+    print("4. Regenerating summary.json canonically & updating versioned internal URLs...")
+    summary_payload = build_summary_payload(output_version, map_6e, map_6f1, map_6e5)
+    write_json(out_dir / "summary.json", summary_payload)
+
+    old_prefix = f"/datasets/{prev_version}/"
+    new_prefix = f"/datasets/{output_version}/"
+    for rel_json in (
+        "verification/register.json",
+        "details/units_300m_absolute.json",
+        "details/units_300m_relative.json",
+    ):
+        p = out_dir / rel_json
+        payload = json.loads(p.read_text(encoding="utf-8"))
+        write_json(p, _rewrite_url_prefix(payload, old_prefix, new_prefix))
+
+    print("5. Recomputing SHA-256 digests and writing revised dataset_manifest.json...")
+    prev_manifest = json.loads(prev_manifest_path.read_text(encoding="utf-8"))
+    generated_files = []
+    for p in sorted(out_dir.rglob("*")):
+        if not p.is_file():
+            continue
+        generated_files.append(
+            {
+                "path": p.relative_to(ROOT).as_posix(),
+                "bytes": p.stat().st_size,
+                "sha256": sha256_file(p),
+            }
+        )
+
+    revised_manifest = _rewrite_url_prefix(prev_manifest, old_prefix, new_prefix)
+    revised_manifest["dataset_version"] = output_version
+    revised_manifest["revision_of"] = prev_version
+    revised_manifest["revision_note_id"] = (
+        "Revisi terarah: menurunkan summary.json -> baseline_300m.demo_unit (TB_300_980_33197) "
+        "langsung dari sumber kanonis Stage 6F.1/6E/6E.5 dan menyelaraskan tautan versi aset tanpa "
+        "mengubah hasil ilmiah maupun mengolah ulang raster Stage 6B."
+    )
+    preserved = list(prev_manifest.get("preserved_snapshots", []))
+    if prev_version not in preserved:
+        preserved.append(prev_version)
+    revised_manifest["preserved_snapshots"] = preserved
+    revised_manifest["generated_files_count"] = len(generated_files)
+    revised_manifest["manifest_files_paths"] = [
+        f"public/datasets/{output_version}/dataset_manifest.json",
+        "public/datasets/dataset_manifest.json",
+    ]
+    revised_manifest["version_dir_total_files"] = len(generated_files) + 1
+    revised_manifest["generated_files_total_bytes"] = sum(f["bytes"] for f in generated_files)
+    revised_manifest["generated_files"] = generated_files
+
+    write_json(out_dir / "dataset_manifest.json", revised_manifest, indent=2)
+    root_manifest_path = ROOT / "public" / "datasets" / "dataset_manifest.json"
+    all_ds_files = len([p for p in (ROOT / "public" / "datasets").rglob("*") if p.is_file()])
+    if not root_manifest_path.exists():
+        all_ds_files += 1
+    revised_manifest["public_datasets_total_files"] = all_ds_files
+    write_json(out_dir / "dataset_manifest.json", revised_manifest, indent=2)
+    write_json(root_manifest_path, revised_manifest, indent=2)
+
+    print(
+        f"Targeted revision complete: {len(generated_files)} files in {out_dir.relative_to(ROOT)} "
+        f"(preserved {prev_version}; public_datasets_total_files={all_ds_files})."
+    )
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="SMR deterministic public dataset builder")
+    parser.add_argument(
+        "--output-version",
+        default=DEFAULT_OUTPUT_VERSION,
+        help=f"Target public dataset version (default: {DEFAULT_OUTPUT_VERSION})",
+    )
+    parser.add_argument(
+        "--targeted-revision-from",
+        default=None,
+        help="Optional preserved snapshot version to copy unchanged layers from without reprocessing rasters.",
+    )
+    args = parser.parse_args()
+
+    if args.targeted_revision_from:
+        run_targeted_revision(args.targeted_revision_from, args.output_version)
+        return
+
     print("1. Verifying immutable source manifest & Stage 6B GeoTIFF hashes...")
-    src_manifest = verify_source_manifest()
+    verify_source_manifest()
     tifs = resolve_stage6b_tifs()
-    dataset_version = src_manifest["dataset_version"]
+    dataset_version = args.output_version
     out_dir = ROOT / "public" / "datasets" / dataset_version
     if out_dir.exists():
         shutil.rmtree(out_dir)
@@ -797,12 +1103,6 @@ def main() -> None:
         )
 
     print("6. Exporting Stage 6F.2 sensitivity index and per-scenario lookup shards...")
-    def csv_to_records(path: Path) -> list[dict[str, Any]]:
-        df = pd.read_csv(path)
-        return [
-            {k: clean_val(v, 6) for k, v in rec.items()}
-            for rec in df.to_dict(orient="records")
-        ]
 
     scenarios_index = {
         "experiment_design": {
@@ -1014,147 +1314,7 @@ def main() -> None:
     generated_files.append(write_json(out_dir / "economy" / "context.json", economy_payload))
 
     print("9. Exporting comprehensive summary.json...")
-    summary_payload = {
-        "dataset_version": dataset_version,
-        "pilot_scope": {
-            "kecamatan": "Teluk Pakedai",
-            "kabupaten": "Kubu Raya",
-            "provinsi": "Kalimantan Barat",
-            "villages": [
-                {
-                    "desa": "Kuala Karang",
-                    "desa_id": "61.12.08.2004",
-                    "area_ha": 2235.172501,
-                    "units_by_scale": {"150": 1086, "300": 291, "600": 83},
-                },
-                {
-                    "desa": "Tanjung Bunga",
-                    "desa_id": "61.12.08.2011",
-                    "area_ha": 3946.504962,
-                    "units_by_scale": {"150": 1876, "300": 501, "600": 142},
-                },
-            ],
-            "total_area_ha": 6181.677464,
-            "units_by_scale": {"150": 2962, "300": 792, "600": 225},
-        },
-        "baseline_300m": {
-            "total_units": 792,
-            "adequate_units": 756,
-            "adequate_area_ha": 6172.248480,
-            "insufficient_units": 36,
-            "insufficient_area_ha": 9.428984,
-            "categories_smr23": {
-                "ASSET_REVIEW": 28,
-                "HABITAT_REVIEW": 144,
-                "WEAK_REVIEW": 260,
-                "INSUFFICIENT": 36,
-                "NO_SIGNAL": 324,
-            },
-            "priorities_stage6e": {
-                "P1_ASSET_DISAGREEMENT": 27,
-                "P1B_ASSET_CONSENSUS": 1,
-                "P3_HABITAT_REVIEW": 144,
-                "P2_CONFLICT_OR_WEAK": 260,
-                "P2_INSUFFICIENT_DATA": 36,
-                "P4_NO_SCREEN_SIGNAL": 324,
-            },
-            "decision_routes": {
-                "DEFER_VERIFY": 468,
-                "NOT_SCREENED_SCOPE_PROXY": 324,
-            },
-            "intervention_status": {
-                "NOT_AUTHORIZED": 792,
-            },
-            "demo_unit": {
-                "unit_id": "TB_300_980_33197",
-                "review_id": "R22",
-                "desa": "Tanjung Bunga",
-                "area_ha": 9.0,
-                "verification_priority": "P1_ASSET_DISAGREEMENT",
-                "SMR23": "ASSET_REVIEW",
-                "GMW23": "WEAK_REVIEW",
-                "CGMD23": "NO_SIGNAL",
-                "mang_gmw23_ha": 0.09,
-                "mang_cgmd23_ha": 0.0,
-                "perkebunan_rbi_ha": 8.967285,
-                "perkebunan_rbi_mang_conflict23_ha": 0.09,
-                "mangrove_valid30_px": 100,
-                "grid_30m_px": 100,
-                "ndvi_median_2025_6e5": 0.820323,
-                "ndvi_median_2026_6e5": 0.553324,
-                "ndvi_median_diff_6e5": -0.267000,
-                "ndvi_mean26_6d": 0.568341,
-                "ndvi_delta_mean_6d": -0.152810,
-                "atlas_page": 6,
-            },
-        },
-        "stage6f1_benchmark": {
-            "models_all_792": {
-                "GMW23": {"ASSET_REVIEW": 20, "HABITAT_REVIEW": 234, "WEAK_REVIEW": 99, "INSUFFICIENT": 36, "NO_SIGNAL": 403},
-                "CGMD23": {"ASSET_REVIEW": 22, "HABITAT_REVIEW": 274, "WEAK_REVIEW": 136, "INSUFFICIENT": 36, "NO_SIGNAL": 324},
-                "SMR23": {"ASSET_REVIEW": 28, "HABITAT_REVIEW": 144, "WEAK_REVIEW": 260, "INSUFFICIENT": 36, "NO_SIGNAL": 324},
-            },
-            "common_adequate_756_comparisons": {
-                "GMW23_vs_SMR23": {"changed_units": 172, "changed_area_ha": 1404.298259, "changed_unit_pct": 22.751323},
-                "CGMD23_vs_SMR23": {"changed_units": 136, "changed_area_ha": 1105.371888, "changed_unit_pct": 17.989418},
-                "GMW23_vs_CGMD23": {"changed_units": 148, "changed_area_ha": 1256.516761, "changed_unit_pct": 19.576720},
-                "all_three_agree_adequate_units": 528,
-                "any_model_differs_adequate_units": 228,
-                "all_three_agree_total_units": 564,
-            },
-            "asset_review_union": {
-                "smr_total": 28,
-                "both_gmw_and_cgmd": 14,
-                "cgmd_only_not_flagged_by_gmw": 8,
-                "gmw_only_not_flagged_by_cgmd": 6,
-            },
-            "category_summary": csv_to_records(ROOT / "data/research/SMR6F1/category_summary.csv"),
-            "change_summary": csv_to_records(ROOT / "data/research/SMR6F1/change_summary.csv"),
-            "transition_matrix": csv_to_records(ROOT / "data/research/SMR6F1/transition_matrix.csv"),
-        },
-        "stage6f2_sensitivity": {
-            "total_scenarios": 243,
-            "effective_combinations": 81,
-            "fixed_adequate_units": 733,
-            "fixed_adequate_area_ha": 6145.942836,
-            "invariant_units": 637,
-            "invariant_unit_pct": 86.903138,
-            "invariant_area_ha": 5373.227432,
-            "invariant_area_pct": 87.427228,
-            "match_ge75_units": 9,
-            "match_lt75_units": 87,
-            "not_fixed_adequate_units": 59,
-        },
-        "stage6f3_multiscale": {
-            "total_mangrove_disagreement_nominal_ha_all_scales": 1080.0,
-            "total_mangrove_disagreement_pixels_30m": 12000,
-            "absolute_all_scales_adequate": {
-                "denominator_ha": 6127.584222,
-                "smr23_stable_ha": 4278.911729,
-                "smr23_stable_pct": 69.830321,
-                "smr23_changed_ha": 1848.672493,
-            },
-            "relative_all_scales_adequate": {
-                "denominator_ha": 6152.986105,
-                "smr23_stable_ha": 4285.013207,
-                "smr23_stable_pct": 69.641198,
-                "smr23_changed_ha": 1867.972898,
-            },
-            "category_summary": csv_to_records(ROOT / "data/research/SMR6F3/category_summary.csv"),
-            "model_benchmark_by_scale": csv_to_records(ROOT / "data/research/SMR6F3/model_benchmark_by_scale.csv"),
-            "pairwise_area_agreement": csv_to_records(ROOT / "data/research/SMR6F3/pairwise_area_agreement.csv"),
-            "area_transition_matrix": csv_to_records(ROOT / "data/research/SMR6F3/area_transition_matrix.csv"),
-            "category_iou": csv_to_records(ROOT / "data/research/SMR6F3/category_iou.csv"),
-            "three_scale_stability": csv_to_records(ROOT / "data/research/SMR6F3/three_scale_stability.csv"),
-            "asset_footprint": csv_to_records(ROOT / "data/research/SMR6F3/asset_footprint.csv"),
-            "data_support": csv_to_records(ROOT / "data/research/SMR6F3/data_support.csv"),
-            "protocol_comparison": csv_to_records(ROOT / "data/research/SMR6F3/protocol_comparison.csv"),
-        },
-        "stage6b_village_statistics": {
-            "comparison_qc": csv_to_records(ROOT / "data/research/SMR6B/SMR6B_V2_Comparison_QC.csv"),
-            "village_statistics": csv_to_records(ROOT / "data/research/SMR6B/SMR6B_V2_Village_Statistics.csv"),
-        },
-    }
+    summary_payload = build_summary_payload(dataset_version, map_6e, map_6f1, map_6e5)
     generated_files.append(write_json(out_dir / "summary.json", summary_payload))
 
     print("10. Writing dataset_manifest.json...")

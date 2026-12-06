@@ -1,8 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { DEFAULT_DATASET_VERSION } from "@/lib/data/version";
 import type { ProtocolType, ScaleMeters } from "@/lib/schemas";
 
-const DEFAULT_DATASET_VERSION = "research-snapshot-2026-11-27";
+export { DEFAULT_DATASET_VERSION };
 
 export class DatasetUnavailableError extends Error {
   public readonly code = "DATASET_UNAVAILABLE" as const;

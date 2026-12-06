@@ -20,7 +20,7 @@ describe("Read-only /api/v1/* contracts", () => {
   it("GET /api/v1/manifest returns dataset version header, HOLD gates, and unavailable Stage 5 notice", async () => {
     const res = await getManifest();
     expect(res.status).toBe(200);
-    expect(res.headers.get("X-SMR-Dataset-Version")).toBe("research-snapshot-2026-11-27");
+    expect(res.headers.get("X-SMR-Dataset-Version")).toBe("research-snapshot-2026-11-27-r2");
     const body = await res.json();
     expect(body.scientific_hold_gates.independent_accuracy_validation).toBe("HOLD");
     expect(body.available_layers.unavailable_layers.length).toBeGreaterThanOrEqual(2);

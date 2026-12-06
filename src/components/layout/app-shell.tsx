@@ -3,6 +3,7 @@
 import * as React from "react";
 import { FloatingNavbar } from "@/components/layout/floating-navbar";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { DEFAULT_DATASET_VERSION } from "@/lib/data/version";
 import { cn } from "@/lib/utils";
 
 export interface AppShellProps {
@@ -83,7 +84,7 @@ export function AppShell({
             className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden"
           >
             <img
-              src="/datasets/research-snapshot-2026-11-27/imagery/s2_2026_rgb.webp"
+              src={`/datasets/${DEFAULT_DATASET_VERSION}/imagery/s2_2026_rgb.webp`}
               alt=""
               width={776}
               height={1613}

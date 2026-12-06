@@ -128,9 +128,9 @@ function renderModelPill(category: ScreeningCategory, modelPrefix: string) {
   );
 }
 
-function getAtlasImageUrl(page: number): string {
+function getAtlasImageUrl(page: number, datasetVersion: string): string {
   const padded = String(Math.max(1, Math.min(11, page))).padStart(2, "0");
-  return `/datasets/research-snapshot-2026-11-27/verification/atlas/atlas_${padded}.png`;
+  return `/datasets/${datasetVersion}/verification/atlas/atlas_${padded}.png`;
 }
 
 export interface VerifikasiViewProps {
@@ -372,7 +372,8 @@ export function VerifikasiView({
   const selectedDesa = activeAssetRecord?.desa ?? activeCrossRecord?.desa ?? "Tanjung Bunga";
   const selectedAtlasPage = activeCrossRecord?.atlas_page ?? activeAssetRecord?.atlas_page ?? 6;
   const selectedAtlasUrl =
-    activeCrossRecord?.atlas_url ?? getAtlasImageUrl(selectedAtlasPage);
+    activeCrossRecord?.atlas_url ??
+    getAtlasImageUrl(selectedAtlasPage, manifestMeta.datasetVersion);
 
   const selectedReason =
     activeAssetRecord?.decision_reason_id ??
@@ -1328,6 +1329,7 @@ export function VerifikasiView({
       <EvidenceAtlasDialog
         open={atlasDialogOpen}
         onOpenChange={setAtlasDialogOpen}
+        datasetVersion={manifestMeta.datasetVersion}
         activePage={atlasDialogPage}
         totalPages={register.counts.atlas_pages}
         allCrosscheckRecords={register.visual_crosscheck_44}

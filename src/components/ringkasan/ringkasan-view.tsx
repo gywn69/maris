@@ -171,7 +171,7 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
         >
           <div className="relative flex flex-1 items-center justify-center">
             <img
-              src="/datasets/research-snapshot-2026-11-27/imagery/s2_2026_rgb.webp"
+              src={`/datasets/${manifestMeta.datasetVersion}/imagery/s2_2026_rgb.webp`}
               alt="Komposit tahunan Sentinel-2 2026 warna asli 10 m untuk Desa Kuala Karang dan Desa Tanjung Bunga di Teluk Pakedai"
               width={776}
               height={1613}

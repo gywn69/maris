@@ -284,7 +284,7 @@ async function main() {
       const csvRes = await fetch(`${BASE_URL}${unitExportHref}`);
       assert(csvRes.status === 200, `CSV export failed with ${csvRes.status}`);
       assert(
-        csvRes.headers.get("X-SMR-Dataset-Version") === "research-snapshot-2026-11-27",
+        csvRes.headers.get("X-SMR-Dataset-Version") === "research-snapshot-2026-11-27-r2",
         "Missing dataset version header on CSV export"
       );
       const csvLines = (await csvRes.text()).trim().split(/\r?\n/);

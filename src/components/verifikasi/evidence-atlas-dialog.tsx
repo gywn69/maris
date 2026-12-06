@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 export interface EvidenceAtlasDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  datasetVersion: string;
   activePage: number;
   totalPages: number;
   allCrosscheckRecords: readonly VisualCrosscheck44Record[];
@@ -20,14 +21,15 @@ export interface EvidenceAtlasDialogProps {
   onSelectUnit: (unitId: string) => void;
 }
 
-function getAtlasImageUrl(page: number): string {
+function getAtlasImageUrl(page: number, datasetVersion: string): string {
   const padded = String(Math.max(1, Math.min(11, page))).padStart(2, "0");
-  return `/datasets/research-snapshot-2026-11-27/verification/atlas/atlas_${padded}.png`;
+  return `/datasets/${datasetVersion}/verification/atlas/atlas_${padded}.png`;
 }
 
 export function EvidenceAtlasDialog({
   open,
   onOpenChange,
+  datasetVersion,
   activePage,
   totalPages,
   allCrosscheckRecords,
@@ -42,7 +44,7 @@ export function EvidenceAtlasDialog({
     [allCrosscheckRecords, activePage]
   );
 
-  const atlasUrl = getAtlasImageUrl(activePage);
+  const atlasUrl = getAtlasImageUrl(activePage, datasetVersion);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
