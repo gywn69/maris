@@ -176,7 +176,9 @@ export function PetaWorkspace({
 
   const [scenarioScaleNotice, setScenarioScaleNotice] = React.useState<string | null>(
     initialParsed.scenarioScaleMismatch
-      ? `Skenario ${initialParsed.scenarioScaleMismatch} dinonaktifkan karena hanya berlaku pada skala baseline 300 m.`
+      ? initialParsed.scenarioMismatchReason === "protocol"
+        ? `Skenario ${initialParsed.scenarioScaleMismatch} dinonaktifkan karena hanya berlaku pada protokol absolut 300 m.`
+        : `Skenario ${initialParsed.scenarioScaleMismatch} dinonaktifkan karena hanya berlaku pada skala baseline 300 m.`
       : null
   );
 
@@ -256,7 +258,9 @@ export function PetaWorkspace({
       }
       if (parsed.scenarioScaleMismatch) {
         setScenarioScaleNotice(
-          `Skenario ${parsed.scenarioScaleMismatch} dinonaktifkan karena hanya berlaku pada skala baseline 300 m.`
+          parsed.scenarioMismatchReason === "protocol"
+            ? `Skenario ${parsed.scenarioScaleMismatch} dinonaktifkan karena hanya berlaku pada protokol absolut 300 m.`
+            : `Skenario ${parsed.scenarioScaleMismatch} dinonaktifkan karena hanya berlaku pada skala baseline 300 m.`
         );
       }
       if (parsed.startTour) {
@@ -313,7 +317,7 @@ export function PetaWorkspace({
 
     fetch(
       `/api/v1/units?scale=${state.scale}&protocol=${state.protocol}`,
-      { signal: controller.signal }
+      { mode: "cors", credentials: "same-origin", signal: controller.signal }
     )
       .then(async (res) => {
         if (!res.ok) {
@@ -405,8 +409,9 @@ export function PetaWorkspace({
     return () => controller.abort();
   }, [state.unit, state.scale, state.protocol, detailReloadTick]);
 
-  // Overlay Stage 6F.2 scenario decisions when ?scenario=Sxxx is active at 300 m
-  const scenarioOverlay = useScenarioOverlay(unitsGeoJson, state.scale, state.scenario);
+  // Overlay Stage 6F.2 scenario decisions when ?scenario=Sxxx is active at 300 m absolut
+  const activeScenarioId = state.scale === 300 && state.protocol === "absolute" ? state.scenario : null;
+  const scenarioOverlay = useScenarioOverlay(unitsGeoJson, state.scale, activeScenarioId);
   const effectiveUnitsGeoJson = scenarioOverlay.effectiveUnitsGeoJson;
 
   // Compute live legend counts, filtered list, and model comparison stats from loaded GeoJSON
@@ -591,7 +596,24 @@ export function PetaWorkspace({
       ...prev,
       scale: nextScale,
       unit: null,
-      scenario: nextScale === 300 ? prev.scenario : null,
+      scenario: nextScale === 300 && prev.protocol === "absolute" ? prev.scenario : null,
+    }));
+  };
+
+  const handleProtocolChange = (nextProtocolStr: string) => {
+    const nextProtocol = nextProtocolStr as ProtocolType;
+    if (nextProtocol === state.protocol) return;
+
+    setScenarioScaleNotice(
+      state.scenario && nextProtocol !== "absolute"
+        ? `Skenario ${state.scenario} dinonaktifkan karena hanya berlaku pada protokol absolut 300 m.`
+        : null
+    );
+
+    setState((prev) => ({
+      ...prev,
+      protocol: nextProtocol,
+      scenario: nextProtocol === "absolute" && prev.scale === 300 ? prev.scenario : null,
     }));
   };
 
@@ -656,7 +678,7 @@ export function PetaWorkspace({
     if (state.category) {
       sp.set("category", state.category);
     }
-    if (state.scenario && state.scale === 300) {
+    if (state.scenario && state.scale === 300 && state.protocol === "absolute") {
       sp.set("scenario", state.scenario);
     }
     return `/api/v1/export?${sp.toString()}`;
@@ -1100,9 +1122,7 @@ export function PetaWorkspace({
                 label="Protokol Kecukupan"
                 hideLabel
                 value={state.protocol}
-                onValueChange={(v) =>
-                  setState((prev) => ({ ...prev, protocol: v as ProtocolType }))
-                }
+                onValueChange={handleProtocolChange}
                 options={PROTOCOL_SEGMENT_OPTIONS}
               />
             </div>

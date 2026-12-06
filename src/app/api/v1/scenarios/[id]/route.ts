@@ -17,8 +17,23 @@ export async function GET(
       getScenarioById(scenarioId),
     ]);
 
+    const summaryOnly = request.nextUrl.searchParams.get("summary_only") === "1";
     const summariesByScope = (scenarioData.summaries_by_scope ?? {}) as Record<string, unknown>;
     const activeSummary = summariesByScope[query.scope] ?? null;
+
+    if (summaryOnly) {
+      return jsonSuccess(
+        {
+          dataset_version: manifest.dataset_version,
+          requested_scope: query.scope,
+          scope_summary: activeSummary,
+          scenario_id: scenarioData.scenario_id,
+          parameters: scenarioData.parameters,
+          summaries_by_scope: summariesByScope,
+        },
+        manifest.dataset_version
+      );
+    }
 
     return jsonSuccess(
       {

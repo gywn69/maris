@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { preload } from "react-dom";
 import { AppShell } from "@/components/layout/app-shell";
 import { PetaClientShell } from "@/components/map/peta-client-shell";
 import type { ImageryOverlaySpec } from "@/components/map/smr-map-canvas";
@@ -7,6 +8,7 @@ import {
   DatasetUnavailableError,
   getDatasetManifest,
 } from "@/lib/data/repository";
+import { ProtocolSchema, ScaleSchema } from "@/lib/schemas";
 
 export const metadata: Metadata = {
   title: "Peta Interaktif",
@@ -46,6 +48,32 @@ export default async function PetaPage({
     string,
     ImageryOverlaySpec
   >;
+
+  const rawScale = Array.isArray(resolvedSearchParams.scale)
+    ? resolvedSearchParams.scale[0]
+    : resolvedSearchParams.scale;
+  const rawProtocol = Array.isArray(resolvedSearchParams.protocol)
+    ? resolvedSearchParams.protocol[0]
+    : resolvedSearchParams.protocol;
+  const rawImagery = Array.isArray(resolvedSearchParams.imagery)
+    ? resolvedSearchParams.imagery[0]
+    : resolvedSearchParams.imagery;
+
+  const preloadScale = ScaleSchema.safeParse(rawScale);
+  const preloadProtocol = ProtocolSchema.safeParse(rawProtocol);
+  const activeScale = preloadScale.success ? preloadScale.data : 300;
+  const activeProtocol = preloadProtocol.success ? preloadProtocol.data : "absolute";
+
+  preload(
+    `/api/v1/units?scale=${activeScale}&protocol=${activeProtocol}`,
+    { as: "fetch", crossOrigin: "anonymous" }
+  );
+  if (rawImagery !== "none" && overlays.s2_2026_rgb?.webp_url) {
+    preload(overlays.s2_2026_rgb.webp_url, {
+      as: "image",
+      fetchPriority: "high",
+    });
+  }
 
   return (
     <PetaClientShell

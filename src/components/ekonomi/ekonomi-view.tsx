@@ -212,6 +212,7 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
         {/* Golden Overview Metrics */}
         <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           <Metric
+            compact
             label="Total Luas LBS Terpetakan (BIG)"
             value={formatNumberId(totalMappedLbsHa, {
               minimumFractionDigits: 2,
@@ -221,6 +222,7 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
             qualifier={`${formatNumberId(totalMappedLbsHa, { minimumFractionDigits: 6, maximumFractionDigits: 6 })} ha eksak (EPSG:32749); seluruhnya di Desa Tanjung Bunga.`}
           />
           <Metric
+            compact
             label="LBS Unit Prioritas Aset 300 m"
             value={formatNumberId(scale300?.lbs_big_ha ?? 0, {
               minimumFractionDigits: 6,
@@ -230,12 +232,14 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
             qualifier={`Dari ${formatNumberId(scale300?.mapped_lbs_units ?? 6)} unit ber-LBS (total 28 unit aset); nilai bruto 100%: ${formatCurrencyIdr(scale300?.gross_idr_100 ?? 0)}.`}
           />
           <Metric
+            compact
             label="LBS Aset Lintas Skala (150 / 300 / 600)"
             value="1,97 / 9,02 / 63,11"
             unit="ha"
             qualifier={`Rasio pembesaran sel penuh ~${formatNumberId(scaleInflationRatio ?? 31.98, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}×; irisan piksel raster tetap 0,18 ha nominal.`}
           />
           <Metric
+            compact
             label="Skenario Bruto Wilayah (25% / 50% / 100%)"
             value={formatCurrencyIdr(conditionalGrossTotalsIdr.active_50_pct)}
             qualifier={`Rentang bersyarat: ${formatCurrencyIdr(conditionalGrossTotalsIdr.active_25_pct)} s.d. ${formatCurrencyIdr(conditionalGrossTotalsIdr.active_100_pct)} (1 panen/thn).`}

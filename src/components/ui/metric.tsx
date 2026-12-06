@@ -8,6 +8,7 @@ export interface MetricProps {
   unit?: string;
   qualifier?: string;
   nullFallback?: string;
+  compact?: boolean;
   className?: string;
 }
 
@@ -17,6 +18,7 @@ export function Metric({
   unit,
   qualifier,
   nullFallback = UNKNOWN_VALUE_LABEL,
+  compact = false,
   className,
 }: MetricProps) {
   const isMissing = value === null || value === undefined || value.trim() === "";
@@ -25,12 +27,19 @@ export function Metric({
     <div className={cn("flex flex-col gap-1", className)}>
       <span className="text-support font-semibold text-ink-secondary">{label}</span>
       {isMissing ? (
-        <span className="py-1 font-sans text-section font-semibold text-ink-secondary">
+        <span className="min-h-[2.25rem] py-1 font-sans text-section font-semibold text-ink-secondary">
           {nullFallback}
         </span>
       ) : (
-        <div className="flex items-baseline gap-1.5">
-          <strong className="font-mono text-metric font-medium text-ink smr-tabular">
+        <div className="flex min-h-[2.25rem] flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+          <strong
+            className={cn(
+              "font-mono font-medium text-ink smr-tabular",
+              compact
+                ? "whitespace-nowrap text-[clamp(1.125rem,1.35vw,1.5rem)] leading-[1.25]"
+                : "text-metric leading-[1.2]"
+            )}
+          >
             {value}
           </strong>
           {unit ? (

@@ -97,8 +97,9 @@ const METRIC_TOGGLE_OPTIONS: ReadonlyArray<{ value: "units" | "area"; label: str
 ];
 
 export function LandingExperience({ data }: { data: LandingPageData }) {
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
   const closingRef = React.useRef<HTMLElement | null>(null);
-  const scroll = useScrollScene(closingRef);
+  const scroll = useScrollScene(closingRef, rootRef);
 
   const [activeCaraKerjaIdx, setActiveCaraKerjaIdx] = React.useState(0);
   const [temuanBasis, setTemuanBasis] = React.useState<"units" | "area">("units");
@@ -165,7 +166,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
   };
 
   return (
-    <div className="w-full">
+    <div ref={rootRef} className="w-full">
       {/* ====================================================================
           SCENE 1 — PENGENALAN (Deep Ocean Atmospheric Hero + Sentinel-2 Parallax)
          ==================================================================== */}
@@ -249,9 +250,10 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
           <div className="relative flex items-center justify-center lg:col-span-6">
             <div
               style={{
-                transform: `translate3d(0, ${scroll.heroBgOffsetPx}px, 0)`,
+                transform: "translate3d(0, var(--smr-hero-bg-y, 0px), 0)",
+                willChange: scroll.isDesktopParallax ? "transform" : undefined,
               }}
-              className="relative flex w-full max-w-[460px] items-center justify-center will-change-transform"
+              className="relative flex w-full max-w-[460px] items-center justify-center"
             >
               <img
                 src={data.imagery2026RgbUrl}
@@ -271,7 +273,8 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               radius="md"
               padded
               style={{
-                transform: `translate3d(0, ${scroll.heroFgOffsetPx}px, 0)`,
+                transform: "translate3d(0, var(--smr-hero-fg-y, 0px), 0)",
+                willChange: scroll.isDesktopParallax ? "transform" : undefined,
               }}
               className="absolute bottom-3 left-2 right-2 max-w-sm space-y-1 sm:left-auto sm:right-4"
             >
@@ -795,12 +798,14 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
           <div className="relative flex flex-col items-center justify-center lg:col-span-5">
             <div
               style={{
-                transform: `translate3d(0, ${scroll.closingBgOffsetPx}px, 0)`,
+                transform: "translate3d(0, var(--smr-closing-bg-y, 0px), 0)",
+                willChange: scroll.isDesktopParallax ? "transform" : undefined,
               }}
-              className="will-change-transform"
             >
               <img
                 src={data.imagery2026RgbUrl}
+                srcSet={`${data.imagery2026RgbMobileUrl} 360w, ${data.imagery2026RgbUrl} 776w`}
+                sizes="(max-width: 640px) 260px, 340px"
                 alt="Siluet komposit tahunan Sentinel-2 2026 wilayah Teluk Pakedai"
                 width={776}
                 height={1613}

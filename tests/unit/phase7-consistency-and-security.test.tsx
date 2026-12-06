@@ -11,6 +11,7 @@ import { EvidenceInspector } from "@/components/map/evidence-inspector";
 import { serializeCsv } from "@/lib/formatters";
 import {
   clearDatasetCacheForTests,
+  getScenarioById as loadScenarioShard,
   getScenariosIndex,
   getUnitsDetailMap,
 } from "@/lib/data/repository";
@@ -281,5 +282,94 @@ describe("Phase 7 cross-feature consistency, scientific audit & security", () =>
     expect(
       screen.getByText(/9\. Cakupan Memadai Baseline \(756\) vs Sensitivitas Tetap \(733\)/i)
     ).toBeInTheDocument();
+  });
+
+  it("resolves all 243 scenario shards (S001-S243), serves lean ?summary_only=1, and rejects unsupported combinations", async () => {
+    const scenariosIndex = await getScenariosIndex();
+    const allRows = ((scenariosIndex.scenario_summary ?? []) as Array<{
+      scenario_id: string;
+      scope: string;
+      min_pixels: number;
+      coverage: number;
+      fraction: number;
+      agreement: number;
+      temporal: string;
+    }>).filter((r) => r.scope === "ALL");
+
+    expect(allRows).toHaveLength(243);
+    for (let i = 0; i < allRows.length; i += 24) {
+      const batch = allRows.slice(i, i + 24);
+      await Promise.all(
+        batch.map(async (row) => {
+          const shard = (await loadScenarioShard(row.scenario_id)) as {
+            scenario_id: string;
+            parameters: {
+              min_pixels: number;
+              coverage: number;
+              fraction: number;
+              agreement: number;
+              temporal: string;
+            };
+            units?: Record<string, unknown>;
+          };
+          expect(shard.scenario_id).toBe(row.scenario_id);
+          expect(shard.parameters.min_pixels).toBe(row.min_pixels);
+          expect(shard.parameters.coverage).toBe(row.coverage);
+          expect(shard.parameters.fraction).toBe(row.fraction);
+          expect(shard.parameters.agreement).toBe(row.agreement);
+          expect(shard.parameters.temporal).toBe(row.temporal);
+          expect(Object.keys(shard.units ?? {})).toHaveLength(792);
+        })
+      );
+    }
+
+    const leanRes = await getScenarioById(
+      new NextRequest("http://localhost:3000/api/v1/scenarios/S118?scope=FIXED_ADEQUATE&summary_only=1"),
+      { params: Promise.resolve({ id: "S118" }) }
+    );
+    expect(leanRes.status).toBe(200);
+    const leanBody = await leanRes.json();
+    expect(leanBody.scenario_id).toBe("S118");
+    expect(leanBody.scope_summary).toBeTruthy();
+    expect(leanBody.units).toBeUndefined();
+
+    // Unsupported URL combinations normalize cleanly with explicit mismatch reason
+    const relScenario = parseWorkspaceSearchParams(
+      new URLSearchParams("scale=300&protocol=relative&scenario=S118")
+    );
+    expect(relScenario.state.scenario).toBeNull();
+    expect(relScenario.scenarioScaleMismatch).toBe("S118");
+    expect(relScenario.scenarioMismatchReason).toBe("protocol");
+
+    const s600Scenario = parseWorkspaceSearchParams(
+      new URLSearchParams("scale=600&scenario=S118")
+    );
+    expect(s600Scenario.state.scenario).toBeNull();
+    expect(s600Scenario.scenarioMismatchReason).toBe("scale");
+
+    const invalidModelProto = parseWorkspaceSearchParams(
+      new URLSearchParams("model=INVALID&protocol=INVALID&scenario=S000")
+    );
+    expect(invalidModelProto.state.model).toBe("SMR23");
+    expect(invalidModelProto.state.protocol).toBe("absolute");
+    expect(invalidModelProto.state.scenario).toBeNull();
+
+    // Unsupported API combinations reject cleanly with HTTP 400
+    for (const url of [
+      "http://localhost:3000/api/v1/export?source=units&scale=300&protocol=relative&scenario=S118",
+      "http://localhost:3000/api/v1/export?source=units&scale=600&protocol=absolute&scenario=S118",
+      "http://localhost:3000/api/v1/export?source=units&scale=300&model=INVALID",
+    ]) {
+      const res = await getExport(new NextRequest(url));
+      expect(res.status).toBe(400);
+    }
+
+    for (const badId of ["S000", "S244"]) {
+      const res = await getScenarioById(
+        new NextRequest(`http://localhost:3000/api/v1/scenarios/${badId}`),
+        { params: Promise.resolve({ id: badId }) }
+      );
+      expect([400, 404]).toContain(res.status);
+    }
   });
 });

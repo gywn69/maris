@@ -128,6 +128,7 @@ export function parseWorkspaceSearchParams(
   state: MapWorkspaceState;
   scaleMismatchUnit: string | null;
   scenarioScaleMismatch: string | null;
+  scenarioMismatchReason: "scale" | "protocol" | null;
   startTour: boolean;
 } {
   const getParam = (key: string): string | undefined => {
@@ -196,12 +197,20 @@ export function parseWorkspaceSearchParams(
   const startTour = rawTour === "1" || rawTour === "true";
 
   const scRes = ScenarioIdSchema.safeParse(getParam("scenario"));
-  const scenario = scale === 300 && scRes.success ? scRes.data : null;
-  const scenarioScaleMismatch = scale !== 300 && scRes.success ? scRes.data : null;
+  const scenarioSupported = scale === 300 && protocol === "absolute";
+  const scenario = scenarioSupported && scRes.success ? scRes.data : null;
+  const scenarioScaleMismatch = !scenarioSupported && scRes.success ? scRes.data : null;
+  const scenarioMismatchReason: "scale" | "protocol" | null =
+    !scenarioScaleMismatch
+      ? null
+      : scale !== 300
+        ? "scale"
+        : "protocol";
 
   return {
     scaleMismatchUnit,
     scenarioScaleMismatch,
+    scenarioMismatchReason,
     startTour,
     state: {
       ...DEFAULT_WORKSPACE_STATE,
@@ -240,7 +249,9 @@ export function serializeWorkspaceSearchParams(state: MapWorkspaceState): string
   if (state.imagery !== "s2_2026_rgb") sp.set("imagery", state.imagery);
   if (state.showProductiveAssets) sp.set("assets", "1");
   if (state.showScaleOverlay) sp.set("overlay", "1");
-  if (state.scenario && state.scale === 300) sp.set("scenario", state.scenario);
+  if (state.scenario && state.scale === 300 && state.protocol === "absolute") {
+    sp.set("scenario", state.scenario);
+  }
   if (state.compare) {
     sp.set("compare", "1");
     if (state.compareTab !== "model") sp.set("compareTab", state.compareTab);

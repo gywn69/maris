@@ -65,7 +65,7 @@ function getCellStyle(cell: CompactLandingSvgCell, mode: SpatialGridMode): { fil
   }
 }
 
-export function SpatialGridSvg({
+export const SpatialGridSvg = React.memo(function SpatialGridSvg({
   viewBox,
   cells,
   mode,
@@ -134,4 +134,4 @@ export function SpatialGridSvg({
       })}
     </svg>
   );
-}
+});

@@ -21,12 +21,13 @@ export async function GET(request: NextRequest) {
     let filename = "";
 
     if (query.source === "units") {
-      if (query.scenario && query.scale !== 300) {
+      if (query.scenario && (query.scale !== 300 || query.protocol !== "absolute")) {
         throw new ZodError([
           {
             code: z.ZodIssueCode.custom,
             path: ["scenario"],
-            message: "Skenario sensitivitas Stage 6F.2 hanya tersedia pada skala 300 m.",
+            message:
+              "Skenario sensitivitas Stage 6F.2 hanya tersedia pada skala 300 m dengan protokol absolut.",
           },
         ]);
       }

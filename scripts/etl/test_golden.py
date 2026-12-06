@@ -504,3 +504,14 @@ def test_cross_artifact_demo_unit_consistency():
     assert abs(float(demo_summary["ndvi_mean26_6d"]) - float(canon["ndvi_mean26"])) < NDVI_TOL
     assert abs(float(demo_summary["ndvi_delta_mean_6d"]) - float(canon["ndvi_delta_mean"])) < NDVI_TOL
     assert f"/datasets/{DATASET_VERSION}/verification/atlas/atlas_06.png" == demo_44["atlas_url"]
+
+
+def test_mobile_hero_derivative_integrity():
+    from generate_mobile_hero_derivative import verify_derivative
+
+    src_webp = ROOT / f"public/datasets/{DATASET_VERSION}/imagery/s2_2026_rgb.webp"
+    dst_webp = ROOT / "public/imagery/s2_2026_rgb_mobile.webp"
+    report = verify_derivative(src_webp, dst_webp)
+    assert report["verified"] is True
+    assert report["dimensions"] == [360, 748]
+    assert report["source_dimensions"] == [776, 1613]

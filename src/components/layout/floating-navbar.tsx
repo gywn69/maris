@@ -72,6 +72,7 @@ export function FloatingNavbar({
             <Link
               key={item.href}
               href={item.href}
+              prefetch={false}
               aria-current={isActive ? "page" : undefined}
               className={cn(
                 "relative inline-flex min-h-[44px] items-center rounded-sm px-3 py-2 text-support font-semibold transition-colors",

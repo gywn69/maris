@@ -137,7 +137,7 @@ export function SensitivityExplorer({
     setLoading(true);
     setErrorMsg(null);
 
-    fetch(`/api/v1/scenarios/${resolvedScenarioId}?scope=${scope}`, {
+    fetch(`/api/v1/scenarios/${resolvedScenarioId}?scope=${scope}&summary_only=1`, {
       signal: controller.signal,
     })
       .then(async (res) => {
