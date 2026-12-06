@@ -111,6 +111,33 @@ describe("Read-only /api/v1/* contracts", () => {
     const singleCsvLines = (await singleUnitExpRes.text()).trim().split(/\r?\n/);
     expect(singleCsvLines).toHaveLength(2);
     expect(singleCsvLines[1]).toContain("TB_300_980_33197");
+
+    const assetSingleReq = new NextRequest(
+      "http://localhost:3000/api/v1/export?source=verification_asset28&unitId=TB_300_980_33197"
+    );
+    const assetSingleRes = await getExport(assetSingleReq);
+    expect(assetSingleRes.status).toBe(200);
+    const assetSingleLines = (await assetSingleRes.text()).trim().split(/\r?\n/);
+    expect(assetSingleLines).toHaveLength(2);
+    expect(assetSingleLines[1]).toContain("TB_300_980_33197");
+
+    const crossSingleReq = new NextRequest(
+      "http://localhost:3000/api/v1/export?source=verification_crosscheck44&unitId=TB_300_980_33197"
+    );
+    const crossSingleRes = await getExport(crossSingleReq);
+    expect(crossSingleRes.status).toBe(200);
+    const crossSingleLines = (await crossSingleRes.text()).trim().split(/\r?\n/);
+    expect(crossSingleLines).toHaveLength(2);
+    expect(crossSingleLines[1]).toContain("R22");
+    expect(crossSingleLines[1]).toContain("PENDING");
+
+    const kkAssetReq = new NextRequest(
+      "http://localhost:3000/api/v1/export?source=verification_asset28&desa=Kuala%20Karang"
+    );
+    const kkAssetRes = await getExport(kkAssetReq);
+    expect(kkAssetRes.status).toBe(200);
+    const kkAssetLines = (await kkAssetRes.text()).trim().split(/\r?\n/);
+    expect(kkAssetLines).toHaveLength(6);
   });
 
   it("returns 503 DATASET_UNAVAILABLE when dataset directory does not exist", async () => {

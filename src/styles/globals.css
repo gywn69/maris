@@ -59,6 +59,7 @@
     font-size: 16px;
     color: var(--smr-text-primary);
     background-color: var(--smr-coastal-cloud);
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;

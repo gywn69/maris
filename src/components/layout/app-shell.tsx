@@ -109,11 +109,11 @@ export function AppShell({
         <main
           id="konten-utama"
           className={cn(
-            "relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-3 pb-3 pt-3 sm:px-4",
+            "relative z-10 mx-auto flex w-full min-w-0 max-w-[1440px] flex-1 flex-col px-3 pb-3 pt-3 sm:px-4",
             fullBleedMap && "pointer-events-none"
           )}
         >
-          <div className="flex flex-1 flex-col">{children}</div>
+          <div className="flex min-w-0 w-full flex-1 flex-col">{children}</div>
           {spatialBackdrop && !fullBleedMap ? (
             <div className="pointer-events-none mt-4 pt-1">
               <p className="inline-block rounded-xs bg-white/80 px-2.5 py-1 text-[12px] font-medium text-ink-secondary backdrop-blur-sm">

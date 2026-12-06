@@ -111,6 +111,7 @@ export async function GET(request: NextRequest) {
           "verification_needed_id",
         ];
         for (const r of register.baseline_asset_review_28) {
+          if (query.unitId && r.unit_id !== query.unitId) continue;
           if (query.desa !== "ALL" && r.desa !== query.desa) continue;
           if (query.priority && r.verification_priority !== query.priority) continue;
           rows.push({
@@ -134,7 +135,9 @@ export async function GET(request: NextRequest) {
             verification_needed_id: r.verification_needed_id,
           });
         }
-        filename = "smr_prioritas_aset_28_300m.csv";
+        filename = query.unitId
+          ? `smr_prioritas_aset_${query.unitId}.csv`
+          : "smr_prioritas_aset_28_300m.csv";
       } else {
         headers = [
           "dataset_version",
@@ -156,6 +159,7 @@ export async function GET(request: NextRequest) {
           "followup",
         ];
         for (const r of register.visual_crosscheck_44) {
+          if (query.unitId && r.unit_id !== query.unitId) continue;
           if (query.desa !== "ALL" && r.desa !== query.desa) continue;
           if (query.priority && r.priority !== query.priority) continue;
           rows.push({
@@ -178,7 +182,9 @@ export async function GET(request: NextRequest) {
             followup: r.followup,
           });
         }
-        filename = "smr_pemeriksaan_visual_44_300m.csv";
+        filename = query.unitId
+          ? `smr_audit_visual_${query.unitId}.csv`
+          : "smr_pemeriksaan_visual_44_300m.csv";
       }
     }
 

@@ -1,83 +1,63 @@
-import { Download } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
-import { Button } from "@/components/ui/button";
-import { EvidenceStatus } from "@/components/ui/evidence-status";
-import { GlassSurface } from "@/components/ui/glass-surface";
-import { Metric } from "@/components/ui/metric";
 import { UnavailableDataState } from "@/components/ui/states";
-import { DatasetUnavailableError, getVerificationRegister } from "@/lib/data/repository";
-import { formatNumberId } from "@/lib/formatters";
+import { VerifikasiView } from "@/components/verifikasi/verifikasi-view";
+import { loadVerifikasiData, type VerifikasiPageData } from "@/lib/data/analytical";
+import { DatasetUnavailableError } from "@/lib/data/repository";
+import { UnitIdSchema, VerificationPrioritySchema, VillageFilterSchema } from "@/lib/schemas";
 
-export default async function VerifikasiFoundationPage() {
-  let register: Awaited<ReturnType<typeof getVerificationRegister>> | null = null;
+interface VerifikasiPageProps {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}
+
+function pickSingle(raw: string | string[] | undefined): string | undefined {
+  return Array.isArray(raw) ? raw[0] : raw;
+}
+
+export default async function VerifikasiPage({ searchParams }: VerifikasiPageProps) {
+  let data: VerifikasiPageData | null = null;
   try {
-    register = await getVerificationRegister();
+    data = await loadVerifikasiData();
   } catch (err) {
     if (!(err instanceof DatasetUnavailableError)) throw err;
   }
 
+  const sp = (await searchParams) ?? {};
+  const rawQueue = pickSingle(sp.queue);
+  const initialQueue = rawQueue === "crosscheck44" ? "crosscheck44" : "asset28";
+
+  const desaParsed = VillageFilterSchema.safeParse(pickSingle(sp.desa));
+  const initialDesa = desaParsed.success ? desaParsed.data : "ALL";
+
+  const prioParsed = VerificationPrioritySchema.safeParse(pickSingle(sp.priority));
+  const initialPriority = prioParsed.success ? prioParsed.data : "ALL";
+
+  const unitParsed = UnitIdSchema.safeParse(pickSingle(sp.unit));
+  const candidateUnit = unitParsed.success ? unitParsed.data : "TB_300_980_33197";
+  const unitExistsInRegister = data
+    ? data.register.baseline_asset_review_28.some((r) => r.unit_id === candidateUnit) ||
+      data.register.visual_crosscheck_44.some((r) => r.unit_id === candidateUnit)
+    : false;
+  const initialUnitId = unitExistsInRegister ? candidateUnit : "TB_300_980_33197";
+
   return (
     <AppShell>
-      <div className="space-y-6 py-2">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <EvidenceStatus tone="not_authorized" label="792/792 Unit Belum Diizinkan Intervensi" />
-              <EvidenceStatus tone="pending" label="44 Pemeriksaan Silang Visual: PENDING Independen" />
-            </div>
-            <h1 className="text-page font-bold text-ink">
-              Prioritas Verifikasi &amp; Pemeriksaan Silang Bukti
-            </h1>
-            <p className="max-w-2xl text-body text-ink-secondary">
-              Pemisahan tegas antara daftar 28 unit prioritas pemeriksaan aset pada baseline 300 m (27 P1 + 1 P1B) dan sampel 44 unit pemeriksaan silang visual komposit Stage 6E.5.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <Button variant="primary" size="sm" asChild>
-              <a href="/api/v1/export?source=verification_asset28" download>
-                <Download className="h-4 w-4" aria-hidden="true" />
-                <span>Unduh CSV 28 Unit Aset</span>
-              </a>
-            </Button>
-            <Button variant="outline" size="sm" asChild>
-              <a href="/api/v1/export?source=verification_crosscheck44" download>
-                <Download className="h-4 w-4" aria-hidden="true" />
-                <span>Unduh CSV 44 Audit Visual</span>
-              </a>
-            </Button>
-          </div>
-        </div>
-
-        {!register ? (
+      {!data ? (
+        <div className="py-4">
           <UnavailableDataState
             layerName="Register Verifikasi Stage 6E / 6E.5"
-            reason="Dataset publik belum tersedia."
+            reason="Dataset publik belum tersedia pada lingkungan lokal."
+            alternativeNote="Jalankan skrip ETL sesuai panduan pada docs/BOOTSTRAP.md."
           />
-        ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <GlassSurface variant="opaque" radius="lg" padded className="space-y-3">
-              <span className="text-support font-semibold text-tidal-deep">Antrian 1 · Baseline Stage 6E</span>
-              <Metric
-                label="Unit Prioritas Pemeriksaan Aset (300 m)"
-                value={formatNumberId(register.counts.baseline_asset_review_total)}
-                unit="unit"
-                qualifier={`${formatNumberId(register.counts.baseline_p1_asset_disagreement)} unit P1 ketidaksepakatan sumber + ${formatNumberId(register.counts.baseline_p1b_asset_consensus)} unit P1B konsensus.`}
-              />
-            </GlassSurface>
-
-            <GlassSurface variant="opaque" radius="lg" padded className="space-y-3">
-              <span className="text-support font-semibold text-tidal-deep">Antrian 2 · Audit Visual Stage 6E.5</span>
-              <Metric
-                label="Sampel Pemeriksaan Silang Komposit"
-                value={formatNumberId(register.counts.visual_crosscheck_total)}
-                unit="unit"
-                qualifier={`27 unit P1 + 17 pembanding deskriptif lintas strata pada ${formatNumberId(register.counts.atlas_pages)} lembar atlas PNG. Tabel saring & peninjau atlas interaktif penuh dibangun pada Fase 4.`}
-              />
-            </GlassSurface>
-          </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <VerifikasiView
+          data={data}
+          initialQueue={initialQueue}
+          initialDesa={initialDesa}
+          initialPriority={initialPriority}
+          initialUnitId={initialUnitId}
+        />
+      )}
     </AppShell>
   );
 }
