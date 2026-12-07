@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   buildCategoryColorExpression,
+  buildDisagreementFilterExpression,
+  buildGridLineWidthExpression,
   buildUnitFilterExpression,
   createOfflineMapStyle,
 } from "@/lib/geo/map-style";
@@ -91,5 +93,30 @@ describe("Workspace URL state & MapLibre expression helpers", () => {
       ["==", ["get", "desa"], "Tanjung Bunga"],
       ["==", ["get", "GMW23"], "ASSET_REVIEW"],
     ]);
+
+    const diffFilter = buildDisagreementFilterExpression("SMR23", "CGMD23");
+    expect(diffFilter).toEqual([
+      "all",
+      ["==", ["get", "adequate"], true],
+      ["!=", ["get", "SMR23"], ["get", "CGMD23"]],
+    ]);
+
+    const widthExpr = buildGridLineWidthExpression("SMR23");
+    expect(widthExpr[0]).toBe("interpolate");
+  });
+
+  it("round-trips basemap selection and disagreement highlight state cleanly", () => {
+    const parsed = parseWorkspaceSearchParams(
+      new URLSearchParams("basemap=terang&compare=1&diffOnly=1")
+    );
+    expect(parsed.state.basemap).toBe("terang");
+    expect(parsed.state.compare).toBe(true);
+    expect(parsed.state.compareLeftModel).toBe("SMR23");
+    expect(parsed.state.compareRightModel).toBe("CGMD23");
+    expect(parsed.state.highlightDiffOnly).toBe(true);
+
+    const serialized = serializeWorkspaceSearchParams(parsed.state);
+    expect(serialized).toContain("basemap=terang");
+    expect(serialized).toContain("diffOnly=1");
   });
 });

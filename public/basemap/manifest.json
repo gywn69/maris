@@ -1,0 +1,36 @@
+{
+  "file": "teluk-pakedai.pmtiles",
+  "source": "https://build.protomaps.com/20261207.pmtiles",
+  "source_version": "2026-12-07",
+  "license": "OpenStreetMap ODbL + Protomaps BSD-3-Clause",
+  "bbox_high_zoom_10_13": [
+    108.92,
+    -0.68,
+    109.42,
+    -0.15
+  ],
+  "bbox_zoom_14": [
+    109.06,
+    -0.52,
+    109.22,
+    -0.32
+  ],
+  "min_zoom": 0,
+  "max_zoom": 14,
+  "tile_entries": 355,
+  "unique_tile_contents": 311,
+  "size_bytes": 1285942,
+  "sha256": "6dae3fd2d418443c759c9df713083179591aefad56676f0dd6e616e40582ee30",
+  "vector_layers": [
+    "boundaries",
+    "buildings",
+    "earth",
+    "landcover",
+    "landuse",
+    "places",
+    "pois",
+    "roads",
+    "water"
+  ],
+  "verified_sample_tile_bytes": 2342
+}

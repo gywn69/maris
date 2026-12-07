@@ -121,6 +121,13 @@ describe("EvidenceInspector & NoWebglFallback", () => {
     // Selected-unit CSV export link targets TB_300_980_33197
     const unitCsvLink = screen.getByRole("link", { name: /Unduh Unit Ini \(CSV\)/i });
     expect(unitCsvLink.getAttribute("href")).toContain("unitId=TB_300_980_33197");
+
+    // Human-first category wording and Evidence Atlas link are present without truncation
+    expect(screen.getAllByText(/Periksa lahan produktif/i).length).toBeGreaterThanOrEqual(1);
+    const atlasLink = screen.getByRole("link", { name: /Buka Atlas Bukti Hlm\. 6/i });
+    expect(atlasLink.getAttribute("href")).toContain(
+      "/datasets/research-snapshot-2026-11-27/verification/atlas/atlas_06.png"
+    );
   });
 
   it("renders accessible NoWebglFallback paginated table and triggers unit selection", () => {

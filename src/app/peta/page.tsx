@@ -68,7 +68,7 @@ export default async function PetaPage({
     `/api/v1/units?scale=${activeScale}&protocol=${activeProtocol}`,
     { as: "fetch", crossOrigin: "anonymous" }
   );
-  if (rawImagery !== "none" && overlays.s2_2026_rgb?.webp_url) {
+  if (rawImagery === "s2_2026_rgb" && overlays.s2_2026_rgb?.webp_url) {
     preload(overlays.s2_2026_rgb.webp_url, {
       as: "image",
       fetchPriority: "high",

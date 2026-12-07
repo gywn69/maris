@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { FloatingNavbar } from "@/components/layout/floating-navbar";
 import {
   PetaWorkspace,
   type PetaWorkspaceBootstrap,
@@ -47,12 +46,8 @@ export function PetaClientShell({
       </a>
       <PetaWorkspace
         bootstrap={bootstrap}
-        childrenShellHeader={
-          <FloatingNavbar
-            opaqueMode={opaqueMode}
-            onToggleOpaqueMode={handleToggleOpaque}
-          />
-        }
+        opaqueMode={opaqueMode}
+        onToggleOpaqueMode={handleToggleOpaque}
       />
     </TooltipProvider>
   );

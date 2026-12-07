@@ -70,25 +70,137 @@ export function buildCategoryColorExpression(model: ScreeningModel): ExpressionS
 
 export function buildCategoryFillOpacityExpression(
   model: ScreeningModel,
-  gridOpacityPct: number
+  gridOpacityPct: number,
+  isDarkBasemap = false
 ): ExpressionSpecification {
-  const scale = Math.max(0, Math.min(1.4, gridOpacityPct / 68));
-  const clamp = (base: number) => Number(Math.min(0.95, base * scale).toFixed(3));
+  const scale = Math.max(0.2, Math.min(1.35, gridOpacityPct / 72));
+  const clamp = (base: number) => Number(Math.min(0.94, base * scale).toFixed(3));
   return [
     "match",
     ["get", model],
     "ASSET_REVIEW",
-    clamp(0.82),
+    clamp(0.86),
     "HABITAT_REVIEW",
-    clamp(0.66),
+    clamp(isDarkBasemap ? 0.72 : 0.68),
     "WEAK_REVIEW",
-    clamp(0.6),
+    clamp(isDarkBasemap ? 0.66 : 0.62),
     "INSUFFICIENT",
-    clamp(0.54),
+    clamp(isDarkBasemap ? 0.6 : 0.58),
     "NO_SIGNAL",
-    clamp(0.16),
-    clamp(0.25),
+    clamp(isDarkBasemap ? 0.07 : 0.14),
+    clamp(0.2),
   ];
+}
+
+export function buildGridLineColorExpression(
+  model: ScreeningModel,
+  isDarkBasemap = false
+): ExpressionSpecification {
+  if (isDarkBasemap) {
+    return [
+      "match",
+      ["get", model],
+      "ASSET_REVIEW",
+      "#FFD2D2",
+      "HABITAT_REVIEW",
+      "#B8ECE0",
+      "WEAK_REVIEW",
+      "#F7DFAC",
+      "INSUFFICIENT",
+      "#CBD5E1",
+      "#9CB6B1",
+    ];
+  }
+  return [
+    "match",
+    ["get", model],
+    "ASSET_REVIEW",
+    "#732424",
+    "HABITAT_REVIEW",
+    "#195446",
+    "WEAK_REVIEW",
+    "#6E4E12",
+    "INSUFFICIENT",
+    "#475569",
+    "#5A7276",
+  ];
+}
+
+export function buildGridLineWidthExpression(
+  model: ScreeningModel
+): ExpressionSpecification {
+  return [
+    "interpolate",
+    ["linear"],
+    ["zoom"],
+    10.5,
+    ["match", ["get", model], "ASSET_REVIEW", 0.9, "INSUFFICIENT", 0.7, 0.2],
+    12.5,
+    ["match", ["get", model], "ASSET_REVIEW", 1.25, "INSUFFICIENT", 0.9, 0.45],
+    14.5,
+    ["match", ["get", model], "ASSET_REVIEW", 1.65, "INSUFFICIENT", 1.15, 0.75],
+  ];
+}
+
+export function buildGridLineOpacityExpression(
+  model: ScreeningModel,
+  isDarkBasemap = false
+): ExpressionSpecification {
+  const noSigLow = isDarkBasemap ? 0.12 : 0.14;
+  const noSigMid = isDarkBasemap ? 0.24 : 0.26;
+  const noSigHigh = isDarkBasemap ? 0.36 : 0.38;
+  return [
+    "interpolate",
+    ["linear"],
+    ["zoom"],
+    10.5,
+    [
+      "match",
+      ["get", model],
+      "ASSET_REVIEW",
+      0.84,
+      "INSUFFICIENT",
+      0.68,
+      "NO_SIGNAL",
+      noSigLow,
+      0.28,
+    ],
+    13,
+    [
+      "match",
+      ["get", model],
+      "ASSET_REVIEW",
+      0.94,
+      "INSUFFICIENT",
+      0.82,
+      "NO_SIGNAL",
+      noSigMid,
+      0.48,
+    ],
+    15,
+    [
+      "match",
+      ["get", model],
+      "ASSET_REVIEW",
+      0.96,
+      "INSUFFICIENT",
+      0.88,
+      "NO_SIGNAL",
+      noSigHigh,
+      0.64,
+    ],
+  ];
+}
+
+export function buildDisagreementFilterExpression(
+  leftModel: ScreeningModel,
+  rightModel: ScreeningModel
+): FilterSpecification {
+  return [
+    "all",
+    ["==", ["get", "adequate"], true],
+    ["!=", ["get", leftModel], ["get", rightModel]],
+  ] as FilterSpecification;
 }
 
 export function buildUnitFilterExpression(

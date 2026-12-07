@@ -1,3 +1,4 @@
+import { isValidBasemapId, type BasemapId } from "@/components/map/basemap-config";
 import {
   ModelSchema,
   ProtocolSchema,
@@ -65,6 +66,7 @@ export type CompareTabType = "model" | "temporal" | "raw_unavailable";
 export type CompareLayoutType = "swipe" | "side_by_side";
 
 export interface MapWorkspaceState {
+  basemap: BasemapId;
   desa: VillageFilter;
   scale: ScaleMeters;
   protocol: ProtocolType;
@@ -84,30 +86,33 @@ export interface MapWorkspaceState {
   compareRightModel: ScreeningModel;
   compareLeftImagery: Exclude<ImageryLayerKey, "none">;
   compareRightImagery: Exclude<ImageryLayerKey, "none">;
+  highlightDiffOnly: boolean;
   fallbackList: boolean;
   scenario: string | null;
 }
 
 export const DEFAULT_WORKSPACE_STATE: MapWorkspaceState = {
+  basemap: "satelit",
   desa: "ALL",
   scale: 300,
   protocol: "absolute",
   model: "SMR23",
   category: null,
   unit: null,
-  imagery: "s2_2026_rgb",
+  imagery: "none",
   showScreeningGrid: true,
-  gridOpacity: 68,
-  imageryOpacity: 92,
+  gridOpacity: 72,
+  imageryOpacity: 88,
   showProductiveAssets: false,
   showScaleOverlay: false,
   compare: false,
   compareTab: "model",
   compareLayout: "swipe",
-  compareLeftModel: "GMW23",
-  compareRightModel: "SMR23",
+  compareLeftModel: "SMR23",
+  compareRightModel: "CGMD23",
   compareLeftImagery: "s2_2025_rgb",
   compareRightImagery: "s2_2026_rgb",
+  highlightDiffOnly: false,
   fallbackList: false,
   scenario: null,
 };
@@ -171,6 +176,11 @@ export function parseWorkspaceSearchParams(
     }
   }
 
+  const rawBasemap = getParam("basemap");
+  const basemap: BasemapId = isValidBasemapId(rawBasemap)
+    ? rawBasemap
+    : DEFAULT_WORKSPACE_STATE.basemap;
+
   const rawImagery = getParam("imagery");
   const imagery: ImageryLayerKey = isValidImageryKey(rawImagery)
     ? rawImagery
@@ -214,6 +224,7 @@ export function parseWorkspaceSearchParams(
     startTour,
     state: {
       ...DEFAULT_WORKSPACE_STATE,
+      basemap,
       desa,
       scale,
       protocol,
@@ -226,12 +237,17 @@ export function parseWorkspaceSearchParams(
       compare,
       compareTab,
       compareLayout,
-      compareLeftModel: leftMdl.success ? leftMdl.data : "GMW23",
-      compareRightModel: rightMdl.success ? rightMdl.data : "SMR23",
+      compareLeftModel: leftMdl.success
+        ? leftMdl.data
+        : DEFAULT_WORKSPACE_STATE.compareLeftModel,
+      compareRightModel: rightMdl.success
+        ? rightMdl.data
+        : DEFAULT_WORKSPACE_STATE.compareRightModel,
       compareLeftImagery:
         isValidImageryKey(rawLeftImg) && rawLeftImg !== "none" ? rawLeftImg : "s2_2025_rgb",
       compareRightImagery:
         isValidImageryKey(rawRightImg) && rawRightImg !== "none" ? rawRightImg : "s2_2026_rgb",
+      highlightDiffOnly: getParam("diffOnly") === "1",
       fallbackList: getParam("list") === "1",
       scenario,
     },
@@ -240,13 +256,14 @@ export function parseWorkspaceSearchParams(
 
 export function serializeWorkspaceSearchParams(state: MapWorkspaceState): string {
   const sp = new URLSearchParams();
+  if (state.basemap !== DEFAULT_WORKSPACE_STATE.basemap) sp.set("basemap", state.basemap);
   if (state.desa !== "ALL") sp.set("desa", state.desa);
   if (state.scale !== 300) sp.set("scale", String(state.scale));
   if (state.protocol !== "absolute") sp.set("protocol", state.protocol);
   if (state.model !== "SMR23") sp.set("model", state.model);
   if (state.category) sp.set("category", state.category);
   if (state.unit) sp.set("unit", state.unit);
-  if (state.imagery !== "s2_2026_rgb") sp.set("imagery", state.imagery);
+  if (state.imagery !== DEFAULT_WORKSPACE_STATE.imagery) sp.set("imagery", state.imagery);
   if (state.showProductiveAssets) sp.set("assets", "1");
   if (state.showScaleOverlay) sp.set("overlay", "1");
   if (state.scenario && state.scale === 300 && state.protocol === "absolute") {
@@ -256,12 +273,17 @@ export function serializeWorkspaceSearchParams(state: MapWorkspaceState): string
     sp.set("compare", "1");
     if (state.compareTab !== "model") sp.set("compareTab", state.compareTab);
     if (state.compareLayout !== "swipe") sp.set("compareLayout", state.compareLayout);
-    if (state.compareLeftModel !== "GMW23") sp.set("leftModel", state.compareLeftModel);
-    if (state.compareRightModel !== "SMR23") sp.set("rightModel", state.compareRightModel);
+    if (state.compareLeftModel !== DEFAULT_WORKSPACE_STATE.compareLeftModel) {
+      sp.set("leftModel", state.compareLeftModel);
+    }
+    if (state.compareRightModel !== DEFAULT_WORKSPACE_STATE.compareRightModel) {
+      sp.set("rightModel", state.compareRightModel);
+    }
     if (state.compareLeftImagery !== "s2_2025_rgb") sp.set("leftImagery", state.compareLeftImagery);
     if (state.compareRightImagery !== "s2_2026_rgb") {
       sp.set("rightImagery", state.compareRightImagery);
     }
+    if (state.highlightDiffOnly) sp.set("diffOnly", "1");
   }
   if (state.fallbackList) sp.set("list", "1");
   return sp.toString();

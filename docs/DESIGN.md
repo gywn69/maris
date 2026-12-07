@@ -19,3 +19,7 @@ Tour: use design/tour/README.md + SVG; start optional invitation or navbar; five
 
 ## Figma review gate
 Compare against V5 PNG, landing/tour previews, latest V6 requirements. Actual Figma live quota limited; do not claim final. Rebuild native editable elements and text styles if available, preserve earlier versions. Validate logo and self-hosted fonts render, inspect screenshot at desktop/mobile before approving. Do not import entire screenshot as UI, use assets only. Confirm with owner if visual conflict. Actual app may differ from Figma if needed for accessibility; record rationale.
+
+## V2 Addendum (`feat/ui-ux-v2`)
+- Original V1 design decisions above and [research/original-rules/DESIGN.md](../research/original-rules/DESIGN.md) remain preserved.
+- Active UI/UX V2 product context, Anti-Slop design direction, and spatial/mobile architecture live in root [PRODUCT.md](../PRODUCT.md), root [DESIGN.md](../DESIGN.md), and [UI_UX_V2_DESIGN_PROPOSAL.md](UI_UX_V2_DESIGN_PROPOSAL.md).

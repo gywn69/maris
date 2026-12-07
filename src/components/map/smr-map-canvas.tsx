@@ -8,6 +8,7 @@ import type {
   ImageSource,
   MapLayerMouseEvent,
 } from "maplibre-gl";
+import { Protocol as PmtilesProtocol } from "pmtiles";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
   Compass,
@@ -17,14 +18,26 @@ import {
   Plus,
   RotateCcw,
 } from "lucide-react";
+import {
+  applyBasemapVisibility,
+  BASEMAP_MAP,
+  buildInvertedAoiMask,
+  buildUnifiedMapStyle,
+  type AoiFeatureCollection,
+  type BasemapId,
+} from "@/components/map/basemap-config";
 import { IconButton } from "@/components/ui/button";
 import { UnavailableDataState } from "@/components/ui/states";
 import { formatAreaHa } from "@/lib/formatters";
+import { MAP_CATEGORY_LABELS_ID } from "@/lib/geo/map-labels";
 import {
   buildCategoryColorExpression,
   buildCategoryFillOpacityExpression,
+  buildDisagreementFilterExpression,
+  buildGridLineColorExpression,
+  buildGridLineOpacityExpression,
+  buildGridLineWidthExpression,
   buildUnitFilterExpression,
-  createOfflineMapStyle,
   STUDY_AREA_BOUNDS,
   VILLAGE_CAMERA_BOUNDS,
   VILLAGE_LABEL_MARKERS,
@@ -35,8 +48,6 @@ import type {
   ImageryLayerKey,
 } from "@/lib/geo/workspace-state";
 import {
-  MODEL_LABELS_ID,
-  SCREENING_CATEGORIES,
   type ProtocolType,
   type ScreeningCategory,
   type ScreeningModel,
@@ -72,6 +83,13 @@ export interface UnitsFeatureCollection {
   }>;
 }
 
+export interface MapPaddingInsets {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+}
+
 interface CameraState {
   center: [number, number];
   zoom: number;
@@ -79,9 +97,35 @@ interface CameraState {
   pitch: number;
 }
 
+let pmtilesProtocolRegistered = false;
+function ensurePmtilesProtocol() {
+  if (pmtilesProtocolRegistered || typeof window === "undefined") return;
+  try {
+    const protocol = new PmtilesProtocol();
+    maplibregl.addProtocol("pmtiles", protocol.tile);
+    pmtilesProtocolRegistered = true;
+  } catch {
+    pmtilesProtocolRegistered = true;
+  }
+}
+
+const aoiMaskCache = new Map<string, ReturnType<typeof buildInvertedAoiMask>>();
+
+async function loadAoiMask(datasetVersion: string) {
+  const cached = aoiMaskCache.get(datasetVersion);
+  if (cached) return cached;
+  const res = await fetch(`/datasets/${datasetVersion}/reference/pilot_aoi.geojson`);
+  if (!res.ok) return null;
+  const aoi = (await res.json()) as AoiFeatureCollection;
+  const mask = buildInvertedAoiMask(aoi);
+  aoiMaskCache.set(datasetVersion, mask);
+  return mask;
+}
+
 interface SinglePaneProps {
   paneId: "primary" | "secondary";
   datasetVersion: string;
+  basemap: BasemapId;
   unitsGeoJson: UnitsFeatureCollection | null;
   imageryOverlays: Record<string, ImageryOverlaySpec>;
   imageryKey: ImageryLayerKey;
@@ -97,19 +141,22 @@ interface SinglePaneProps {
   selectedUnitId: string | null;
   focusBbox: [number, number, number, number] | null;
   fitTrigger: number;
-  leftInsetPx: number;
-  rightInsetPx: number;
+  paddingInsets: MapPaddingInsets;
+  highlightDiffModelPair: [ScreeningModel, ScreeningModel] | null;
   showScaleBar?: boolean;
   onSelectUnit: (unitId: string) => void;
   onCameraMove?: (cam: CameraState) => void;
   syncedCamera?: CameraState | null;
   onMapReady?: (initMs: number, map: maplibregl.Map) => void;
   onMapError?: (message: string) => void;
+  onTileStatusChange?: (status: "loading" | "ready" | "error") => void;
+  onIdleChange?: (idle: boolean) => void;
 }
 
 function SingleMapPane({
   paneId,
   datasetVersion,
+  basemap,
   unitsGeoJson,
   imageryOverlays,
   imageryKey,
@@ -125,14 +172,16 @@ function SingleMapPane({
   selectedUnitId,
   focusBbox,
   fitTrigger,
-  leftInsetPx,
-  rightInsetPx,
+  paddingInsets,
+  highlightDiffModelPair,
   showScaleBar = false,
   onSelectUnit,
   onCameraMove,
   syncedCamera,
   onMapReady,
   onMapError,
+  onTileStatusChange,
+  onIdleChange,
 }: SinglePaneProps) {
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const mapRef = React.useRef<maplibregl.Map | null>(null);
@@ -141,51 +190,57 @@ function SingleMapPane({
   const applyingSyncRef = React.useRef(false);
   const productiveLoadedRef = React.useRef(false);
   const scaleOverlayLoadedProtocolRef = React.useRef<ProtocolType | null>(null);
+  const villageMarkerElsRef = React.useRef<HTMLDivElement[]>([]);
+  const selectedMarkerRef = React.useRef<maplibregl.Marker | null>(null);
 
   const onSelectRef = React.useRef(onSelectUnit);
   onSelectRef.current = onSelectUnit;
   const onCameraMoveRef = React.useRef(onCameraMove);
   onCameraMoveRef.current = onCameraMove;
+  const onTileStatusRef = React.useRef(onTileStatusChange);
+  onTileStatusRef.current = onTileStatusChange;
+  const onIdleRef = React.useRef(onIdleChange);
+  onIdleRef.current = onIdleChange;
 
   const latestUnitsRef = React.useRef(unitsGeoJson);
   latestUnitsRef.current = unitsGeoJson;
+  const latestBasemapRef = React.useRef(basemap);
+  latestBasemapRef.current = basemap;
+  const latestModelRef = React.useRef(model);
+  latestModelRef.current = model;
+  const latestPaddingRef = React.useRef(paddingInsets);
+  latestPaddingRef.current = paddingInsets;
+  const latestHighlightDiffRef = React.useRef(highlightDiffModelPair);
+  latestHighlightDiffRef.current = highlightDiffModelPair;
 
   const [hoverTooltip, setHoverTooltip] = React.useState<{
     x: number;
     y: number;
     unitId: string;
     desa: string;
-    categoryLabel: string;
+    category: ScreeningCategory;
     areaHa: number;
   } | null>(null);
-
-  const activeModelRef = React.useRef(model);
-  activeModelRef.current = model;
 
   // Initialize MapLibre instance once per pane
   React.useEffect(() => {
     const el = containerRef.current;
     if (!el || mapRef.current) return;
 
+    ensurePmtilesProtocol();
     maplibregl.setWorkerUrl("/vendor/maplibre-gl-worker.mjs");
 
-    const isNarrowViewport = el.clientWidth < 1024;
-    const initPadding = isNarrowViewport
-      ? { top: 232, bottom: 72, left: 18, right: 64 }
-      : { top: 140, bottom: 56, left: leftInsetPx, right: rightInsetPx };
-
+    const initPadding = latestPaddingRef.current;
     const t0 = performance.now();
     let map: maplibregl.Map;
     try {
       map = new maplibregl.Map({
         container: el,
-        style: createOfflineMapStyle(),
+        style: buildUnifiedMapStyle(latestBasemapRef.current, { hasLocalPmtiles: true }),
         bounds: STUDY_AREA_BOUNDS,
-        fitBoundsOptions: {
-          padding: initPadding,
-        },
+        fitBoundsOptions: { padding: initPadding },
         attributionControl: false,
-        minZoom: 9.5,
+        minZoom: 9.2,
         maxZoom: 18,
         dragRotate: true,
         touchZoomRotate: true,
@@ -203,27 +258,37 @@ function SingleMapPane({
 
     if (showScaleBar) {
       map.addControl(
-        new maplibregl.ScaleControl({ maxWidth: 110, unit: "metric" }),
+        new maplibregl.ScaleControl({ maxWidth: 100, unit: "metric" }),
         "bottom-left"
       );
     }
 
+    // Subtle cartographic haloed village labels
     const markers: maplibregl.Marker[] = [];
+    const markerEls: HTMLDivElement[] = [];
+    const darkInit = BASEMAP_MAP[latestBasemapRef.current].isDark;
     for (const lbl of VILLAGE_LABEL_MARKERS) {
       const tag = document.createElement("div");
-      tag.className =
-        "pointer-events-none select-none rounded-xs bg-white/78 px-2 py-0.5 font-sans text-[12px] font-bold tracking-tight text-[#102F3A] shadow-sm border border-[#102F3A]/15";
+      tag.className = darkInit
+        ? "pointer-events-none select-none rounded-full bg-[#0E2730]/80 px-2.5 py-0.5 font-sans text-[11.5px] font-bold tracking-tight text-white shadow-xs backdrop-blur-[4px] border border-white/25"
+        : "pointer-events-none select-none rounded-full bg-white/90 px-2.5 py-0.5 font-sans text-[11.5px] font-bold tracking-tight text-[#102F3A] shadow-xs backdrop-blur-[4px] border border-[#102F3A]/20";
       tag.textContent = lbl.desa;
       const m = new maplibregl.Marker({ element: tag, anchor: "center" })
         .setLngLat(lbl.coordinates)
         .addTo(map);
       markers.push(m);
+      markerEls.push(tag);
     }
+    villageMarkerElsRef.current = markerEls;
 
     const handleLoad = () => {
       if (!mapRef.current) return;
       loadedRef.current = true;
+      const activeBm = latestBasemapRef.current;
+      const isDarkBm = BASEMAP_MAP[activeBm].isDark;
+      const activeModel = latestModelRef.current;
 
+      // 1. Sentinel-2 composite image overlay (above basemap, below screening grid)
       const defaultOverlay =
         imageryOverlays[imageryKey !== "none" ? imageryKey : "s2_2026_rgb"] ??
         Object.values(imageryOverlays)[0];
@@ -249,7 +314,48 @@ function SingleMapPane({
         });
       }
 
-      // Productive & hydrological reference polygons (lazy-loaded on toggle to save initial transfer & parsing)
+      // 2. Inverted outside-pilot dim mask + village outer boundary
+      map.addSource("smr-outside-mask-src", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      });
+      map.addLayer({
+        id: "smr-outside-mask",
+        type: "fill",
+        source: "smr-outside-mask-src",
+        paint: {
+          "fill-color": isDarkBm
+            ? "rgba(10, 26, 33, 0.34)"
+            : "rgba(244, 247, 246, 0.42)",
+        },
+      });
+
+      map.addSource("smr-aoi", {
+        type: "geojson",
+        data: `/datasets/${datasetVersion}/reference/pilot_aoi.geojson`,
+      });
+      map.addLayer({
+        id: "smr-aoi-outline",
+        type: "line",
+        source: "smr-aoi",
+        paint: {
+          "line-color": isDarkBm
+            ? "rgba(235, 246, 243, 0.85)"
+            : "rgba(16, 47, 58, 0.72)",
+          "line-width": 1.5,
+          "line-dasharray": [3, 2],
+        },
+      });
+
+      void loadAoiMask(datasetVersion)
+        .then((mask) => {
+          if (mask && map.getSource("smr-outside-mask-src")) {
+            (map.getSource("smr-outside-mask-src") as GeoJSONSource).setData(mask);
+          }
+        })
+        .catch(() => {});
+
+      // 3. Productive & hydrological reference polygons (lazy-loaded on toggle)
       productiveLoadedRef.current = showProductiveAssets;
       map.addSource("smr-productive", {
         type: "geojson",
@@ -302,11 +408,11 @@ function SingleMapPane({
             "#1E527D",
             "#3F4852",
           ],
-          "line-width": 1.6,
+          "line-width": 1.5,
         },
       });
 
-      // Stage 6F.3 150m cross-scale sensitivity overlay (lazy-loaded when toggled on)
+      // 4. Stage 6F.3 150m cross-scale sensitivity overlay (lazy-loaded)
       scaleOverlayLoadedProtocolRef.current = showScaleOverlay ? protocol : null;
       map.addSource("smr-scale-overlay", {
         type: "geojson",
@@ -338,7 +444,7 @@ function SingleMapPane({
         },
       });
 
-      // Decision-unit grid source & layers
+      // 5. Decision-unit grid source & layers
       map.addSource("smr-units", {
         type: "geojson",
         promoteId: "unit_id",
@@ -348,7 +454,7 @@ function SingleMapPane({
         },
       });
 
-      const unitFilter = buildUnitFilterExpression(desa, model, category);
+      const unitFilter = buildUnitFilterExpression(desa, activeModel, category);
 
       map.addLayer({
         id: "smr-units-fill",
@@ -359,8 +465,12 @@ function SingleMapPane({
           visibility: showScreeningGrid ? "visible" : "none",
         },
         paint: {
-          "fill-color": buildCategoryColorExpression(model),
-          "fill-opacity": buildCategoryFillOpacityExpression(model, gridOpacity),
+          "fill-color": buildCategoryColorExpression(activeModel),
+          "fill-opacity": buildCategoryFillOpacityExpression(
+            activeModel,
+            gridOpacity,
+            isDarkBm
+          ),
         },
       });
 
@@ -373,27 +483,49 @@ function SingleMapPane({
           visibility: showScreeningGrid ? "visible" : "none",
         },
         paint: {
-          "line-color": [
-            "match",
-            ["get", model],
-            "ASSET_REVIEW",
-            "#732424",
-            "#102F3A",
-          ],
-          "line-width": [
-            "match",
-            ["get", model],
-            "ASSET_REVIEW",
-            1.25,
-            0.6,
-          ],
-          "line-opacity": [
-            "match",
-            ["get", model],
-            "ASSET_REVIEW",
-            0.9,
-            0.35,
-          ],
+          "line-color": buildGridLineColorExpression(activeModel, isDarkBm),
+          "line-width": buildGridLineWidthExpression(activeModel),
+          "line-opacity": buildGridLineOpacityExpression(activeModel, isDarkBm),
+        },
+      });
+
+      // Distinct dashed border for Data Belum Cukup (INSUFFICIENT) vs Belum Ditemukan Indikasi
+      map.addLayer({
+        id: "smr-units-insufficient-outline",
+        type: "line",
+        source: "smr-units",
+        filter: [
+          "all",
+          ...(unitFilter ? [unitFilter] : []),
+          ["==", ["get", activeModel], "INSUFFICIENT"],
+        ] as FilterSpecification,
+        layout: {
+          visibility: showScreeningGrid ? "visible" : "none",
+        },
+        paint: {
+          "line-color": isDarkBm ? "#E2E8F0" : "#334155",
+          "line-width": ["interpolate", ["linear"], ["zoom"], 10.5, 0.9, 14, 1.5],
+          "line-dasharray": [2, 2],
+          "line-opacity": 0.9,
+        },
+      });
+
+      // Disagreement highlight outline (comparison mode)
+      const diffPair = latestHighlightDiffRef.current;
+      map.addLayer({
+        id: "smr-units-diff-outline",
+        type: "line",
+        source: "smr-units",
+        filter: diffPair
+          ? buildDisagreementFilterExpression(diffPair[0], diffPair[1])
+          : ["==", ["get", "unit_id"], "__none__"],
+        layout: {
+          visibility: diffPair && showScreeningGrid ? "visible" : "none",
+        },
+        paint: {
+          "line-color": "#F59E0B",
+          "line-width": ["interpolate", ["linear"], ["zoom"], 10.5, 1.5, 14, 2.4],
+          "line-opacity": 0.96,
         },
       });
 
@@ -402,7 +534,7 @@ function SingleMapPane({
         type: "line",
         source: "smr-units",
         paint: {
-          "line-color": "#176B70",
+          "line-color": isDarkBm ? "#FFFFFF" : "#176B70",
           "line-width": [
             "case",
             ["boolean", ["feature-state", "hover"], false],
@@ -412,6 +544,7 @@ function SingleMapPane({
         },
       });
 
+      // 6. Unmistakable selected-unit highlight stack
       const selFilter: FilterSpecification = [
         "==",
         ["get", "unit_id"],
@@ -419,14 +552,37 @@ function SingleMapPane({
       ];
 
       map.addLayer({
+        id: "smr-units-selected-fill",
+        type: "fill",
+        source: "smr-units",
+        filter: selFilter,
+        paint: {
+          "fill-color": "#FFFFFF",
+          "fill-opacity": 0.16,
+        },
+      });
+
+      map.addLayer({
+        id: "smr-units-selected-shadow",
+        type: "line",
+        source: "smr-units",
+        filter: selFilter,
+        paint: {
+          "line-color": "#0B1F27",
+          "line-width": 7.5,
+          "line-opacity": 0.55,
+        },
+      });
+
+      map.addLayer({
         id: "smr-units-selected-halo",
         type: "line",
         source: "smr-units",
         filter: selFilter,
         paint: {
-          "line-color": "#ffffff",
+          "line-color": "#FFFFFF",
           "line-width": 5,
-          "line-opacity": 0.95,
+          "line-opacity": 0.98,
         },
       });
 
@@ -436,24 +592,8 @@ function SingleMapPane({
         source: "smr-units",
         filter: selFilter,
         paint: {
-          "line-color": "#102F3A",
+          "line-color": isDarkBm ? "#38E2D7" : "#176B70",
           "line-width": 2.8,
-        },
-      });
-
-      // Village outer boundary stroke on top for crisp geographic orientation
-      map.addSource("smr-aoi", {
-        type: "geojson",
-        data: `/datasets/${datasetVersion}/reference/pilot_aoi.geojson`,
-      });
-      map.addLayer({
-        id: "smr-aoi-outline",
-        type: "line",
-        source: "smr-aoi",
-        paint: {
-          "line-color": "#102F3A",
-          "line-width": 1.4,
-          "line-opacity": 0.6,
         },
       });
 
@@ -474,15 +614,14 @@ function SingleMapPane({
         map.setFeatureState({ source: "smr-units", id: uid }, { hover: true });
 
         const catCode = String(
-          feat.properties?.[activeModelRef.current] ?? "NO_SIGNAL"
+          feat.properties?.[latestModelRef.current] ?? "NO_SIGNAL"
         ) as ScreeningCategory;
-        const catMeta = SCREENING_CATEGORIES[catCode];
         setHoverTooltip({
           x: ev.point.x,
           y: ev.point.y,
           unitId: uid,
           desa: String(feat.properties?.desa ?? ""),
-          categoryLabel: catMeta ? catMeta.shortLabelId : catCode,
+          category: catCode in MAP_CATEGORY_LABELS_ID ? catCode : "NO_SIGNAL",
           areaHa: Number(feat.properties?.area_ha ?? 0),
         });
       });
@@ -507,6 +646,7 @@ function SingleMapPane({
         }
       });
 
+      onTileStatusRef.current?.("ready");
       const initMs = Math.round(performance.now() - t0);
       onMapReady?.(initMs, map);
     };
@@ -523,12 +663,17 @@ function SingleMapPane({
     };
 
     const handleError = (ev: { error?: { message?: string } }) => {
-      if (ev?.error?.message && !loadedRef.current) {
-        onMapError?.(ev.error.message);
+      const msg = String(ev?.error?.message ?? "");
+      if (msg && /tile|arcgisonline|network|failed to fetch/i.test(msg)) {
+        onTileStatusRef.current?.("error");
+      }
+      if (msg && !loadedRef.current && !/arcgisonline|tile/i.test(msg)) {
+        onMapError?.(msg);
       }
     };
 
     map.on("load", handleLoad);
+    map.on("idle", () => onIdleRef.current?.(true));
     map.on("move", handleMove);
     map.on("error", handleError);
 
@@ -539,13 +684,32 @@ function SingleMapPane({
 
     return () => {
       resizeObserver.disconnect();
+      selectedMarkerRef.current?.remove();
+      selectedMarkerRef.current = null;
       for (const m of markers) m.remove();
+      villageMarkerElsRef.current = [];
       loadedRef.current = false;
       mapRef.current = null;
       map.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paneId, datasetVersion]);
+
+  // Switch basemap in-place without recreating MapLibre or resetting state
+  React.useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    applyBasemapVisibility(map, basemap);
+    const isDarkBm = BASEMAP_MAP[basemap].isDark;
+    for (const el of villageMarkerElsRef.current) {
+      el.className = isDarkBm
+        ? "pointer-events-none select-none rounded-full bg-[#0E2730]/80 px-2.5 py-0.5 font-sans text-[11.5px] font-bold tracking-tight text-white shadow-xs backdrop-blur-[4px] border border-white/25"
+        : "pointer-events-none select-none rounded-full bg-white/90 px-2.5 py-0.5 font-sans text-[11.5px] font-bold tracking-tight text-[#102F3A] shadow-xs backdrop-blur-[4px] border border-[#102F3A]/20";
+    }
+    if (basemap === "luring") {
+      onTileStatusRef.current?.("ready");
+    }
+  }, [basemap]);
 
   // Sync camera from sibling pane in comparison mode
   React.useEffect(() => {
@@ -595,47 +759,103 @@ function SingleMapPane({
     }
   }, [datasetVersion, protocol, showScaleOverlay]);
 
-  // Update model color expression, village/category filter, visibility & grid opacity
+  // Update model expressions, basemap-adaptive grid styling, disagreement highlights & filters
   React.useEffect(() => {
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
     if (!map.getLayer("smr-units-fill")) return;
 
+    const isDarkBm = BASEMAP_MAP[basemap].isDark;
     const vis = showScreeningGrid ? "visible" : "none";
+    const effOpacityPct = highlightDiffModelPair
+      ? Math.min(gridOpacity, 36)
+      : gridOpacity;
+
     map.setLayoutProperty("smr-units-fill", "visibility", vis);
     map.setLayoutProperty("smr-units-grid", "visibility", vis);
-    map.setPaintProperty("smr-units-fill", "fill-color", buildCategoryColorExpression(model));
+    map.setLayoutProperty("smr-units-insufficient-outline", "visibility", vis);
+
+    map.setPaintProperty(
+      "smr-units-fill",
+      "fill-color",
+      buildCategoryColorExpression(model)
+    );
     map.setPaintProperty(
       "smr-units-fill",
       "fill-opacity",
-      buildCategoryFillOpacityExpression(model, gridOpacity)
+      buildCategoryFillOpacityExpression(model, effOpacityPct, isDarkBm)
     );
-    map.setPaintProperty("smr-units-grid", "line-color", [
-      "match",
-      ["get", model],
-      "ASSET_REVIEW",
-      "#732424",
-      "#102F3A",
-    ]);
-    map.setPaintProperty("smr-units-grid", "line-width", [
-      "match",
-      ["get", model],
-      "ASSET_REVIEW",
-      1.25,
-      0.6,
-    ]);
-    map.setPaintProperty("smr-units-grid", "line-opacity", [
-      "match",
-      ["get", model],
-      "ASSET_REVIEW",
-      0.9,
-      0.35,
-    ]);
+    map.setPaintProperty(
+      "smr-units-grid",
+      "line-color",
+      buildGridLineColorExpression(model, isDarkBm)
+    );
+    map.setPaintProperty(
+      "smr-units-grid",
+      "line-width",
+      buildGridLineWidthExpression(model)
+    );
+    map.setPaintProperty(
+      "smr-units-grid",
+      "line-opacity",
+      buildGridLineOpacityExpression(model, isDarkBm)
+    );
+    map.setPaintProperty(
+      "smr-units-insufficient-outline",
+      "line-color",
+      isDarkBm ? "#E2E8F0" : "#334155"
+    );
 
     const filterExpr = buildUnitFilterExpression(desa, model, category);
     map.setFilter("smr-units-fill", filterExpr);
     map.setFilter("smr-units-grid", filterExpr);
-  }, [model, desa, category, showScreeningGrid, gridOpacity]);
+    map.setFilter(
+      "smr-units-insufficient-outline",
+      [
+        "all",
+        ...(filterExpr ? [filterExpr] : []),
+        ["==", ["get", model], "INSUFFICIENT"],
+      ] as FilterSpecification
+    );
+
+    if (map.getLayer("smr-units-diff-outline")) {
+      if (highlightDiffModelPair && showScreeningGrid) {
+        map.setLayoutProperty("smr-units-diff-outline", "visibility", "visible");
+        map.setFilter(
+          "smr-units-diff-outline",
+          buildDisagreementFilterExpression(
+            highlightDiffModelPair[0],
+            highlightDiffModelPair[1]
+          )
+        );
+      } else {
+        map.setLayoutProperty("smr-units-diff-outline", "visibility", "none");
+      }
+    }
+
+    if (map.getLayer("smr-units-hover")) {
+      map.setPaintProperty(
+        "smr-units-hover",
+        "line-color",
+        isDarkBm ? "#FFFFFF" : "#176B70"
+      );
+    }
+    if (map.getLayer("smr-units-selected-outline")) {
+      map.setPaintProperty(
+        "smr-units-selected-outline",
+        "line-color",
+        isDarkBm ? "#38E2D7" : "#176B70"
+      );
+    }
+  }, [
+    basemap,
+    model,
+    desa,
+    category,
+    showScreeningGrid,
+    gridOpacity,
+    highlightDiffModelPair,
+  ]);
 
   // Update imagery overlay & opacity
   React.useEffect(() => {
@@ -658,7 +878,11 @@ function SingleMapPane({
       });
     }
     map.setLayoutProperty("smr-imagery-layer", "visibility", "visible");
-    map.setPaintProperty("smr-imagery-layer", "raster-opacity", imageryOpacity / 100);
+    map.setPaintProperty(
+      "smr-imagery-layer",
+      "raster-opacity",
+      imageryOpacity / 100
+    );
   }, [imageryKey, imageryOpacity, imageryOverlays]);
 
   // Update optional overlays visibility & lazy-load productive polygons when enabled
@@ -670,7 +894,9 @@ function SingleMapPane({
       const prodSrc = map.getSource("smr-productive") as GeoJSONSource | undefined;
       if (prodSrc) {
         productiveLoadedRef.current = true;
-        prodSrc.setData(`/datasets/${datasetVersion}/reference/productive_assets.geojson`);
+        prodSrc.setData(
+          `/datasets/${datasetVersion}/reference/productive_assets.geojson`
+        );
       }
     }
     if (map.getLayer("smr-productive-fill")) {
@@ -686,7 +912,7 @@ function SingleMapPane({
     }
   }, [datasetVersion, showProductiveAssets, showScaleOverlay]);
 
-  // Update selected unit outline filter
+  // Update selected unit outline + unmistakable centroid beacon marker
   React.useEffect(() => {
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
@@ -695,44 +921,95 @@ function SingleMapPane({
       ["get", "unit_id"],
       selectedUnitId ?? "",
     ];
-    if (map.getLayer("smr-units-selected-halo")) {
-      map.setFilter("smr-units-selected-halo", selFilter);
-      map.setFilter("smr-units-selected-outline", selFilter);
+    for (const lid of [
+      "smr-units-selected-fill",
+      "smr-units-selected-shadow",
+      "smr-units-selected-halo",
+      "smr-units-selected-outline",
+    ]) {
+      if (map.getLayer(lid)) {
+        map.setFilter(lid, selFilter);
+      }
     }
-  }, [selectedUnitId]);
 
-  // Fit bounds when village changes or explicit focusBbox / reset is requested
+    selectedMarkerRef.current?.remove();
+    selectedMarkerRef.current = null;
+    if (selectedUnitId && paneId === "primary" && unitsGeoJson) {
+      const feat = unitsGeoJson.features.find(
+        (f) => String(f.properties.unit_id ?? f.id) === selectedUnitId
+      );
+      const bbox = feat?.properties?.bbox_wgs84 as
+        | [number, number, number, number]
+        | undefined;
+      if (bbox && bbox.length === 4) {
+        const lng = (bbox[0] + bbox[2]) / 2;
+        const lat = (bbox[1] + bbox[3]) / 2;
+        const pin = document.createElement("div");
+        pin.setAttribute("aria-hidden", "true");
+        pin.className =
+          "pointer-events-none flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#176B70] shadow-md";
+        pin.innerHTML =
+          '<span class="h-2 w-2 rounded-full bg-white"></span>';
+        selectedMarkerRef.current = new maplibregl.Marker({
+          element: pin,
+          anchor: "center",
+        })
+          .setLngLat([lng, lat])
+          .addTo(map);
+      }
+    }
+  }, [selectedUnitId, unitsGeoJson, paneId]);
+
+  // Fit bounds when explicit focusBbox changes (respecting active inspector/sheet padding)
   React.useEffect(() => {
     const map = mapRef.current;
-    if (!map || !loadedRef.current || paneId !== "primary") return;
+    if (!map || !loadedRef.current || paneId !== "primary" || !focusBbox) return;
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const pad = latestPaddingRef.current;
+    map.fitBounds(
+      [
+        [focusBbox[0], focusBbox[1]],
+        [focusBbox[2], focusBbox[3]],
+      ],
+      {
+        padding: {
+          top: pad.top + 16,
+          bottom: pad.bottom + 20,
+          left: pad.left + 20,
+          right: pad.right + 20,
+        },
+        maxZoom: 14.1,
+        duration: prefersReduced ? 0 : 420,
+      }
+    );
+  }, [focusBbox, paneId]);
 
-    if (focusBbox) {
-      const narrow = map.getContainer().clientWidth < 1024;
-      map.fitBounds(
-        [
-          [focusBbox[0], focusBbox[1]],
-          [focusBbox[2], focusBbox[3]],
-        ],
-        {
-          padding: narrow
-            ? { top: 236, bottom: 90, left: 28, right: 68 }
-            : {
-                top: 160,
-                bottom: 90,
-                left: leftInsetPx + 40,
-                right: rightInsetPx + 40,
-              },
-          maxZoom: 14.8,
-          duration: prefersReduced ? 0 : 450,
-        }
-      );
+  // Adjust camera padding smoothly when inspector/sheets open or close while a unit is selected
+  const prevPaddingKeyRef = React.useRef("");
+  React.useEffect(() => {
+    const map = mapRef.current;
+    const key = `${paddingInsets.top},${paddingInsets.bottom},${paddingInsets.left},${paddingInsets.right}`;
+    if (!prevPaddingKeyRef.current) {
+      prevPaddingKeyRef.current = key;
+      return;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusBbox]);
+    if (prevPaddingKeyRef.current === key) return;
+    prevPaddingKeyRef.current = key;
+    if (!map || !loadedRef.current || paneId !== "primary" || !selectedUnitId) {
+      return;
+    }
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    map.easeTo({
+      padding: paddingInsets,
+      duration: prefersReduced ? 0 : 280,
+    });
+  }, [paddingInsets, paneId, selectedUnitId]);
 
+  // Fit study area / village bounds on village change or explicit reset
   const prevDesaRef = React.useRef(desa);
   React.useEffect(() => {
     const map = mapRef.current;
@@ -745,28 +1022,19 @@ function SingleMapPane({
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const narrow = map.getContainer().clientWidth < 1024;
     map.fitBounds(
       [
         [targetBounds[0], targetBounds[1]],
         [targetBounds[2], targetBounds[3]],
       ],
       {
-        padding: narrow
-          ? { top: 232, bottom: 72, left: 18, right: 64 }
-          : {
-              top: 140,
-              bottom: 56,
-              left: leftInsetPx,
-              right: rightInsetPx,
-            },
+        padding: latestPaddingRef.current,
         bearing: 0,
         pitch: 0,
         duration: prefersReduced ? 0 : 400,
       }
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fitTrigger, desa]);
+  }, [fitTrigger, desa, paneId]);
 
   return (
     <div className="relative h-full w-full overflow-hidden">
@@ -785,14 +1053,17 @@ function SingleMapPane({
           aria-hidden="true"
           style={{
             left: Math.min(hoverTooltip.x + 14, 980),
-            top: Math.max(hoverTooltip.y - 44, 96),
+            top: Math.max(hoverTooltip.y - 44, 72),
           }}
           className="pointer-events-none absolute z-20 rounded-sm border border-ocean/20 bg-white/95 px-2.5 py-1.5 text-[12px] leading-tight text-ink shadow-md"
         >
-          <div className="font-mono font-medium text-ink">{hoverTooltip.unitId}</div>
+          <div className="font-semibold text-ink">Desa {hoverTooltip.desa}</div>
           <div className="mt-0.5 text-ink-secondary">
-            {hoverTooltip.desa} · {hoverTooltip.categoryLabel} ·{" "}
+            {MAP_CATEGORY_LABELS_ID[hoverTooltip.category].label} ·{" "}
             {formatAreaHa(hoverTooltip.areaHa)}
+          </div>
+          <div className="mt-0.5 font-mono text-[10.5px] text-ink-muted">
+            {hoverTooltip.unitId}
           </div>
         </div>
       ) : null}
@@ -802,6 +1073,7 @@ function SingleMapPane({
 
 export interface SmrMapCanvasProps {
   datasetVersion: string;
+  basemap: BasemapId;
   unitsGeoJson: UnitsFeatureCollection | null;
   imageryOverlays: Record<string, ImageryOverlaySpec>;
   imageryKey: ImageryLayerKey;
@@ -823,15 +1095,21 @@ export interface SmrMapCanvasProps {
   compareRightModel: ScreeningModel;
   compareLeftImagery: Exclude<ImageryLayerKey, "none">;
   compareRightImagery: Exclude<ImageryLayerKey, "none">;
+  highlightDiffOnly: boolean;
   leftPanelOpen: boolean;
   rightPanelOpen: boolean;
+  isMobile: boolean;
+  mobileSheetSnap?: "collapsed" | "medium" | "expanded";
+  basemapGallerySlot?: React.ReactNode;
   onSelectUnit: (unitId: string) => void;
   onMapError: (message: string) => void;
+  onTileStatusChange?: (status: "loading" | "ready" | "error") => void;
   onMapInitMeasured?: (ms: number) => void;
 }
 
 export function SmrMapCanvas({
   datasetVersion,
+  basemap,
   unitsGeoJson,
   imageryOverlays,
   imageryKey,
@@ -853,15 +1131,21 @@ export function SmrMapCanvas({
   compareRightModel,
   compareLeftImagery,
   compareRightImagery,
+  highlightDiffOnly,
   leftPanelOpen,
   rightPanelOpen,
+  isMobile,
+  mobileSheetSnap = "collapsed",
+  basemapGallerySlot,
   onSelectUnit,
   onMapError,
+  onTileStatusChange,
   onMapInitMeasured,
 }: SmrMapCanvasProps) {
   const wrapperRef = React.useRef<HTMLDivElement | null>(null);
   const primaryMapObjRef = React.useRef<maplibregl.Map | null>(null);
   const [mapReady, setMapReady] = React.useState(false);
+  const [mapIdle, setMapIdle] = React.useState(false);
   const [mapInitMs, setMapInitMs] = React.useState<number | null>(null);
   const [renderedUnitCount, setRenderedUnitCount] = React.useState(0);
   const [bearing, setBearing] = React.useState(0);
@@ -869,12 +1153,44 @@ export function SmrMapCanvas({
   const [isFullscreen, setIsFullscreen] = React.useState(false);
   const [fitTrigger, setFitTrigger] = React.useState(0);
   const [splitPct, setSplitPct] = React.useState(50);
+  const [dividerDragging, setDividerDragging] = React.useState(false);
+  const [mobileAttrOpen, setMobileAttrOpen] = React.useState(false);
 
   const [camFromLeft, setCamFromLeft] = React.useState<CameraState | null>(null);
   const [camFromRight, setCamFromRight] = React.useState<CameraState | null>(null);
 
-  const leftInsetPx = leftPanelOpen ? 336 : 36;
-  const rightInsetPx = rightPanelOpen ? 392 : 36;
+  const paddingInsets = React.useMemo<MapPaddingInsets>(() => {
+    if (isMobile) {
+      const bottomPad =
+        mobileSheetSnap === "expanded"
+          ? 360
+          : mobileSheetSnap === "medium"
+            ? 340
+            : 152;
+      return {
+        top: compare ? 236 : 88,
+        bottom: bottomPad,
+        left: 22,
+        right: 64,
+      };
+    }
+    if (compare) {
+      return { top: 138, bottom: 86, left: 48, right: 48 };
+    }
+    return {
+      top: 86,
+      bottom: 52,
+      left: leftPanelOpen ? 304 : 44,
+      right: rightPanelOpen && selectedUnitId ? 384 : 88,
+    };
+  }, [
+    isMobile,
+    mobileSheetSnap,
+    compare,
+    leftPanelOpen,
+    rightPanelOpen,
+    selectedUnitId,
+  ]);
 
   React.useEffect(() => {
     const onFsChange = () => {
@@ -883,6 +1199,16 @@ export function SmrMapCanvas({
     document.addEventListener("fullscreenchange", onFsChange);
     return () => document.removeEventListener("fullscreenchange", onFsChange);
   }, []);
+
+  // Re-center pilot area cleanly when entering comparison mode so divider spans Kuala Karang & Tanjung Bunga
+  const prevCompareRef = React.useRef(compare);
+  React.useEffect(() => {
+    if (compare && !prevCompareRef.current) {
+      setSplitPct(50);
+      setFitTrigger((c) => c + 1);
+    }
+    prevCompareRef.current = compare;
+  }, [compare]);
 
   const handlePrimaryReady = React.useCallback(
     (ms: number, map: maplibregl.Map) => {
@@ -935,43 +1261,72 @@ export function SmrMapCanvas({
     setCamFromRight(cam);
   }, []);
 
+  const updateDividerFromPointer = (clientX: number) => {
+    const rect = wrapperRef.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0) return;
+    const rawPct = ((clientX - rect.left) / rect.width) * 100;
+    setSplitPct(Math.round(Math.max(12, Math.min(88, rawPct))));
+  };
+
   const isDualMap = compare && compareTab !== "raw_unavailable";
 
-  const leftModel = isDualMap && compareTab === "model" ? compareLeftModel : model;
-  const rightModel = isDualMap && compareTab === "model" ? compareRightModel : model;
+  const leftModel =
+    isDualMap && compareTab === "model" ? compareLeftModel : model;
+  const rightModel =
+    isDualMap && compareTab === "model" ? compareRightModel : model;
 
   const leftImagery =
     isDualMap && compareTab === "temporal" ? compareLeftImagery : imageryKey;
   const rightImagery =
     isDualMap && compareTab === "temporal" ? compareRightImagery : imageryKey;
 
-  const leftBadge =
+  const highlightPair: [ScreeningModel, ScreeningModel] | null =
+    isDualMap && compareTab === "model" && highlightDiffOnly
+      ? [compareLeftModel, compareRightModel]
+      : null;
+
+  const SHORT_COMPARE_MODEL: Record<ScreeningModel, string> = {
+    SMR23: "Gabungan SMR",
+    GMW23: "GMW 2023",
+    CGMD23: "CGMD 2023",
+  };
+
+  const leftShortLabel =
     compareTab === "model"
-      ? `Kiri: ${MODEL_LABELS_ID[leftModel].label}`
-      : `Kiri: ${imageryOverlays[leftImagery]?.label_id ?? leftImagery}`;
-  const rightBadge =
+      ? SHORT_COMPARE_MODEL[leftModel]
+      : imageryOverlays[leftImagery]?.label_id ?? leftImagery;
+  const rightShortLabel =
     compareTab === "model"
-      ? `Kanan: ${MODEL_LABELS_ID[rightModel].label}`
-      : `Kanan: ${imageryOverlays[rightImagery]?.label_id ?? rightImagery}`;
+      ? SHORT_COMPARE_MODEL[rightModel]
+      : imageryOverlays[rightImagery]?.label_id ?? rightImagery;
+
+  const leftBadge = `Kiri: ${leftShortLabel}`;
+  const rightBadge = `Kanan: ${rightShortLabel}`;
+
+  const basemapMeta = BASEMAP_MAP[basemap];
+  const attributionLine = `${basemapMeta.attributionShort} · Kajian: Sentinel-2 2025/2026, GMW/CGMD 2023, GMW 2025, BIG/RBI`;
 
   return (
     <div
       ref={wrapperRef}
       data-testid="smr-map-wrapper"
       data-map-ready={mapReady ? "true" : "false"}
+      data-map-idle={mapIdle ? "true" : "false"}
       data-map-init-ms={mapInitMs ?? ""}
       data-rendered-units={renderedUnitCount}
       data-map-zoom={zoomLevel.toFixed(2)}
       data-left-open={leftPanelOpen ? "true" : "false"}
-      className="relative h-full w-full select-none bg-[#d4e6e2]"
+      data-mobile={isMobile ? "true" : "false"}
+      className="smr-map-host relative h-full w-full select-none"
+      style={{ backgroundColor: basemapMeta.backgroundHex }}
     >
       {compare && compareTab === "raw_unavailable" ? (
-        <div className="flex h-full w-full items-center justify-center p-6">
+        <div className="flex h-full w-full items-center justify-center bg-cloud/95 p-6">
           <div className="max-w-lg">
             <UnavailableDataState
               layerName="Perbandingan Luasan Mangrove Mentah 30 m (Stage 5)"
               reason="Raster mentah 30 m GMW v4 dan CGMD dari Stage 5 tidak disertakan dalam paket penelitian ini. SMR tidak menampilkan grid kategori model sebagai batas tutupan mangrove mentah."
-              alternativeNote="Gunakan tab 'Perbandingan Model Keputusan' untuk membandingkan klasifikasi GMW 2023, CGMD 2023, dan SMR per unit spasial, atau tab 'Perbandingan Citra Temporal' untuk komposit Sentinel-2 2025 vs 2026."
+              alternativeNote="Gunakan tab 'Model Keputusan' untuk membandingkan klasifikasi GMW 2023, CGMD 2023, dan SMR per unit spasial, atau tab 'Citra Temporal' untuk komposit Sentinel-2 2025 vs 2026."
             />
           </div>
         </div>
@@ -981,6 +1336,7 @@ export function SmrMapCanvas({
             <SingleMapPane
               paneId="primary"
               datasetVersion={datasetVersion}
+              basemap={basemap}
               unitsGeoJson={unitsGeoJson}
               imageryOverlays={imageryOverlays}
               imageryKey={leftImagery}
@@ -996,16 +1352,18 @@ export function SmrMapCanvas({
               selectedUnitId={selectedUnitId}
               focusBbox={focusBbox}
               fitTrigger={fitTrigger}
-              leftInsetPx={leftInsetPx}
-              rightInsetPx={24}
+              paddingInsets={paddingInsets}
+              highlightDiffModelPair={highlightPair}
               showScaleBar
               onSelectUnit={onSelectUnit}
               onCameraMove={handleLeftCamera}
               syncedCamera={camFromRight}
               onMapReady={handlePrimaryReady}
               onMapError={onMapError}
+              onTileStatusChange={onTileStatusChange}
+              onIdleChange={setMapIdle}
             />
-            <span className="pointer-events-none absolute bottom-12 left-4 z-20 rounded-xs border border-ocean/20 bg-white/92 px-2.5 py-1 text-[12px] font-bold text-ink shadow-sm">
+            <span className="pointer-events-none absolute left-4 top-[148px] z-20 rounded-sm border border-ocean/20 bg-white/95 px-2.5 py-1 text-[12px] font-bold text-ink shadow-sm">
               {leftBadge}
             </span>
           </div>
@@ -1013,6 +1371,7 @@ export function SmrMapCanvas({
             <SingleMapPane
               paneId="secondary"
               datasetVersion={datasetVersion}
+              basemap={basemap}
               unitsGeoJson={unitsGeoJson}
               imageryOverlays={imageryOverlays}
               imageryKey={rightImagery}
@@ -1028,14 +1387,14 @@ export function SmrMapCanvas({
               selectedUnitId={selectedUnitId}
               focusBbox={null}
               fitTrigger={0}
-              leftInsetPx={24}
-              rightInsetPx={rightInsetPx}
+              paddingInsets={paddingInsets}
+              highlightDiffModelPair={highlightPair}
               onSelectUnit={onSelectUnit}
               onCameraMove={handleRightCamera}
               syncedCamera={camFromLeft}
               onMapError={onMapError}
             />
-            <span className="pointer-events-none absolute bottom-12 right-4 z-20 rounded-xs border border-ocean/20 bg-white/92 px-2.5 py-1 text-[12px] font-bold text-ink shadow-sm">
+            <span className="pointer-events-none absolute right-4 top-[148px] z-20 rounded-sm border border-ocean/20 bg-white/95 px-2.5 py-1 text-[12px] font-bold text-ink shadow-sm">
               {rightBadge}
             </span>
           </div>
@@ -1045,6 +1404,7 @@ export function SmrMapCanvas({
           <SingleMapPane
             paneId="primary"
             datasetVersion={datasetVersion}
+            basemap={basemap}
             unitsGeoJson={unitsGeoJson}
             imageryOverlays={imageryOverlays}
             imageryKey={leftImagery}
@@ -1060,8 +1420,8 @@ export function SmrMapCanvas({
             selectedUnitId={selectedUnitId}
             focusBbox={focusBbox}
             fitTrigger={fitTrigger}
-            leftInsetPx={leftInsetPx}
-            rightInsetPx={rightInsetPx}
+            paddingInsets={paddingInsets}
+            highlightDiffModelPair={highlightPair}
             showScaleBar
             onSelectUnit={onSelectUnit}
             onCameraMove={
@@ -1075,6 +1435,8 @@ export function SmrMapCanvas({
             syncedCamera={isDualMap ? camFromRight : null}
             onMapReady={handlePrimaryReady}
             onMapError={onMapError}
+            onTileStatusChange={onTileStatusChange}
+            onIdleChange={setMapIdle}
           />
 
           {isDualMap && compareLayout === "swipe" ? (
@@ -1086,6 +1448,7 @@ export function SmrMapCanvas({
                 <SingleMapPane
                   paneId="secondary"
                   datasetVersion={datasetVersion}
+                  basemap={basemap}
                   unitsGeoJson={unitsGeoJson}
                   imageryOverlays={imageryOverlays}
                   imageryKey={rightImagery}
@@ -1101,8 +1464,8 @@ export function SmrMapCanvas({
                   selectedUnitId={selectedUnitId}
                   focusBbox={null}
                   fitTrigger={0}
-                  leftInsetPx={leftInsetPx}
-                  rightInsetPx={rightInsetPx}
+                  paddingInsets={paddingInsets}
+                  highlightDiffModelPair={highlightPair}
                   onSelectUnit={onSelectUnit}
                   onCameraMove={handleRightCamera}
                   syncedCamera={camFromLeft}
@@ -1110,33 +1473,80 @@ export function SmrMapCanvas({
                 />
               </div>
 
-              {/* Visual swipe divider line & handle */}
+              {/* Labels anchored closely to each side of the divider over the map */}
               <div
-                aria-hidden="true"
                 style={{ left: `${splitPct}%` }}
-                className="pointer-events-none absolute inset-y-0 z-20 w-[2.5px] -translate-x-1/2 bg-ocean shadow-[0_0_0_1px_rgba(255,255,255,0.85)]"
+                className={cn(
+                  "pointer-events-none absolute z-20 -translate-x-full pr-2.5",
+                  isMobile ? "top-[262px]" : "top-[148px]"
+                )}
               >
-                <div className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-tidal text-[12px] font-bold text-white shadow-md">
-                  ↔
-                </div>
+                <span className="inline-block max-w-[40vw] truncate rounded-sm border border-white/60 bg-[#102F3A]/90 px-2.5 py-1 text-[11.5px] font-bold text-white shadow-sm backdrop-blur-sm">
+                  {leftBadge}
+                </span>
+              </div>
+              <div
+                style={{ left: `${splitPct}%` }}
+                className={cn(
+                  "pointer-events-none absolute z-20 pl-2.5",
+                  isMobile ? "top-[262px]" : "top-[148px]"
+                )}
+              >
+                <span className="inline-block max-w-[40vw] truncate rounded-sm border border-white/60 bg-[#176B70]/95 px-2.5 py-1 text-[11.5px] font-bold text-white shadow-sm backdrop-blur-sm">
+                  {rightBadge}
+                </span>
               </div>
 
-              {/* Accessible keyboard & pointer swipe slider */}
-              <div className="pointer-events-auto absolute bottom-12 left-1/2 z-20 flex w-[min(90vw,440px)] -translate-x-1/2 flex-col gap-1 rounded-md border border-white/80 bg-white/92 px-3.5 py-2 shadow-glass-md backdrop-blur-md">
-                <div className="flex items-center justify-between gap-2 text-[12px] font-bold text-ink">
-                  <span className="truncate">{leftBadge}</span>
-                  <span className="font-mono text-ink-secondary">{splitPct}%</span>
-                  <span className="truncate">{rightBadge}</span>
+              {/* Draggable visual swipe divider line & 44x44 touch handle */}
+              <div
+                style={{ left: `${splitPct}%` }}
+                className="pointer-events-none absolute inset-y-0 z-20 w-[2.5px] -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgba(16,47,58,0.5)]"
+              >
+                <button
+                  type="button"
+                  aria-label="Geser pembagi perbandingan peta"
+                  onPointerDown={(e) => {
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    setDividerDragging(true);
+                    updateDividerFromPointer(e.clientX);
+                  }}
+                  onPointerMove={(e) => {
+                    if (!dividerDragging) return;
+                    updateDividerFromPointer(e.clientX);
+                  }}
+                  onPointerUp={() => setDividerDragging(false)}
+                  onPointerCancel={() => setDividerDragging(false)}
+                  className="pointer-events-auto absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none items-center justify-center rounded-full border-2 border-white bg-tidal text-[13px] font-bold text-white shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  ↔
+                </button>
+              </div>
+
+              {/* Accessible keyboard & fine-control swipe slider */}
+              <div
+                className={cn(
+                  "smr-v2-glass-panel pointer-events-auto absolute left-1/2 z-20 flex -translate-x-1/2 flex-col gap-1 rounded-md px-3 py-1.5",
+                  isMobile
+                    ? "bottom-4 w-[min(88vw,340px)]"
+                    : "bottom-10 w-[min(90vw,420px)]"
+                )}
+              >
+                <div className="flex items-center justify-between gap-2 text-[11.5px] font-bold text-ink">
+                  <span className="truncate">{leftShortLabel}</span>
+                  <span className="shrink-0 font-mono text-tidal-deep">
+                    {splitPct}%
+                  </span>
+                  <span className="truncate">{rightShortLabel}</span>
                 </div>
                 <input
                   type="range"
-                  min={8}
-                  max={92}
+                  min={12}
+                  max={88}
                   step={1}
                   value={splitPct}
                   aria-label="Pembagi geser perbandingan peta kiri dan kanan"
                   onChange={(e) => setSplitPct(Number(e.target.value))}
-                  className="h-6 w-full accent-tidal"
+                  className="h-5 w-full accent-tidal"
                 />
               </div>
             </>
@@ -1144,70 +1554,105 @@ export function SmrMapCanvas({
         </div>
       )}
 
-      {/* Floating Map Camera Controls (Zoom, Reset View, Compass, Fullscreen) */}
-      <div
-        className={cn(
-          "pointer-events-auto absolute bottom-16 right-3 z-20 flex flex-col gap-1.5 lg:bottom-auto lg:right-auto",
-          compare ? "lg:top-[356px]" : "lg:top-[206px] xl:top-[152px]",
-          leftPanelOpen ? "lg:left-[352px] xl:left-[372px]" : "lg:left-4"
-        )}
-      >
-        <IconButton
-          ariaLabel="Perbesar peta"
-          variant="glass"
-          onClick={handleZoomIn}
-        >
-          <Plus className="h-5 w-5" aria-hidden="true" />
-        </IconButton>
-        <IconButton
-          ariaLabel="Perkecil peta"
-          variant="glass"
-          onClick={handleZoomOut}
-        >
-          <Minus className="h-5 w-5" aria-hidden="true" />
-        </IconButton>
-        <IconButton
-          ariaLabel="Arahkan kembali ke utara"
-          variant="glass"
-          onClick={handleResetNorth}
-        >
-          <Compass
-            style={{ transform: `rotate(${-bearing}deg)` }}
-            className="h-5 w-5 transition-transform"
-            aria-hidden="true"
-          />
-        </IconButton>
-        <IconButton
-          ariaLabel="Kembalikan tampilan ke seluruh wilayah kajian"
-          variant="glass"
-          onClick={handleResetView}
-        >
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
-        </IconButton>
-        <IconButton
-          ariaLabel={isFullscreen ? "Keluar dari layar penuh" : "Buka peta layar penuh"}
-          variant="glass"
-          onClick={handleToggleFullscreen}
-        >
-          {isFullscreen ? (
-            <Minimize className="h-4 w-4" aria-hidden="true" />
-          ) : (
-            <Expand className="h-4 w-4" aria-hidden="true" />
+      {/* Desktop Bottom-Right Camera Controls + Basemap Gallery Slot */}
+      {!isMobile ? (
+        <div
+          className={cn(
+            "pointer-events-auto fixed bottom-9 z-20 flex flex-col items-end gap-2.5 transition-[right] duration-200",
+            rightPanelOpen && selectedUnitId && !compare
+              ? "right-[384px]"
+              : "right-3"
           )}
-        </IconButton>
-      </div>
+        >
+          <div className="smr-v2-glass-bar flex flex-col overflow-hidden rounded-md">
+            <IconButton
+              ariaLabel="Perbesar peta"
+              variant="ghost"
+              onClick={handleZoomIn}
+              className="h-9 w-9 rounded-none border-b border-ocean/10"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+            </IconButton>
+            <IconButton
+              ariaLabel="Perkecil peta"
+              variant="ghost"
+              onClick={handleZoomOut}
+              className="h-9 w-9 rounded-none border-b border-ocean/10"
+            >
+              <Minus className="h-4 w-4" aria-hidden="true" />
+            </IconButton>
+            <IconButton
+              ariaLabel="Arahkan kembali ke utara"
+              variant="ghost"
+              onClick={handleResetNorth}
+              className="h-9 w-9 rounded-none border-b border-ocean/10"
+            >
+              <Compass
+                style={{ transform: `rotate(${-bearing}deg)` }}
+                className="h-4 w-4 transition-transform"
+                aria-hidden="true"
+              />
+            </IconButton>
+            <IconButton
+              ariaLabel="Kembalikan tampilan ke seluruh wilayah kajian"
+              variant="ghost"
+              onClick={handleResetView}
+              className="h-9 w-9 rounded-none border-b border-ocean/10"
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            </IconButton>
+            <IconButton
+              ariaLabel={
+                isFullscreen
+                  ? "Keluar dari layar penuh"
+                  : "Buka peta layar penuh"
+              }
+              variant="ghost"
+              onClick={handleToggleFullscreen}
+              className="h-9 w-9 rounded-none"
+            >
+              {isFullscreen ? (
+                <Minimize className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Expand className="h-4 w-4" aria-hidden="true" />
+              )}
+            </IconButton>
+          </div>
+          {basemapGallerySlot}
+        </div>
+      ) : null}
 
-      {/* Required Map Attribution (Small, Legible, Never Obscured; No Global Footer Bar) */}
-      <div
-        className={cn(
-          "pointer-events-none absolute bottom-1.5 z-20 px-2",
-          leftPanelOpen ? "left-2 lg:left-[350px] xl:left-[366px]" : "left-28"
-        )}
-      >
-        <p className="inline-block rounded-xs border border-ocean/15 bg-white/88 px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary shadow-sm backdrop-blur-sm">
-          Citra Sentinel-2 2025/2026 komposit 10 m (dipotong pada wilayah kajian) · GMW/CGMD 2023 · GMW 2025 · BIG/RBI · Luas otoritatif EPSG:32749
-        </p>
-      </div>
+      {/* Attribution: Desktop compact bottom-right strip; Mobile collapsible chip above collapsed sheet */}
+      {!isMobile ? (
+        <div
+          className={cn(
+            "pointer-events-none fixed bottom-2 z-10 transition-[right] duration-200",
+            rightPanelOpen && selectedUnitId && !compare
+              ? "right-[384px]"
+              : "right-3"
+          )}
+        >
+          <p className="inline-block max-w-[min(62vw,680px)] truncate rounded-xs border border-ocean/15 bg-white/95 px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary shadow-xs backdrop-blur-sm">
+            {attributionLine}
+          </p>
+        </div>
+      ) : mobileSheetSnap === "collapsed" && !compare ? (
+        <div className="pointer-events-auto fixed bottom-[140px] left-3 z-20">
+          <button
+            type="button"
+            onClick={() => setMobileAttrOpen((v) => !v)}
+            aria-expanded={mobileAttrOpen}
+            className="rounded-xs border border-ocean/15 bg-white/90 px-2 py-1 text-[11px] font-semibold text-ink shadow-xs backdrop-blur-sm"
+          >
+            {basemap === "luring" ? "© OSM · Sumber" : "© Esri · Sumber"}
+          </button>
+          {mobileAttrOpen ? (
+            <div className="mt-1.5 max-w-[260px] rounded-sm border border-ocean/15 bg-white/95 p-2 text-[11px] leading-snug text-ink-secondary shadow-md backdrop-blur-md">
+              {attributionLine}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

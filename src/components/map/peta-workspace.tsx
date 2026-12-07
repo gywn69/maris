@@ -2,75 +2,78 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import {
-  Columns2,
+  ChevronDown,
   Compass,
+  Crosshair,
   Download,
-  Info,
+  Eye,
+  GitCompare,
   Layers,
   List,
   Map as MapIcon,
-  PanelLeftClose,
-  PanelLeftOpen,
-  PanelRightClose,
-  PanelRightOpen,
+  Menu,
   Search,
   SlidersHorizontal,
-  SplitSquareHorizontal,
+  WifiOff,
+  X,
 } from "lucide-react";
+import { BASEMAP_MAP, type BasemapId } from "@/components/map/basemap-config";
+import { BasemapGallery } from "@/components/map/basemap-gallery";
+import { ComparisonToolbar } from "@/components/map/comparison-toolbar";
 import {
   EvidenceInspector,
   type ActiveUnitScenarioContext,
 } from "@/components/map/evidence-inspector";
 import { LayerLegendPanel } from "@/components/map/layer-legend-panel";
-import { ScenarioBanner } from "@/components/map/scenario-banner";
+import { MapTopBar } from "@/components/map/map-top-bar";
+import {
+  MobileSnapSheet,
+  type SheetSnap,
+} from "@/components/map/mobile-snap-sheet";
 import {
   NoWebglFallback,
   type FallbackUnitRow,
 } from "@/components/map/no-webgl-fallback";
+import { ScenarioBanner } from "@/components/map/scenario-banner";
 import type {
   ImageryOverlaySpec,
   UnitsFeatureCollection,
 } from "@/components/map/smr-map-canvas";
 import { GuidedTourOverlay } from "@/components/tour/guided-tour-overlay";
+import { Button } from "@/components/ui/button";
+import { GlassSurface } from "@/components/ui/glass-surface";
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
+import { EmptyState, ErrorState } from "@/components/ui/states";
+import { formatAreaHa, formatNumberId } from "@/lib/formatters";
+import {
+  MAP_CATEGORY_LABELS_ID,
+  SHARED_TEMPORAL_SUPPORT_NOTE,
+} from "@/lib/geo/map-labels";
+import { detectWebglSupport } from "@/lib/geo/map-style";
+import { useScenarioOverlay } from "@/lib/geo/use-scenario-overlay";
+import {
+  DEFAULT_WORKSPACE_STATE,
+  parseWorkspaceSearchParams,
+  serializeWorkspaceSearchParams,
+  type MapWorkspaceState,
+} from "@/lib/geo/workspace-state";
+import {
+  MAIN_NAV_ITEMS,
+  MODEL_LABELS_ID,
+  type ProtocolType,
+  type ScaleMeters,
+  type ScreeningCategory,
+  type ScreeningModel,
+} from "@/lib/schemas";
 import {
   getPrevTourStep,
   saveTourStatus,
   TOUR_CANONICAL_UNIT_ID,
   type TourStepId,
 } from "@/lib/tour/tour-machine";
-import { Button, IconButton } from "@/components/ui/button";
-import { GlassSurface } from "@/components/ui/glass-surface";
-import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Select } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import {
-  EmptyState,
-  ErrorState,
-} from "@/components/ui/states";
-import { Tooltip } from "@/components/ui/tooltip";
-import { formatNumberId } from "@/lib/formatters";
-import { detectWebglSupport } from "@/lib/geo/map-style";
-import { useScenarioOverlay } from "@/lib/geo/use-scenario-overlay";
-import {
-  DEFAULT_WORKSPACE_STATE,
-  IMAGERY_OPTIONS_ID,
-  parseWorkspaceSearchParams,
-  serializeWorkspaceSearchParams,
-  type CompareLayoutType,
-  type CompareTabType,
-  type ImageryLayerKey,
-  type MapWorkspaceState,
-} from "@/lib/geo/workspace-state";
-import {
-  MODEL_LABELS_ID,
-  SCREENING_CATEGORIES,
-  type ProtocolType,
-  type ScaleMeters,
-  type ScreeningCategory,
-  type ScreeningModel,
-} from "@/lib/schemas";
+import { cn } from "@/lib/utils";
 
 const SmrMapCanvas = dynamic(
   () => import("@/components/map/smr-map-canvas").then((m) => m.SmrMapCanvas),
@@ -78,7 +81,7 @@ const SmrMapCanvas = dynamic(
     ssr: false,
     loading: () => (
       <div className="flex h-full w-full items-center justify-center bg-[#d4e6e2] p-6">
-        <div className="w-72 rounded-md border border-white/80 bg-white/85 p-4 shadow-md">
+        <div className="w-72 rounded-md border border-white/80 bg-white/90 p-4 shadow-md">
           <LoadingSkeleton label="Memuat mesin peta spasial MapLibre..." lines={3} />
         </div>
       </div>
@@ -99,21 +102,31 @@ export interface PetaWorkspaceBootstrap {
   initialSearchParams: Record<string, string | string[] | undefined>;
 }
 
-const SCALE_SEGMENT_OPTIONS = [
-  { value: "150", label: "150 m", mono: true },
-  { value: "300", label: "300 m", mono: true },
-  { value: "600", label: "600 m", mono: true },
-] as const;
+const SHORT_MODEL_LABELS: Record<ScreeningModel, string> = {
+  SMR23: "Gabungan SMR",
+  GMW23: "GMW 2023",
+  CGMD23: "CGMD 2023",
+};
 
-const PROTOCOL_SEGMENT_OPTIONS = [
-  { value: "absolute", label: "Absolut" },
-  { value: "relative", label: "Relatif" },
-] as const;
-
-const MODEL_SELECT_OPTIONS = [
-  { value: "SMR23", label: "SMR (Gabungan Bukti)" },
-  { value: "GMW23", label: "Model GMW 2023" },
-  { value: "CGMD23", label: "Model CGMD 2023" },
+const QUICK_SEARCH_PRESETS = [
+  {
+    type: "unit" as const,
+    id: "TB_300_980_33197",
+    title: "Contoh prioritas: TB_300_980_33197",
+    subtitle: "Desa Tanjung Bunga · 9,00 ha · Periksa lahan produktif",
+  },
+  {
+    type: "village" as const,
+    village: "Tanjung Bunga" as const,
+    title: "Desa Tanjung Bunga",
+    subtitle: "501 unit skrining · 3.946,50 ha",
+  },
+  {
+    type: "village" as const,
+    village: "Kuala Karang" as const,
+    title: "Desa Kuala Karang",
+    subtitle: "291 unit skrining · 2.235,17 ha",
+  },
 ] as const;
 
 function computeGeometryBbox(coords: unknown): [number, number, number, number] | null {
@@ -147,10 +160,12 @@ function computeGeometryBbox(coords: unknown): [number, number, number, number] 
 
 export function PetaWorkspace({
   bootstrap,
-  childrenShellHeader,
+  opaqueMode = false,
+  onToggleOpaqueMode = () => {},
 }: {
   bootstrap: PetaWorkspaceBootstrap;
-  childrenShellHeader: React.ReactNode;
+  opaqueMode?: boolean;
+  onToggleOpaqueMode?: () => void;
 }) {
   const initialParsed = React.useMemo(
     () => parseWorkspaceSearchParams(bootstrap.initialSearchParams),
@@ -184,12 +199,24 @@ export function PetaWorkspace({
 
   const [webglAvailable, setWebglAvailable] = React.useState(true);
   const [mapRuntimeError, setMapRuntimeError] = React.useState<string | null>(null);
+  const [tileStatus, setTileStatus] = React.useState<"loading" | "ready" | "error">("ready");
+  const [isMobile, setIsMobile] = React.useState(false);
 
-  const [leftOpen, setLeftOpen] = React.useState(true);
-  const [rightOpen, setRightOpen] = React.useState(true);
-  const [mobileLayersOpen, setMobileLayersOpen] = React.useState(false);
-  const [mobileInspectorOpen, setMobileInspectorOpen] = React.useState(false);
+  // Desktop UI state: Left rail open by default, right inspector CLOSED by default until unit selected
+  const [leftOpen, setLeftOpen] = React.useState(!initialParsed.state.compare);
+  const [rightOpen, setRightOpen] = React.useState(Boolean(initialParsed.state.unit));
+  const [analysisPopoverOpen, setAnalysisPopoverOpen] = React.useState(false);
+  const [galleryOpen, setGalleryOpen] = React.useState(false);
   const [inspectorTechOpen, setInspectorTechOpen] = React.useState(false);
+
+  // Mobile sheet & menu state (one active primary sheet)
+  const [sheetSnap, setSheetSnap] = React.useState<SheetSnap>(
+    initialParsed.state.unit ? "medium" : "collapsed"
+  );
+  const [mobileSheetMode, setMobileSheetMode] = React.useState<
+    "summary" | "location" | "layers" | "basemap" | "filters"
+  >(initialParsed.state.unit ? "location" : "summary");
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   // Guided Tour 7-state machine
   const [tourActive, setTourActive] = React.useState(initialParsed.startTour);
@@ -205,36 +232,38 @@ export function PetaWorkspace({
   const [searchInput, setSearchInput] = React.useState(
     initialParsed.state.unit ?? ""
   );
+  const [searchFocused, setSearchFocused] = React.useState(false);
   const [searchError, setSearchError] = React.useState<string | null>(null);
   const [focusBbox, setFocusBbox] = React.useState<
     [number, number, number, number] | null
   >(null);
 
-  // Cache GeoJSON per (scale, protocol) so switching back is instantaneous
-  const unitsCacheRef = React.useRef<Map<string, UnitsFeatureCollection>>(
-    new Map()
-  );
-  const [unitsGeoJson, setUnitsGeoJson] =
-    React.useState<UnitsFeatureCollection | null>(null);
+  // Cache GeoJSON per (scale, protocol)
+  const unitsCacheRef = React.useRef<Map<string, UnitsFeatureCollection>>(new Map());
+  const [unitsGeoJson, setUnitsGeoJson] = React.useState<UnitsFeatureCollection | null>(null);
   const [unitsLoading, setUnitsLoading] = React.useState(true);
   const [unitsError, setUnitsError] = React.useState<string | null>(null);
   const [unitsReloadTick, setUnitsReloadTick] = React.useState(0);
 
   // Selected unit detail fetch state with AbortController
-  const [unitDetail, setUnitDetail] = React.useState<Record<
-    string,
-    unknown
-  > | null>(null);
+  const [unitDetail, setUnitDetail] = React.useState<Record<string, unknown> | null>(null);
   const [unitDetailLoading, setUnitDetailLoading] = React.useState(false);
-  const [unitDetailError, setUnitDetailError] = React.useState<string | null>(
-    null
-  );
+  const [unitDetailError, setUnitDetailError] = React.useState<string | null>(null);
   const [detailReloadTick, setDetailReloadTick] = React.useState(0);
 
-  // Detect WebGL on mount & hydrate URL search params if client URL differs
+  // Responsive viewport & client URL hydration
   React.useEffect(() => {
     setWebglAvailable(detectWebglSupport());
-    let activeUnit = initialParsed.state.unit;
+    const updateViewport = () => {
+      const mobile = window.innerWidth < 1024;
+      setIsMobile(mobile);
+      if (!mobile) {
+        setMobileMenuOpen(false);
+      }
+    };
+    updateViewport();
+    window.addEventListener("resize", updateViewport);
+
     if (typeof window !== "undefined" && window.location.search) {
       const parsed = parseWorkspaceSearchParams(
         new URLSearchParams(window.location.search)
@@ -244,9 +273,16 @@ export function PetaWorkspace({
       if (nextSerialized !== initialSerialized) {
         setState(parsed.state);
       }
-      activeUnit = parsed.state.unit;
       if (parsed.state.unit) {
         setSearchInput(parsed.state.unit);
+        setRightOpen(true);
+        if (window.innerWidth < 1024) {
+          setMobileSheetMode("location");
+          setSheetSnap("medium");
+        }
+      }
+      if (parsed.state.compare) {
+        setLeftOpen(false);
       }
       if (parsed.scaleMismatchUnit) {
         setScaleChangeNotice({
@@ -267,29 +303,19 @@ export function PetaWorkspace({
         preTourSnapshotRef.current = {
           state: parsed.state,
           leftOpen: true,
-          rightOpen: true,
+          rightOpen: Boolean(parsed.state.unit),
           inspectorTechOpen: false,
         };
         setTourStep("welcome");
         setTourActive(true);
       }
     }
-    if (typeof window !== "undefined" && window.innerWidth < 1024 && activeUnit) {
-      setMobileInspectorOpen(true);
-    }
 
-    const onResize = () => {
-      if (window.innerWidth >= 1024) {
-        setMobileInspectorOpen(false);
-        setMobileLayersOpen(false);
-      }
-    };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", updateViewport);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Synchronize state -> URL query string without triggering full navigation reloads
+  // Synchronize state -> URL query string without navigation reloads
   React.useEffect(() => {
     if (typeof window === "undefined") return;
     const qs = serializeWorkspaceSearchParams(state);
@@ -353,13 +379,7 @@ export function PetaWorkspace({
   // Center on initial URL unit once unitsGeoJson loads
   const centeredInitialUnitRef = React.useRef(false);
   React.useEffect(() => {
-    if (
-      centeredInitialUnitRef.current ||
-      !unitsGeoJson ||
-      !state.unit
-    ) {
-      return;
-    }
+    if (centeredInitialUnitRef.current || !unitsGeoJson || !state.unit) return;
     const found = unitsGeoJson.features.find((f) => f.id === state.unit);
     if (found) {
       centeredInitialUnitRef.current = true;
@@ -368,7 +388,7 @@ export function PetaWorkspace({
     }
   }, [unitsGeoJson, state.unit]);
 
-  // Fetch selected unit detail record from /api/v1/unit/[id] with AbortController
+  // Fetch selected unit detail record from /api/v1/unit/[id]
   React.useEffect(() => {
     if (!state.unit) {
       setUnitDetail(null);
@@ -410,11 +430,16 @@ export function PetaWorkspace({
   }, [state.unit, state.scale, state.protocol, detailReloadTick]);
 
   // Overlay Stage 6F.2 scenario decisions when ?scenario=Sxxx is active at 300 m absolut
-  const activeScenarioId = state.scale === 300 && state.protocol === "absolute" ? state.scenario : null;
-  const scenarioOverlay = useScenarioOverlay(unitsGeoJson, state.scale, activeScenarioId);
+  const activeScenarioId =
+    state.scale === 300 && state.protocol === "absolute" ? state.scenario : null;
+  const scenarioOverlay = useScenarioOverlay(
+    unitsGeoJson,
+    state.scale,
+    activeScenarioId
+  );
   const effectiveUnitsGeoJson = scenarioOverlay.effectiveUnitsGeoJson;
 
-  // Compute live legend counts, filtered list, and model comparison stats from loaded GeoJSON
+  // Compute live legend counts, filtered rows & model comparison stats
   const derivedStats = React.useMemo(() => {
     const counts: Record<ScreeningCategory, number> = {
       ASSET_REVIEW: 0,
@@ -430,8 +455,6 @@ export function PetaWorkspace({
     const filteredRows: FallbackUnitRow[] = [];
 
     const features = effectiveUnitsGeoJson?.features ?? [];
-    const q = searchInput.trim().toUpperCase();
-
     for (const feat of features) {
       const p = feat.properties;
       const desa = String(p.desa ?? "");
@@ -460,16 +483,8 @@ export function PetaWorkspace({
       }
 
       if (state.category && activeCat !== state.category) continue;
-      const uid = String(p.unit_id ?? feat.id);
-      if (
-        q &&
-        !state.unit &&
-        !uid.toUpperCase().includes(q)
-      ) {
-        // Keep filteredRows matching search query only when user hasn't locked a single unit
-      }
       filteredRows.push({
-        unit_id: uid,
+        unit_id: String(p.unit_id ?? feat.id),
         desa,
         area_ha: area,
         adequate,
@@ -498,22 +513,28 @@ export function PetaWorkspace({
     state.category,
     state.compareLeftModel,
     state.compareRightModel,
-    state.unit,
-    searchInput,
   ]);
 
-  // Search suggestions (up to 6 matches in current scale)
+  // Search suggestions (matches both unit ID and village name)
   const searchSuggestions = React.useMemo(() => {
     const q = searchInput.trim().toUpperCase();
     if (!q || q === state.unit?.toUpperCase()) return [];
     const features = effectiveUnitsGeoJson?.features ?? [];
-    const matches: Array<{ unit_id: string; desa: string; category: ScreeningCategory }> = [];
+    const matches: Array<{
+      unit_id: string;
+      desa: string;
+      category: ScreeningCategory;
+    }> = [];
     for (const f of features) {
       const uid = String(f.properties.unit_id ?? f.id);
-      if (uid.toUpperCase().includes(q)) {
+      const desaName = String(f.properties.desa ?? "");
+      if (
+        uid.toUpperCase().includes(q) ||
+        desaName.toUpperCase().includes(q)
+      ) {
         matches.push({
           unit_id: uid,
-          desa: String(f.properties.desa ?? ""),
+          desa: desaName,
           category: String(
             f.properties[state.model] ?? "NO_SIGNAL"
           ) as ScreeningCategory,
@@ -528,11 +549,15 @@ export function PetaWorkspace({
     (unitId: string, panToUnit = false) => {
       setSearchError(null);
       setScaleChangeNotice(null);
+      setSearchFocused(false);
+      setGalleryOpen(false);
+      setAnalysisPopoverOpen(false);
       setSearchInput(unitId);
       setState((prev) => ({ ...prev, unit: unitId }));
       setRightOpen(true);
       if (typeof window !== "undefined" && window.innerWidth < 1024) {
-        setMobileInspectorOpen(true);
+        setMobileSheetMode("location");
+        setSheetSnap("medium");
       }
       if (panToUnit && effectiveUnitsGeoJson) {
         const feat = effectiveUnitsGeoJson.features.find((f) => f.id === unitId);
@@ -544,6 +569,16 @@ export function PetaWorkspace({
     },
     [effectiveUnitsGeoJson]
   );
+
+  const handleClearSelection = React.useCallback(() => {
+    setSearchInput("");
+    setRightOpen(false);
+    setState((prev) => ({ ...prev, unit: null }));
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      setMobileSheetMode("summary");
+      setSheetSnap("collapsed");
+    }
+  }, []);
 
   // Explicit scale-change handler: NEVER silently retain cross-scale ID
   const handleScaleChange = (nextScaleStr: string) => {
@@ -592,11 +627,13 @@ export function PetaWorkspace({
 
     setSearchInput("");
     setSearchError(null);
+    setRightOpen(false);
     setState((prev) => ({
       ...prev,
       scale: nextScale,
       unit: null,
-      scenario: nextScale === 300 && prev.protocol === "absolute" ? prev.scenario : null,
+      scenario:
+        nextScale === 300 && prev.protocol === "absolute" ? prev.scenario : null,
     }));
   };
 
@@ -613,7 +650,8 @@ export function PetaWorkspace({
     setState((prev) => ({
       ...prev,
       protocol: nextProtocol,
-      scenario: nextProtocol === "absolute" && prev.scale === 300 ? prev.scenario : null,
+      scenario:
+        nextProtocol === "absolute" && prev.scale === 300 ? prev.scenario : null,
     }));
   };
 
@@ -621,6 +659,18 @@ export function PetaWorkspace({
     e.preventDefault();
     const q = searchInput.trim().toUpperCase();
     if (!q) {
+      setSearchError(null);
+      return;
+    }
+    if (q.includes("TANJUNG")) {
+      setState((prev) => ({ ...prev, desa: "Tanjung Bunga" }));
+      setSearchFocused(false);
+      setSearchError(null);
+      return;
+    }
+    if (q.includes("KUALA")) {
+      setState((prev) => ({ ...prev, desa: "Kuala Karang" }));
+      setSearchFocused(false);
       setSearchError(null);
       return;
     }
@@ -641,10 +691,29 @@ export function PetaWorkspace({
     setSearchInput("");
     setSearchError(null);
     setScaleChangeNotice(null);
+    setRightOpen(false);
+    setLeftOpen(true);
     setState((prev) => ({
       ...DEFAULT_WORKSPACE_STATE,
+      basemap: prev.basemap,
       fallbackList: prev.fallbackList,
     }));
+  };
+
+  const toggleCompareMode = (nextCompare?: boolean) => {
+    setState((prev) => {
+      const next = nextCompare ?? !prev.compare;
+      if (next) {
+        setLeftOpen(false);
+        setRightOpen(false);
+        setAnalysisPopoverOpen(false);
+        setGalleryOpen(false);
+      } else {
+        setLeftOpen(true);
+        if (prev.unit) setRightOpen(true);
+      }
+      return { ...prev, compare: next };
+    });
   };
 
   const activeUnitScenario = React.useMemo<ActiveUnitScenarioContext | null>(() => {
@@ -675,38 +744,46 @@ export function PetaWorkspace({
       desa: state.desa,
       model: state.model,
     });
-    if (state.category) {
-      sp.set("category", state.category);
-    }
+    if (state.category) sp.set("category", state.category);
     if (state.scenario && state.scale === 300 && state.protocol === "absolute") {
       sp.set("scenario", state.scenario);
     }
     return `/api/v1/export?${sp.toString()}`;
-  }, [state.scale, state.protocol, state.desa, state.model, state.category, state.scenario]);
+  }, [
+    state.scale,
+    state.protocol,
+    state.desa,
+    state.model,
+    state.category,
+    state.scenario,
+  ]);
 
+  // Guided Tour 7-state orchestration
   const lastStepDirectionRef = React.useRef<"forward" | "back">("forward");
 
   const goToTourStep = React.useCallback(
     (nextStep: TourStepId, direction: "forward" | "back") => {
-      const isNarrow =
-        typeof window !== "undefined" && window.innerWidth < 1024;
+      const narrow = typeof window !== "undefined" && window.innerWidth < 1024;
       lastStepDirectionRef.current = direction;
       setTourStep(nextStep);
 
       switch (nextStep) {
         case "welcome":
           setLeftOpen(true);
-          setRightOpen(true);
-          setMobileLayersOpen(false);
-          setMobileInspectorOpen(false);
-          setState((prev) =>
-            prev.scenario ? { ...prev, scenario: null } : prev
-          );
+          setRightOpen(false);
+          if (narrow) {
+            setMobileSheetMode("summary");
+            setSheetSnap("collapsed");
+          }
+          setState((prev) => (prev.scenario ? { ...prev, scenario: null } : prev));
           break;
         case "step1_layer":
           setLeftOpen(true);
-          setMobileInspectorOpen(false);
-          setMobileLayersOpen(isNarrow);
+          setRightOpen(false);
+          if (narrow) {
+            setMobileSheetMode("layers");
+            setSheetSnap("medium");
+          }
           setState((prev) => ({
             ...prev,
             scale: 300,
@@ -721,13 +798,18 @@ export function PetaWorkspace({
           break;
         case "step2_legend":
           setLeftOpen(true);
-          setMobileInspectorOpen(false);
-          setMobileLayersOpen(isNarrow);
+          setRightOpen(false);
+          if (narrow) {
+            setMobileSheetMode("layers");
+            setSheetSnap("medium");
+          }
           setState((prev) => ({ ...prev, showScreeningGrid: true }));
           break;
         case "step3_select_unit":
-          setMobileLayersOpen(false);
-          setMobileInspectorOpen(false);
+          if (narrow) {
+            setSheetSnap("collapsed");
+            setMobileSheetMode("summary");
+          }
           setState((prev) => ({
             ...prev,
             scale: 300,
@@ -739,24 +821,29 @@ export function PetaWorkspace({
           }));
           break;
         case "step4_rationale":
-          setMobileLayersOpen(false);
           setRightOpen(true);
-          setMobileInspectorOpen(isNarrow);
+          if (narrow) {
+            setMobileSheetMode("location");
+            setSheetSnap("medium");
+          }
           if (state.unit !== TOUR_CANONICAL_UNIT_ID) {
             handleSelectUnit(TOUR_CANONICAL_UNIT_ID, true);
           }
           break;
         case "step5_evidence":
-          setMobileLayersOpen(false);
           setRightOpen(true);
-          setMobileInspectorOpen(isNarrow);
+          if (narrow) {
+            setMobileSheetMode("location");
+            setSheetSnap("expanded");
+          }
           if (direction === "forward") {
             setInspectorTechOpen(false);
           }
           break;
         case "complete":
-          setMobileLayersOpen(false);
-          setMobileInspectorOpen(false);
+          if (narrow) {
+            setSheetSnap("collapsed");
+          }
           saveTourStatus("completed");
           break;
       }
@@ -777,7 +864,6 @@ export function PetaWorkspace({
     goToTourStep("welcome", "forward");
   }, [tourActive, state, leftOpen, rightOpen, inspectorTechOpen, goToTourStep]);
 
-  // Listen for Navbar "Panduan Interaktif" clicks while already on /peta
   React.useEffect(() => {
     const onStartTour = () => startTourFlow();
     window.addEventListener("smr:start-tour", onStartTour);
@@ -804,15 +890,9 @@ export function PetaWorkspace({
     inspectorTechOpen,
   ]);
 
-  // Advance action-gated steps when user completes the real UI action directly
   const prevStep1ConfirmedRef = React.useRef(false);
   React.useEffect(() => {
-    if (!tourActive) {
-      lastStepDirectionRef.current = "forward";
-      prevStep1ConfirmedRef.current = false;
-      return;
-    }
-    if (tourStep !== "step1_layer") {
+    if (!tourActive || tourStep !== "step1_layer") {
       prevStep1ConfirmedRef.current = false;
       return;
     }
@@ -821,9 +901,7 @@ export function PetaWorkspace({
       prevStep1ConfirmedRef.current = false;
       return;
     }
-    if (lastStepDirectionRef.current === "back") {
-      return;
-    }
+    if (lastStepDirectionRef.current === "back") return;
     if (state.showScreeningGrid && !prevStep1ConfirmedRef.current) {
       prevStep1ConfirmedRef.current = true;
       goToTourStep("step2_legend", "forward");
@@ -832,11 +910,7 @@ export function PetaWorkspace({
 
   const prevStep3ConfirmedRef = React.useRef(false);
   React.useEffect(() => {
-    if (!tourActive) {
-      prevStep3ConfirmedRef.current = false;
-      return;
-    }
-    if (tourStep !== "step3_select_unit") {
+    if (!tourActive || tourStep !== "step3_select_unit") {
       prevStep3ConfirmedRef.current = false;
       return;
     }
@@ -845,9 +919,7 @@ export function PetaWorkspace({
       prevStep3ConfirmedRef.current = false;
       return;
     }
-    if (lastStepDirectionRef.current === "back") {
-      return;
-    }
+    if (lastStepDirectionRef.current === "back") return;
     const ready =
       state.unit === TOUR_CANONICAL_UNIT_ID &&
       !unitDetailLoading &&
@@ -856,14 +928,7 @@ export function PetaWorkspace({
       prevStep3ConfirmedRef.current = true;
       goToTourStep("step4_rationale", "forward");
     }
-  }, [
-    tourActive,
-    tourStep,
-    state.unit,
-    unitDetailLoading,
-    unitDetail,
-    goToTourStep,
-  ]);
+  }, [tourActive, tourStep, state.unit, unitDetailLoading, unitDetail, goToTourStep]);
 
   const handleTourPrimaryAction = React.useCallback(() => {
     if (tourStep === "welcome") {
@@ -919,15 +984,12 @@ export function PetaWorkspace({
   ]);
 
   const handleTourBack = React.useCallback(() => {
-    const prev = getPrevTourStep(tourStep);
-    goToTourStep(prev, "back");
+    goToTourStep(getPrevTourStep(tourStep), "back");
   }, [tourStep, goToTourStep]);
 
   const handleTourSkip = React.useCallback(() => {
     saveTourStatus("dismissed");
     setTourActive(false);
-    setMobileLayersOpen(false);
-    setMobileInspectorOpen(false);
     const snap = preTourSnapshotRef.current;
     if (snap) {
       setState(snap.state);
@@ -970,7 +1032,7 @@ export function PetaWorkspace({
       (tourStep === "step4_rationale" || tourStep === "step5_evidence") &&
       unitDetailError
     ) {
-      return "Detail lokasi TB_300_980_33197 gagal dimuat. Gunakan tombol coba muat ulang pada panel inspektor.";
+      return "Detail lokasi TB_300_980_33197 gagal dimuat. Gunakan tombol muat ulang pada panel inspektor.";
     }
     return null;
   }, [unitsError, unitDetailError, tourStep]);
@@ -978,19 +1040,32 @@ export function PetaWorkspace({
   const useFallbackList =
     !webglAvailable || Boolean(mapRuntimeError) || state.fallbackList;
 
+  const focusSelectedUnit = (unitId: string) => {
+    if (!effectiveUnitsGeoJson) return;
+    const feat = effectiveUnitsGeoJson.features.find(
+      (f) => String(f.properties.unit_id ?? f.id) === unitId
+    );
+    if (feat) {
+      const bbox = computeGeometryBbox(feat.geometry.coordinates);
+      if (bbox) setFocusBbox(bbox);
+    }
+  };
+
   const layerPanelContent = (
     <LayerLegendPanel
       state={state}
       counts={derivedStats.counts}
       villageUnitCount={derivedStats.villageUnitCount}
       villageAreaHa={derivedStats.villageAreaHa}
+      loading={unitsLoading}
       unavailableLayers={bootstrap.unavailableLayers}
       onUpdateState={setState}
       onResetAll={handleResetAll}
+      onCollapse={!isMobile ? () => setLeftOpen(false) : undefined}
     />
   );
 
-  const inspectorPanelContent = (
+  const renderInspectorPanel = (compactHeader: boolean) => (
     <EvidenceInspector
       datasetVersion={bootstrap.datasetVersion}
       releaseDate={bootstrap.releaseDate}
@@ -1004,19 +1079,41 @@ export function PetaWorkspace({
       error={unitDetailError}
       filteredExportHref={filteredExportHref}
       technicalOpen={inspectorTechOpen}
+      compactHeader={compactHeader}
       onTechnicalOpenChange={setInspectorTechOpen}
       onRetry={() => setDetailReloadTick((t) => t + 1)}
       onSelectUnit={(uid) => handleSelectUnit(uid, true)}
-      onClearSelection={() => {
-        setSearchInput("");
-        setState((prev) => ({ ...prev, unit: null }));
-      }}
+      onFocusUnit={state.unit ? () => focusSelectedUnit(state.unit!) : undefined}
+      onClearSelection={handleClearSelection}
     />
   );
 
+  const mobileSheetTitle =
+    mobileSheetMode === "location" && state.unit
+      ? unitDetail
+        ? `Desa ${String(unitDetail.desa ?? "")} · ${state.unit}`
+        : `Detail ${state.unit}`
+      : mobileSheetMode === "layers"
+        ? "Lapisan & legenda"
+        : mobileSheetMode === "basemap"
+          ? "Peta dasar geografis"
+          : mobileSheetMode === "filters"
+            ? "Model, skala & unduhan"
+            : `Teluk Pakedai · Skala ${state.scale} m`;
+
+  const mobileSheetSubtitle =
+    mobileSheetMode === "location" && unitDetail
+      ? `${MAP_CATEGORY_LABELS_ID[String(unitDetail[state.model] ?? "NO_SIGNAL") as ScreeningCategory]?.label ?? ""} · ${formatAreaHa(Number(unitDetail.area_ha ?? 0))}`
+      : unitsLoading
+        ? `Memuat unit skala ${state.scale} m...`
+        : `${SHORT_MODEL_LABELS[state.model]} · ${formatNumberId(derivedStats.villageUnitCount)} unit`;
+
   return (
-    <div className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-[#d4e6e2]">
-      {/* Full-viewport live MapLibre canvas behind floating Coastal Glass UI */}
+    <div
+      className="relative flex min-h-[100dvh] flex-col overflow-hidden"
+      style={{ backgroundColor: BASEMAP_MAP[state.basemap].backgroundHex }}
+    >
+      {/* Full-bleed MapLibre Canvas */}
       {!useFallbackList ? (
         <section
           aria-label="Kanvas peta interaktif wilayah kajian SMR"
@@ -1024,6 +1121,7 @@ export function PetaWorkspace({
         >
           <SmrMapCanvas
             datasetVersion={bootstrap.datasetVersion}
+            basemap={state.basemap}
             unitsGeoJson={effectiveUnitsGeoJson}
             imageryOverlays={bootstrap.imageryOverlays}
             imageryKey={state.imagery}
@@ -1045,573 +1143,1028 @@ export function PetaWorkspace({
             compareRightModel={state.compareRightModel}
             compareLeftImagery={state.compareLeftImagery}
             compareRightImagery={state.compareRightImagery}
-            leftPanelOpen={leftOpen}
-            rightPanelOpen={rightOpen}
+            highlightDiffOnly={state.highlightDiffOnly}
+            leftPanelOpen={leftOpen && !isMobile && !state.compare}
+            rightPanelOpen={rightOpen && Boolean(state.unit) && !isMobile && !state.compare}
+            isMobile={isMobile}
+            mobileSheetSnap={sheetSnap}
+            basemapGallerySlot={
+              <BasemapGallery
+                variant="desktop"
+                activeBasemap={state.basemap}
+                onSelectBasemap={(bm: BasemapId) => {
+                  setState((prev) => ({ ...prev, basemap: bm }));
+                  setGalleryOpen(false);
+                }}
+                open={galleryOpen}
+                onOpenChange={setGalleryOpen}
+                tileStatus={tileStatus}
+                compareActive={state.compare}
+              />
+            }
             onSelectUnit={(uid) => handleSelectUnit(uid, false)}
             onMapError={(msg) => setMapRuntimeError(msg)}
+            onTileStatusChange={setTileStatus}
           />
         </section>
       ) : null}
 
-      {/* Floating Navigation Bar */}
-      <div className="pointer-events-none relative z-30 w-full px-3 pt-3 sm:px-4">
-        <div className="pointer-events-auto mx-auto max-w-[1440px]">
-          {childrenShellHeader}
-        </div>
-      </div>
+      {/* Desktop Top Navigation Bar */}
+      <MapTopBar
+        datasetVersion={bootstrap.datasetVersion}
+        releaseDate={bootstrap.releaseDate}
+        opaqueMode={opaqueMode}
+        onToggleOpaqueMode={onToggleOpaqueMode}
+        fallbackList={state.fallbackList}
+        onToggleFallbackList={() =>
+          setState((prev) => ({ ...prev, fallbackList: !prev.fallbackList }))
+        }
+        tourActive={tourActive}
+        onStartTour={startTourFlow}
+        tourTriggerRef={tourTriggerRef}
+      />
 
-      {/* Main Floating Spatial Workspace Landmark */}
-      <main
-        id="konten-utama"
-        className="pointer-events-none relative z-20 mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-2.5 px-3 pb-3 pt-2.5 sm:px-4"
-      >
+      {/* Main Spatial Landmark */}
+      <main id="konten-utama" className="pointer-events-none relative z-20 flex-1">
         <h1 className="sr-only">
           Peta Interaktif Skrining Keputusan Pesisir SMR Teluk Pakedai
         </h1>
 
-        {/* Top Spatial Control Bar */}
-        <div className="flex flex-wrap items-start justify-between gap-2.5">
-          <GlassSurface
-            variant="control"
-            radius="md"
-            className="pointer-events-auto flex flex-wrap items-center gap-2.5 px-3 py-2"
-          >
-            <div className="hidden lg:block">
-              <IconButton
-                ariaLabel={
-                  leftOpen
-                    ? "Sembunyikan panel lapisan peta"
-                    : "Tampilkan panel lapisan peta"
-                }
-                variant="ghost"
-                onClick={() => setLeftOpen((o) => !o)}
+        {/* ================================================================= */}
+        {/* DESKTOP WORKSPACE (>= 1024px)                                     */}
+        {/* ================================================================= */}
+        <div className="hidden lg:block">
+          {/* Top-Left Search + Collapsible Legend Rail (276px) */}
+          {!state.compare && !useFallbackList ? (
+            <aside
+              aria-label="Panel lapisan peta dan legenda"
+              className="pointer-events-auto fixed left-3 top-[68px] z-20 w-[276px] space-y-2"
+            >
+              {/* Search Pill */}
+              <form
+                data-tour="demo-unit-selector"
+                onSubmit={handleSearchSubmit}
+                className="smr-v2-glass-bar relative rounded-md"
               >
-                {leftOpen ? (
-                  <PanelLeftClose className="h-5 w-5" aria-hidden="true" />
-                ) : (
-                  <PanelLeftOpen className="h-5 w-5" aria-hidden="true" />
+                <div className="flex h-[42px] items-center gap-1.5 px-2.5">
+                  <Search
+                    className="h-4 w-4 shrink-0 text-ink-secondary"
+                    aria-hidden="true"
+                  />
+                  <label htmlFor="unit-search-input" className="sr-only">
+                    Cari ID unit spasial atau desa
+                  </label>
+                  <input
+                    id="unit-search-input"
+                    type="search"
+                    value={searchInput}
+                    onFocus={() => setSearchFocused(true)}
+                    onBlur={() =>
+                      window.setTimeout(() => setSearchFocused(false), 180)
+                    }
+                    onChange={(e) => {
+                      setSearchInput(e.target.value);
+                      setSearchError(null);
+                    }}
+                    placeholder={`Cari desa atau ID (${state.scale} m)...`}
+                    className="min-w-0 flex-1 bg-transparent text-[12.5px] text-ink placeholder:text-ink-secondary focus:outline-none"
+                  />
+                  {searchInput ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchInput("");
+                        setSearchError(null);
+                      }}
+                      aria-label="Hapus pencarian"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-xs text-ink-secondary hover:bg-ocean/10 hover:text-ink"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  ) : null}
+                  <button
+                    type="submit"
+                    aria-label="Cari dan pilih ID unit"
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-tidal text-white hover:bg-tidal-hover"
+                  >
+                    <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+
+                {searchFocused ? (
+                  <div
+                    role="listbox"
+                    aria-label="Saran lokasi dan ID unit"
+                    className="smr-v2-glass-panel absolute left-0 right-0 top-[46px] z-40 max-h-[320px] overflow-y-auto rounded-md p-1.5"
+                  >
+                    {searchInput.trim().length > 0 ? (
+                      searchSuggestions.length > 0 ? (
+                        searchSuggestions.map((item) => (
+                          <button
+                            key={item.unit_id}
+                            type="button"
+                            onMouseDown={() => handleSelectUnit(item.unit_id, true)}
+                            className="flex w-full items-center justify-between gap-2 rounded-sm px-2.5 py-2 text-left hover:bg-tidal/10"
+                          >
+                            <div className="min-w-0">
+                              <div className="font-mono text-[12px] font-semibold text-ink">
+                                {item.unit_id}
+                              </div>
+                              <div className="text-[11px] text-ink-secondary">
+                                Desa {item.desa} ·{" "}
+                                {MAP_CATEGORY_LABELS_ID[item.category].label}
+                              </div>
+                            </div>
+                          </button>
+                        ))
+                      ) : (
+                        <div className="px-2.5 py-2 text-[12px] text-ink-secondary">
+                          Tidak ada petak cocok pada skala {state.scale} m.
+                        </div>
+                      )
+                    ) : (
+                      QUICK_SEARCH_PRESETS.map((preset) => (
+                        <button
+                          key={preset.title}
+                          type="button"
+                          onMouseDown={() => {
+                            if (preset.type === "unit") {
+                              if (state.scale !== 300) {
+                                setState((prev) => ({ ...prev, scale: 300 }));
+                              }
+                              handleSelectUnit(preset.id, true);
+                            } else {
+                              setState((prev) => ({
+                                ...prev,
+                                desa: preset.village,
+                              }));
+                              setSearchFocused(false);
+                            }
+                          }}
+                          className="flex w-full flex-col rounded-sm px-2.5 py-2 text-left hover:bg-tidal/10"
+                        >
+                          <span className="text-[12.5px] font-semibold text-ink">
+                            {preset.title}
+                          </span>
+                          <span className="text-[11px] text-ink-secondary">
+                            {preset.subtitle}
+                          </span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                ) : null}
+              </form>
+
+              {leftOpen ? (
+                <div className="smr-v2-glass-panel max-h-[calc(100dvh-132px)] overflow-y-auto rounded-md p-3">
+                  {layerPanelContent}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setLeftOpen(true)}
+                  className="smr-v2-glass-bar inline-flex items-center gap-2 rounded-md px-3 py-2 text-[12px] font-semibold text-ink hover:bg-white/95"
+                >
+                  <Layers className="h-3.5 w-3.5 text-tidal" aria-hidden="true" />
+                  <span>Legenda</span>
+                  <span className="text-ink-secondary">
+                    ·{" "}
+                    {unitsLoading
+                      ? "Memuat..."
+                      : `${formatNumberId(derivedStats.villageUnitCount)} unit`}
+                  </span>
+                </button>
+              )}
+            </aside>
+          ) : null}
+
+          {/* Top-Right Compact Contextual Analysis & Compare Pills */}
+          {!useFallbackList ? (
+            <div className="pointer-events-auto fixed right-3 top-[68px] z-30 flex items-center gap-2">
+              {!state.compare ? (
+                <div className="relative">
+                <button
+                  type="button"
+                  data-testid="desktop-analysis-trigger"
+                  onClick={() => setAnalysisPopoverOpen((v) => !v)}
+                  aria-expanded={analysisPopoverOpen}
+                  className="smr-v2-glass-bar inline-flex h-[40px] items-center gap-2 rounded-md px-3 text-[12.5px] font-semibold text-ink hover:bg-white/95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
+                >
+                  <SlidersHorizontal
+                    className="h-3.5 w-3.5 text-tidal"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {SHORT_MODEL_LABELS[state.model]} · {state.scale} m
+                  </span>
+                  {state.protocol === "relative" ? (
+                    <span
+                      className="h-2 w-2 rounded-full bg-[#C99A43]"
+                      title="Protokol relatif aktif"
+                    />
+                  ) : null}
+                  <ChevronDown
+                    className="h-3.5 w-3.5 text-ink-secondary"
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {analysisPopoverOpen ? (
+                  <div
+                    role="dialog"
+                    aria-label="Pengaturan model, skala, dan protokol"
+                    className="smr-v2-glass-panel absolute right-0 top-[46px] z-40 w-[312px] space-y-3 rounded-md p-3.5"
+                  >
+                    <div>
+                      <div className="text-[11.5px] font-bold text-ink">
+                        Model skrining (2023)
+                      </div>
+                      <div
+                        role="radiogroup"
+                        aria-label="Pilih model skrining"
+                        className="mt-1.5 grid grid-cols-3 gap-1 rounded-sm bg-ocean/10 p-0.5 text-[11.5px] font-semibold"
+                      >
+                        {(["SMR23", "GMW23", "CGMD23"] as const).map((m) => (
+                          <button
+                            key={m}
+                            type="button"
+                            role="radio"
+                            aria-checked={state.model === m}
+                            onClick={() =>
+                              setState((prev) => ({ ...prev, model: m }))
+                            }
+                            className={cn(
+                              "rounded-[5px] py-1.5",
+                              state.model === m
+                                ? "bg-white text-ink shadow-xs"
+                                : "text-ink-secondary hover:text-ink"
+                            )}
+                          >
+                            {m === "SMR23" ? "SMR" : m === "GMW23" ? "GMW" : "CGMD"}
+                          </button>
+                        ))}
+                      </div>
+                      <p className="mt-1 text-[11px] leading-snug text-ink-secondary">
+                        {MODEL_LABELS_ID[state.model].note}. {SHARED_TEMPORAL_SUPPORT_NOTE}
+                      </p>
+                    </div>
+
+                    <div>
+                      <div className="text-[11.5px] font-bold text-ink">
+                        Skala unit analitis (terpisah dari zoom peta)
+                      </div>
+                      <div
+                        role="radiogroup"
+                        aria-label="Resolusi Unit"
+                        className="mt-1.5 grid grid-cols-3 gap-1 rounded-sm bg-ocean/10 p-0.5 text-[11.5px] font-semibold"
+                      >
+                        {(["150", "300", "600"] as const).map((sc) => (
+                          <button
+                            key={sc}
+                            type="button"
+                            role="radio"
+                            aria-checked={String(state.scale) === sc}
+                            onClick={() => handleScaleChange(sc)}
+                            className={cn(
+                              "rounded-[5px] py-1.5 font-mono",
+                              String(state.scale) === sc
+                                ? "bg-white text-ink shadow-xs"
+                                : "text-ink-secondary hover:text-ink"
+                            )}
+                          >
+                            {sc} m
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="text-[11.5px] font-bold text-ink">
+                        Protokol kecukupan data
+                      </div>
+                      <div
+                        role="radiogroup"
+                        aria-label="Protokol Kecukupan"
+                        className="mt-1.5 grid grid-cols-2 gap-1 rounded-sm bg-ocean/10 p-0.5 text-[11.5px] font-semibold"
+                      >
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={state.protocol === "absolute"}
+                          onClick={() => handleProtocolChange("absolute")}
+                          className={cn(
+                            "rounded-[5px] py-1.5",
+                            state.protocol === "absolute"
+                              ? "bg-white text-ink shadow-xs"
+                              : "text-ink-secondary hover:text-ink"
+                          )}
+                        >
+                          Absolut
+                        </button>
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={state.protocol === "relative"}
+                          onClick={() => handleProtocolChange("relative")}
+                          className={cn(
+                            "rounded-[5px] py-1.5",
+                            state.protocol === "relative"
+                              ? "bg-white text-ink shadow-xs"
+                              : "text-ink-secondary hover:text-ink"
+                          )}
+                        >
+                          Relatif (%)
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 border-t border-ocean/10 pt-2.5">
+                      <a
+                        href={filteredExportHref}
+                        download
+                        className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-sm bg-tidal px-2.5 text-[12px] font-semibold text-white hover:bg-tidal-hover"
+                      >
+                        <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Unduh CSV</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAnalysisPopoverOpen(false);
+                          setState((prev) => ({
+                            ...prev,
+                            fallbackList: !prev.fallbackList,
+                          }));
+                        }}
+                        className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-ocean/15 bg-white px-2.5 text-[12px] font-semibold text-ink hover:bg-cloud"
+                      >
+                        <List className="h-3.5 w-3.5 text-tidal" aria-hidden="true" />
+                        <span>Tabel</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+                </div>
+              ) : null}
+
+              <button
+                type="button"
+                aria-pressed={state.compare}
+                onClick={() => toggleCompareMode()}
+                className={cn(
+                  "inline-flex h-[40px] items-center gap-1.5 rounded-md px-3 text-[12.5px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                  state.compare
+                    ? "bg-tidal text-white shadow-glass-sm"
+                    : "smr-v2-glass-bar text-ink hover:bg-white/95"
                 )}
-              </IconButton>
-            </div>
-
-            {/* Model Decision Switcher */}
-            <div className="hidden w-48 sm:block sm:w-52">
-              <Select
-                label="Model Keputusan"
-                hideLabel
-                value={state.model}
-                onValueChange={(v) =>
-                  setState((prev) => ({ ...prev, model: v as ScreeningModel }))
-                }
-                options={MODEL_SELECT_OPTIONS}
-              />
-            </div>
-
-            {/* Explicit Analytical Resolution Switcher (Never changed by map zoom!) */}
-            <SegmentedControl
-              label="Resolusi Unit"
-              hideLabel
-              value={String(state.scale) as "150" | "300" | "600"}
-              onValueChange={handleScaleChange}
-              options={SCALE_SEGMENT_OPTIONS}
-            />
-
-            {/* Protocol Switcher */}
-            <div className="hidden xl:block">
-              <SegmentedControl
-                label="Protokol Kecukupan"
-                hideLabel
-                value={state.protocol}
-                onValueChange={handleProtocolChange}
-                options={PROTOCOL_SEGMENT_OPTIONS}
-              />
-            </div>
-
-            <Tooltip content={`${MODEL_LABELS_ID[state.model].note}. Mengubah zoom peta tidak mengubah resolusi analitis.`}>
-              <IconButton
-                ariaLabel="Informasi model skrining dan resolusi analitis"
-                variant="outline"
               >
-                <Info className="h-4 w-4 text-tidal-deep" aria-hidden="true" />
-              </IconButton>
-            </Tooltip>
+                <GitCompare className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Bandingkan</span>
+              </button>
+            </div>
+          ) : null}
 
-            {/* Unit ID Search */}
+          {/* On-Demand Right Inspector (CLOSED by default until location selected) */}
+          {state.unit && rightOpen && !state.compare && !useFallbackList ? (
+            <aside
+              aria-label="Detail lokasi terpilih"
+              className="smr-v2-glass-panel pointer-events-auto fixed bottom-4 right-3 top-[116px] z-20 w-[360px] overflow-y-auto rounded-md p-4"
+            >
+              {renderInspectorPanel(false)}
+            </aside>
+          ) : null}
+        </div>
+
+        {/* ================================================================= */}
+        {/* MOBILE & TABLET WORKSPACE (< 1024px)                              */}
+        {/* ================================================================= */}
+        <div className="lg:hidden">
+          {/* Single 48px Floating Search & Menu Pill */}
+          <header className="smr-v2-glass-bar fixed left-3 right-3 top-3 z-30 flex h-[48px] items-center gap-1 rounded-md px-1.5">
+            <button
+              type="button"
+              aria-label="Buka menu navigasi"
+              aria-expanded={mobileMenuOpen}
+              onClick={() => {
+                setMobileMenuOpen((v) => !v);
+                setSearchFocused(false);
+              }}
+              className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-sm text-ink hover:bg-ocean/10"
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
+
             <form
               data-tour="demo-unit-selector"
               onSubmit={handleSearchSubmit}
-              className="relative flex items-center gap-1"
+              className="flex min-w-0 flex-1 items-center gap-1"
             >
-              <label htmlFor="unit-search-input" className="sr-only">
-                Cari ID unit spasial
+              <Search
+                className="h-4 w-4 shrink-0 text-ink-secondary"
+                aria-hidden="true"
+              />
+              <label htmlFor="mobile-unit-search-input" className="sr-only">
+                Cari desa atau ID petak
               </label>
               <input
-                id="unit-search-input"
+                id="mobile-unit-search-input"
                 type="search"
+                enterKeyHint="search"
                 value={searchInput}
+                onFocus={() => {
+                  setSearchFocused(true);
+                  setMobileMenuOpen(false);
+                }}
+                onBlur={() =>
+                  window.setTimeout(() => setSearchFocused(false), 180)
+                }
                 onChange={(e) => {
                   setSearchInput(e.target.value);
                   setSearchError(null);
                 }}
-                placeholder={`Cari ID (${state.scale} m)...`}
-                className="min-h-[42px] w-40 rounded-sm border border-ocean/25 bg-white/90 px-3 py-1.5 font-mono text-support text-ink placeholder:font-sans placeholder:text-ink-secondary sm:w-48"
+                placeholder={`Cari desa atau ID (${state.scale} m)...`}
+                className="min-w-0 flex-1 bg-transparent text-[13px] text-ink placeholder:text-ink-secondary focus:outline-none"
               />
-              <IconButton
-                type="submit"
-                ariaLabel="Cari dan pilih ID unit"
-                variant="primary"
-              >
-                <Search className="h-4 w-4" aria-hidden="true" />
-              </IconButton>
-
-              {searchSuggestions.length > 0 ? (
-                <div
-                  role="listbox"
-                  aria-label="Saran ID unit spasial"
-                  className="absolute left-0 top-[46px] z-40 w-64 rounded-md border border-ocean/20 bg-white p-1 shadow-glass-lg"
+              {searchInput ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchInput("");
+                    setSearchError(null);
+                  }}
+                  aria-label="Hapus pencarian"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xs text-ink-secondary"
                 >
-                  {searchSuggestions.map((item) => (
-                    <button
-                      key={item.unit_id}
-                      type="button"
-                      onClick={() => handleSelectUnit(item.unit_id, true)}
-                      className="flex min-h-[38px] w-full items-center justify-between rounded-xs px-2.5 py-1.5 text-left text-support hover:bg-tidal/12"
-                    >
-                      <span className="font-mono font-medium text-ink">
-                        {item.unit_id}
-                      </span>
-                      <span className="text-[12px] text-ink-secondary">
-                        {item.desa}
-                      </span>
-                    </button>
-                  ))}
-                </div>
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
               ) : null}
             </form>
 
-            {/* Comparison Workflow Toggle */}
-            <Button
-              variant={state.compare ? "primary" : "outline"}
-              size="sm"
-              aria-pressed={state.compare}
-              className="hidden sm:inline-flex"
-              onClick={() =>
-                setState((prev) => ({ ...prev, compare: !prev.compare }))
-              }
-            >
-              <SplitSquareHorizontal className="h-4 w-4" aria-hidden="true" />
-              <span>Bandingkan</span>
-            </Button>
-
-            {/* Accessible Table Fallback Toggle */}
-            <Button
-              variant={state.fallbackList ? "primary" : "outline"}
-              size="sm"
-              aria-pressed={state.fallbackList}
-              className="hidden sm:inline-flex"
-              onClick={() =>
-                setState((prev) => ({
-                  ...prev,
-                  fallbackList: !prev.fallbackList,
-                }))
-              }
-            >
-              {state.fallbackList ? (
-                <>
-                  <MapIcon className="h-4 w-4" aria-hidden="true" />
-                  <span>Tampilan Peta</span>
-                </>
-              ) : (
-                <>
-                  <List className="h-4 w-4" aria-hidden="true" />
-                  <span>Daftar Tabel</span>
-                </>
-              )}
-            </Button>
-
-            {/* Contextual Guided Tour Trigger */}
-            <Button
-              ref={tourTriggerRef}
+            <button
               type="button"
-              variant={tourActive ? "primary" : "outline"}
-              size="sm"
-              aria-pressed={tourActive}
-              onClick={() => startTourFlow()}
+              aria-label="Filter model, skala, dan unduh"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setSearchFocused(false);
+                setMobileSheetMode("filters");
+                setSheetSnap("medium");
+              }}
+              className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-sm text-ink hover:bg-ocean/10"
             >
-              <Compass className="h-4 w-4" aria-hidden="true" />
-              <span>Panduan</span>
-            </Button>
-          </GlassSurface>
+              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </header>
 
-          {/* Desktop Right Inspector Collapse Button */}
-          <div className="pointer-events-auto hidden lg:block">
-            <IconButton
-              ariaLabel={
-                rightOpen
-                  ? "Sembunyikan panel inspektor bukti"
-                  : "Tampilkan panel inspektor bukti"
-              }
-              variant="glass"
-              onClick={() => setRightOpen((o) => !o)}
+          {/* Keyboard-safe Mobile Search Dropdown */}
+          {searchFocused ? (
+            <div
+              role="listbox"
+              aria-label="Saran pencarian seluler"
+              className="smr-v2-glass-panel fixed left-3 right-3 top-[66px] z-40 max-h-[42dvh] overflow-y-auto rounded-md p-1.5"
             >
-              {rightOpen ? (
-                <PanelRightClose className="h-5 w-5" aria-hidden="true" />
+              {searchInput.trim().length > 0 ? (
+                searchSuggestions.length > 0 ? (
+                  searchSuggestions.map((item) => (
+                    <button
+                      key={item.unit_id}
+                      type="button"
+                      onMouseDown={() => handleSelectUnit(item.unit_id, true)}
+                      className="flex min-h-[44px] w-full flex-col justify-center rounded-sm px-2.5 py-2 text-left hover:bg-tidal/10"
+                    >
+                      <span className="font-mono text-[12.5px] font-semibold text-ink">
+                        {item.unit_id}
+                      </span>
+                      <span className="text-[11px] text-ink-secondary">
+                        Desa {item.desa} ·{" "}
+                        {MAP_CATEGORY_LABELS_ID[item.category].label}
+                      </span>
+                    </button>
+                  ))
+                ) : (
+                  <div className="px-2.5 py-2 text-[12px] text-ink-secondary">
+                    Tidak ada petak cocok pada skala {state.scale} m.
+                  </div>
+                )
               ) : (
-                <PanelRightOpen className="h-5 w-5" aria-hidden="true" />
+                QUICK_SEARCH_PRESETS.map((preset) => (
+                  <button
+                    key={preset.title}
+                    type="button"
+                    onMouseDown={() => {
+                      if (preset.type === "unit") {
+                        if (state.scale !== 300) {
+                          setState((prev) => ({ ...prev, scale: 300 }));
+                        }
+                        handleSelectUnit(preset.id, true);
+                      } else {
+                        setState((prev) => ({ ...prev, desa: preset.village }));
+                        setSearchFocused(false);
+                      }
+                    }}
+                    className="flex min-h-[44px] w-full flex-col justify-center rounded-sm px-2.5 py-2 text-left hover:bg-tidal/10"
+                  >
+                    <span className="text-[13px] font-semibold text-ink">
+                      {preset.title}
+                    </span>
+                    <span className="text-[11px] text-ink-secondary">
+                      {preset.subtitle}
+                    </span>
+                  </button>
+                ))
               )}
-            </IconButton>
-          </div>
+            </div>
+          ) : null}
+
+          {/* Mobile Navigation Drawer */}
+          {mobileMenuOpen ? (
+            <div className="smr-v2-glass-panel fixed left-3 right-3 top-[66px] z-40 max-h-[75dvh] space-y-2.5 overflow-y-auto rounded-md p-3.5">
+              <div className="flex items-center justify-between border-b border-ocean/10 pb-2">
+                <div className="flex items-center gap-2">
+                  <img
+                    src="/brand/Logo_SMR.png"
+                    alt="Logo SMR"
+                    width={22}
+                    height={26}
+                  />
+                  <span className="text-[14px] font-bold text-ink">
+                    SMR Teluk Pakedai
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-label="Tutup menu"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-sm text-ink-secondary hover:bg-ocean/10"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+              <nav aria-label="Navigasi seluler SMR" className="grid grid-cols-2 gap-1.5">
+                <Link
+                  href="/"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[44px] items-center rounded-sm bg-cloud/90 px-3 text-[13px] font-semibold text-ink"
+                >
+                  Beranda
+                </Link>
+                {MAIN_NAV_ITEMS.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={cn(
+                      "flex min-h-[44px] items-center rounded-sm px-3 text-[13px] font-semibold",
+                      item.href === "/peta"
+                        ? "bg-tidal text-white"
+                        : "bg-cloud/90 text-ink"
+                    )}
+                  >
+                    {item.shortLabel ?? item.label}
+                  </Link>
+                ))}
+              </nav>
+              <div className="flex flex-wrap gap-2 border-t border-ocean/10 pt-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    startTourFlow();
+                  }}
+                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-sm border border-ocean/20 bg-white px-3 text-[12px] font-semibold text-ink"
+                >
+                  <Compass className="h-4 w-4 text-tidal" aria-hidden="true" />
+                  <span>Panduan</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onToggleOpaqueMode}
+                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-sm border border-ocean/20 bg-white px-3 text-[12px] font-semibold text-ink"
+                >
+                  <Eye className="h-4 w-4 text-tidal" aria-hidden="true" />
+                  <span>{opaqueMode ? "Mode Kaca" : "Kontras Padat"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setState((prev) => ({
+                      ...prev,
+                      fallbackList: !prev.fallbackList,
+                    }));
+                  }}
+                  className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-sm border border-ocean/20 bg-white px-3 text-[12px] font-semibold text-ink"
+                >
+                  <List className="h-4 w-4 text-tidal" aria-hidden="true" />
+                  <span>
+                    {state.fallbackList ? "Kembali ke Peta" : "Buka Daftar Tabel"}
+                  </span>
+                </button>
+              </div>
+            </div>
+          ) : null}
+
+          {/* Floating Mobile Quick Map Stack (only when collapsed and not comparing) */}
+          {sheetSnap === "collapsed" && !state.compare && !useFallbackList ? (
+            <div className="smr-v2-glass-bar pointer-events-auto fixed bottom-[140px] right-3 z-20 flex flex-col overflow-hidden rounded-md">
+              <button
+                type="button"
+                aria-label="Buka lapisan dan legenda"
+                onClick={() => {
+                  setMobileSheetMode("layers");
+                  setSheetSnap("medium");
+                }}
+                className="flex h-[44px] w-[44px] items-center justify-center border-b border-ocean/10 text-ink hover:bg-white/80"
+              >
+                <Layers className="h-4 w-4 text-tidal" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label="Pilih peta dasar"
+                onClick={() => {
+                  setMobileSheetMode("basemap");
+                  setSheetSnap("medium");
+                }}
+                className="flex h-[44px] w-[44px] items-center justify-center border-b border-ocean/10 text-ink hover:bg-white/80"
+              >
+                <MapIcon className="h-4 w-4 text-tidal" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label="Fokus ke petak atau wilayah kajian"
+                onClick={() => {
+                  if (state.unit) focusSelectedUnit(state.unit);
+                  else setState((prev) => ({ ...prev, desa: "ALL" }));
+                }}
+                className="flex h-[44px] w-[44px] items-center justify-center text-ink hover:bg-white/80"
+              >
+                <Crosshair className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          ) : null}
+
+          {/* Single Active Mobile Primary Snap Sheet */}
+          {!state.compare && !useFallbackList ? (
+            <MobileSnapSheet
+              snap={sheetSnap}
+              onSnapChange={setSheetSnap}
+              title={mobileSheetTitle}
+              subtitle={mobileSheetSubtitle}
+              onCloseAction={
+                mobileSheetMode === "location" && state.unit
+                  ? handleClearSelection
+                  : undefined
+              }
+            >
+              {sheetSnap === "collapsed" ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSheetMode("layers");
+                      setSheetSnap("medium");
+                    }}
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-sm border border-ocean/15 bg-cloud px-2.5 text-[12px] font-semibold text-ink"
+                  >
+                    Legenda
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSheetMode("basemap");
+                      setSheetSnap("medium");
+                    }}
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-sm border border-ocean/15 bg-cloud px-2.5 text-[12px] font-semibold text-ink"
+                  >
+                    {BASEMAP_MAP[state.basemap].label}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleCompareMode(true)}
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-sm border border-ocean/15 bg-cloud px-2.5 text-[12px] font-semibold text-ink"
+                  >
+                    Bandingkan
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (state.scale !== 300) {
+                        setState((prev) => ({ ...prev, scale: 300 }));
+                      }
+                      handleSelectUnit(TOUR_CANONICAL_UNIT_ID, true);
+                    }}
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-sm border border-tidal/30 bg-tidal/10 px-2.5 text-[12px] font-semibold text-tidal-deep"
+                  >
+                    Contoh lokasi
+                  </button>
+                </div>
+              ) : mobileSheetMode === "location" && state.unit ? (
+                renderInspectorPanel(true)
+              ) : mobileSheetMode === "basemap" ? (
+                <BasemapGallery
+                  variant="mobile"
+                  activeBasemap={state.basemap}
+                  onSelectBasemap={(bm: BasemapId) =>
+                    setState((prev) => ({ ...prev, basemap: bm }))
+                  }
+                  tileStatus={tileStatus}
+                  compareActive={state.compare}
+                />
+              ) : mobileSheetMode === "filters" ? (
+                <div className="space-y-4">
+                  <div>
+                    <div className="text-[12px] font-bold text-ink">
+                      Model skrining (2023)
+                    </div>
+                    <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-sm bg-ocean/10 p-0.5 text-[12px] font-semibold">
+                      {(["SMR23", "GMW23", "CGMD23"] as const).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() =>
+                            setState((prev) => ({ ...prev, model: m }))
+                          }
+                          className={cn(
+                            "min-h-[38px] rounded-[5px]",
+                            state.model === m
+                              ? "bg-white text-ink shadow-xs"
+                              : "text-ink-secondary"
+                          )}
+                        >
+                          {m === "SMR23" ? "SMR" : m === "GMW23" ? "GMW" : "CGMD"}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[12px] font-bold text-ink">
+                      Skala petak analitis
+                    </div>
+                    <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-sm bg-ocean/10 p-0.5 text-[12px] font-semibold">
+                      {(["150", "300", "600"] as const).map((sc) => (
+                        <button
+                          key={sc}
+                          type="button"
+                          onClick={() => handleScaleChange(sc)}
+                          className={cn(
+                            "min-h-[38px] rounded-[5px] font-mono",
+                            String(state.scale) === sc
+                              ? "bg-white text-ink shadow-xs"
+                              : "text-ink-secondary"
+                          )}
+                        >
+                          {sc} m
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[12px] font-bold text-ink">
+                      Protokol kecukupan
+                    </div>
+                    <div className="mt-1.5 grid grid-cols-2 gap-1 rounded-sm bg-ocean/10 p-0.5 text-[12px] font-semibold">
+                      <button
+                        type="button"
+                        onClick={() => handleProtocolChange("absolute")}
+                        className={cn(
+                          "min-h-[38px] rounded-[5px]",
+                          state.protocol === "absolute"
+                            ? "bg-white text-ink shadow-xs"
+                            : "text-ink-secondary"
+                        )}
+                      >
+                        Absolut
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleProtocolChange("relative")}
+                        className={cn(
+                          "min-h-[38px] rounded-[5px]",
+                          state.protocol === "relative"
+                            ? "bg-white text-ink shadow-xs"
+                            : "text-ink-secondary"
+                        )}
+                      >
+                        Relatif (%)
+                      </button>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2 border-t border-ocean/10 pt-3">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => toggleCompareMode(true)}
+                    >
+                      <GitCompare className="h-4 w-4 text-tidal" aria-hidden="true" />
+                      <span>Bandingkan Model</span>
+                    </Button>
+                    <Button variant="primary" size="sm" asChild>
+                      <a href={filteredExportHref} download>
+                        <Download className="h-4 w-4" aria-hidden="true" />
+                        <span>Unduh CSV</span>
+                      </a>
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                layerPanelContent
+              )}
+            </MobileSnapSheet>
+          ) : null}
         </div>
 
-        {/* Active Sensitivity Scenario Banner (?scenario=Sxxx on 300 m) */}
-        {state.scenario && state.scale === 300 ? (
-          <ScenarioBanner
-            scenarioId={state.scenario}
-            overlay={scenarioOverlay}
-            onResetBaseline={() =>
-              setState((prev) => ({ ...prev, scenario: null }))
+        {/* Synchronized Comparison Toolbar (Desktop & Mobile) */}
+        {state.compare && !useFallbackList ? (
+          <ComparisonToolbar
+            state={state}
+            compareAdequateCount={derivedStats.compareAdequateCount}
+            compareDifferCount={derivedStats.compareDifferCount}
+            activeBasemap={state.basemap}
+            onUpdateState={setState}
+            onRecommendLightGray={() =>
+              setState((prev) => ({ ...prev, basemap: "terang" }))
             }
+            onClose={() => toggleCompareMode(false)}
+            isMobile={isMobile}
           />
         ) : null}
 
-        {scenarioScaleNotice ? (
-          <GlassSurface
-            role="status"
-            variant="coachmark"
-            radius="md"
-            className="pointer-events-auto flex max-w-xl flex-wrap items-center justify-between gap-2 px-3.5 py-2 text-support text-ink"
-          >
-            <span>{scenarioScaleNotice}</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setScenarioScaleNotice(null)}
+        {/* Floating Status / Error / Empty Notices (centered clearly below top chrome) */}
+        <div
+          className={cn(
+            "pointer-events-none fixed left-1/2 z-30 flex w-[min(92vw,560px)] -translate-x-1/2 flex-col items-center gap-2",
+            isMobile ? "top-[66px]" : state.compare ? "top-[126px]" : "top-[68px]"
+          )}
+        >
+          {state.scenario && state.scale === 300 ? (
+            <ScenarioBanner
+              scenarioId={state.scenario}
+              overlay={scenarioOverlay}
+              onResetBaseline={() =>
+                setState((prev) => ({ ...prev, scenario: null }))
+              }
+            />
+          ) : null}
+
+          {scenarioScaleNotice ? (
+            <GlassSurface
+              role="status"
+              variant="coachmark"
+              radius="md"
+              className="pointer-events-auto flex w-full flex-wrap items-center justify-between gap-2 px-3.5 py-2 text-[12.5px] text-ink"
             >
-              Tutup
-            </Button>
-          </GlassSurface>
-        ) : null}
-
-        {/* Inline Feedback Banners: Search Error, Scale Remap Notice, or Comparison Toolbar */}
-        {searchError ? (
-          <div
-            role="status"
-            className="pointer-events-auto max-w-md rounded-sm border border-[#A94343]/40 bg-[#FCF1F1] px-3.5 py-2 text-support font-medium text-[#732424] shadow-sm"
-          >
-            {searchError}
-          </div>
-        ) : null}
-
-        {scaleChangeNotice ? (
-          <GlassSurface
-            variant="coachmark"
-            radius="md"
-            className="pointer-events-auto flex max-w-xl flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-support"
-          >
-            <div>
-              Pilihan unit{" "}
-              <strong className="font-mono text-ink">
-                {scaleChangeNotice.previousUnit}
-              </strong>{" "}
-              ({scaleChangeNotice.previousScale} m) dikosongkan saat beralih ke skala{" "}
-              <strong className="font-mono text-ink">{state.scale} m</strong>.
-            </div>
-            <div className="flex items-center gap-2">
-              {scaleChangeNotice.suggestedUnit ? (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => {
-                    if (scaleChangeNotice.suggestedUnit) {
-                      handleSelectUnit(scaleChangeNotice.suggestedUnit, true);
-                    }
-                  }}
-                >
-                  Buka {scaleChangeNotice.suggestedRelation} (
-                  {scaleChangeNotice.suggestedUnit})
-                </Button>
-              ) : null}
+              <span>{scenarioScaleNotice}</span>
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setScaleChangeNotice(null)}
+                onClick={() => setScenarioScaleNotice(null)}
               >
                 Tutup
               </Button>
-            </div>
-          </GlassSurface>
-        ) : null}
+            </GlassSurface>
+          ) : null}
 
-        {/* Synchronized Comparison Control Bar */}
-        {state.compare && !useFallbackList ? (
-          <GlassSurface
-            data-testid="comparison-toolbar"
-            variant="inspector"
-            radius="md"
-            className="pointer-events-auto flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5"
-          >
-            <div className="flex flex-wrap items-center gap-2">
-              <SegmentedControl
-                label="Jenis Perbandingan"
-                hideLabel
-                value={state.compareTab}
-                onValueChange={(v) =>
-                  setState((prev) => ({
-                    ...prev,
-                    compareTab: v as CompareTabType,
-                  }))
-                }
-                options={[
-                  { value: "model", label: "Model Keputusan" },
-                  { value: "temporal", label: "Citra Temporal" },
-                  { value: "raw_unavailable", label: "Mangrove Mentah (Stage 5)" },
-                ]}
-              />
-
-              {state.compareTab !== "raw_unavailable" ? (
-                <SegmentedControl
-                  label="Tata Letak Perbandingan"
-                  hideLabel
-                  value={state.compareLayout}
-                  onValueChange={(v) =>
-                    setState((prev) => ({
-                      ...prev,
-                      compareLayout: v as CompareLayoutType,
-                    }))
-                  }
-                  options={[
-                    { value: "swipe", label: "Geser (Swipe)" },
-                    { value: "side_by_side", label: "Berdampingan" },
-                  ]}
-                />
-              ) : null}
-            </div>
-
-            {state.compareTab === "model" ? (
-              <div className="flex flex-wrap items-center gap-2.5 text-support">
-                <div className="w-44">
-                  <Select
-                    label="Model Kiri"
-                    hideLabel
-                    value={state.compareLeftModel}
-                    onValueChange={(v) =>
-                      setState((prev) => ({
-                        ...prev,
-                        compareLeftModel: v as ScreeningModel,
-                      }))
-                    }
-                    options={MODEL_SELECT_OPTIONS}
-                  />
-                </div>
-                <Columns2 className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
-                <div className="w-44">
-                  <Select
-                    label="Model Kanan"
-                    hideLabel
-                    value={state.compareRightModel}
-                    onValueChange={(v) =>
-                      setState((prev) => ({
-                        ...prev,
-                        compareRightModel: v as ScreeningModel,
-                      }))
-                    }
-                    options={MODEL_SELECT_OPTIONS}
-                  />
-                </div>
-                <span className="rounded-xs bg-white/85 px-2.5 py-1 font-medium text-ink">
-                  Berbeda pada{" "}
-                  <strong className="font-mono text-tidal-deep">
-                    {formatNumberId(derivedStats.compareDifferCount)} /{" "}
-                    {formatNumberId(derivedStats.compareAdequateCount)}
-                  </strong>{" "}
-                  unit berdata cukup (dukungan GMW 2025 bersama)
-                </span>
-              </div>
-            ) : null}
-
-            {state.compareTab === "temporal" ? (
-              <div className="flex flex-wrap items-center gap-2.5 text-support">
-                <div className="w-52">
-                  <Select
-                    label="Citra Kiri"
-                    hideLabel
-                    value={state.compareLeftImagery}
-                    onValueChange={(v) =>
-                      setState((prev) => ({
-                        ...prev,
-                        compareLeftImagery: v as Exclude<ImageryLayerKey, "none">,
-                      }))
-                    }
-                    options={IMAGERY_OPTIONS_ID.filter((o) => o.value !== "none")}
-                  />
-                </div>
-                <Columns2 className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
-                <div className="w-52">
-                  <Select
-                    label="Citra Kanan"
-                    hideLabel
-                    value={state.compareRightImagery}
-                    onValueChange={(v) =>
-                      setState((prev) => ({
-                        ...prev,
-                        compareRightImagery: v as Exclude<ImageryLayerKey, "none">,
-                      }))
-                    }
-                    options={IMAGERY_OPTIONS_ID.filter((o) => o.value !== "none")}
-                  />
-                </div>
-              </div>
-            ) : null}
-          </GlassSurface>
-        ) : null}
-
-        {/* Mobile Bottom Sheet Action Triggers (< 1024px) */}
-        <div className="pointer-events-auto flex flex-wrap items-center gap-2 lg:hidden">
-          <Sheet
-            open={mobileLayersOpen}
-            onOpenChange={setMobileLayersOpen}
-            modal={!tourActive}
-          >
-            <SheetTrigger asChild>
-              <Button data-tour="mobile-layers-trigger" variant="secondary" size="sm">
-                <Layers className="h-4 w-4 text-tidal" aria-hidden="true" />
-                <span>Lapisan &amp; Legenda</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="bottom"
-              title="Lapisan Peta & Legenda"
-              description="Pengaturan cakupan desa, citra Sentinel-2, opasitas, dan kategori"
-              className={tourActive ? "max-h-[52dvh]" : undefined}
+          {searchError ? (
+            <div
+              role="status"
+              className="pointer-events-auto w-full rounded-sm border border-[#A94343]/40 bg-[#FCF1F1] px-3.5 py-2 text-[12.5px] font-medium text-[#732424] shadow-sm"
             >
-              {layerPanelContent}
-            </SheetContent>
-          </Sheet>
+              {searchError}
+            </div>
+          ) : null}
 
-          <Sheet
-            open={mobileInspectorOpen}
-            onOpenChange={setMobileInspectorOpen}
-            modal={!tourActive}
-          >
-            <SheetTrigger asChild>
-              <Button data-tour="mobile-inspector-trigger" variant="primary" size="sm">
-                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+          {scaleChangeNotice ? (
+            <GlassSurface
+              variant="coachmark"
+              radius="md"
+              className="pointer-events-auto flex w-full flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-[12.5px]"
+            >
+              <div>
+                Pilihan unit{" "}
+                <strong className="font-mono text-ink">
+                  {scaleChangeNotice.previousUnit}
+                </strong>{" "}
+                ({scaleChangeNotice.previousScale} m) dikosongkan saat beralih ke skala{" "}
+                <strong className="font-mono text-ink">{state.scale} m</strong>.
+              </div>
+              <div className="flex items-center gap-2">
+                {scaleChangeNotice.suggestedUnit ? (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => {
+                      if (scaleChangeNotice.suggestedUnit) {
+                        handleSelectUnit(scaleChangeNotice.suggestedUnit, true);
+                      }
+                    }}
+                  >
+                    Buka {scaleChangeNotice.suggestedRelation} (
+                    {scaleChangeNotice.suggestedUnit})
+                  </Button>
+                ) : null}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setScaleChangeNotice(null)}
+                >
+                  Tutup
+                </Button>
+              </div>
+            </GlassSurface>
+          ) : null}
+
+          {tileStatus === "error" && state.basemap !== "luring" ? (
+            <GlassSurface
+              role="status"
+              variant="coachmark"
+              radius="md"
+              className="pointer-events-auto flex w-full flex-wrap items-center justify-between gap-2 px-3.5 py-2 text-[12px] text-ink"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <WifiOff className="h-3.5 w-3.5 text-[#6E4E12]" aria-hidden="true" />
                 <span>
-                  {state.unit ? `Detail ${state.unit}` : "Inspektor Bukti"}
+                  Ubin peta dasar daring tidak dapat dimuat. Anda dapat beralih ke arsip lokal.
                 </span>
+              </span>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  setState((prev) => ({ ...prev, basemap: "luring" }));
+                  setTileStatus("ready");
+                }}
+              >
+                Pakai Luring Lokal
               </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="bottom"
-              title={
-                state.unit
-                  ? `Detail Unit ${state.unit}`
-                  : "Inspektor Bukti Spasial"
-              }
-              description={`Skala ${state.scale} m · ${MODEL_LABELS_ID[state.model].label}`}
-              className={tourActive ? "max-h-[52dvh]" : undefined}
-            >
-              {inspectorPanelContent}
-            </SheetContent>
-          </Sheet>
-
-          {state.scale === 300 && state.unit !== "TB_300_980_33197" ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleSelectUnit("TB_300_980_33197", true)}
-            >
-              Contoh TB_300_980_33197
-            </Button>
+            </GlassSurface>
           ) : null}
 
-          <Button variant="outline" size="sm" asChild>
-            <a href={filteredExportHref} download>
-              <Download className="h-4 w-4" aria-hidden="true" />
-              <span>CSV</span>
-            </a>
-          </Button>
+          {unitsError ? (
+            <div className="pointer-events-auto w-full">
+              <ErrorState
+                code="UNITS_LOAD_ERROR"
+                message={unitsError}
+                onRetry={() => setUnitsReloadTick((t) => t + 1)}
+              />
+            </div>
+          ) : null}
+
+          {!unitsLoading &&
+          !unitsError &&
+          derivedStats.filteredRows.length === 0 &&
+          !useFallbackList ? (
+            <div className="pointer-events-auto w-full">
+              <EmptyState
+                title="Tidak ada unit pada kombinasi filter ini"
+                description={`Tidak ditemukan unit dengan kategori ${
+                  state.category
+                    ? MAP_CATEGORY_LABELS_ID[state.category].label
+                    : ""
+                } di ${state.desa} pada ${MODEL_LABELS_ID[state.model].label}.`}
+                actionLabel="Tampilkan Semua Kategori"
+                onAction={() => setState((prev) => ({ ...prev, category: null }))}
+              />
+            </div>
+          ) : null}
         </div>
 
-        {/* Units Loading / Error / Empty Feedback */}
-        {unitsError ? (
-          <div className="pointer-events-auto max-w-lg">
-            <ErrorState
-              code="UNITS_LOAD_ERROR"
-              message={unitsError}
-              onRetry={() => setUnitsReloadTick((t) => t + 1)}
-            />
-          </div>
-        ) : null}
-
-        {!unitsLoading &&
-        !unitsError &&
-        derivedStats.filteredRows.length === 0 &&
-        !useFallbackList ? (
-          <div className="pointer-events-auto max-w-md">
-            <EmptyState
-              title="Tidak ada unit pada kombinasi filter ini"
-              description={`Tidak ditemukan unit dengan kategori ${
-                state.category
-                  ? SCREENING_CATEGORIES[state.category].labelId
-                  : ""
-              } di ${state.desa} pada ${MODEL_LABELS_ID[state.model].label}.`}
-              actionLabel="Tampilkan Semua Kategori"
-              onAction={() => setState((prev) => ({ ...prev, category: null }))}
-            />
-          </div>
-        ) : null}
-
-        {/* Accessible No-WebGL List View when active */}
+        {/* Accessible No-WebGL / Table View */}
         {useFallbackList ? (
-          <NoWebglFallback
-            reason={!webglAvailable || mapRuntimeError ? "webgl_unsupported" : "user_selected"}
-            units={derivedStats.filteredRows}
-            model={state.model}
-            scale={state.scale}
-            selectedUnitId={state.unit}
-            onSelectUnit={(uid) => handleSelectUnit(uid, false)}
-            onResetFilters={handleResetAll}
-            onExitFallback={
-              webglAvailable && !mapRuntimeError
-                ? () => setState((prev) => ({ ...prev, fallbackList: false }))
-                : undefined
-            }
-          />
+          <div className="mx-auto mt-16 max-w-6xl px-3 pb-8 pt-2 sm:px-4">
+            <NoWebglFallback
+              reason={
+                !webglAvailable || mapRuntimeError
+                  ? "webgl_unsupported"
+                  : "user_selected"
+              }
+              units={derivedStats.filteredRows}
+              model={state.model}
+              scale={state.scale}
+              selectedUnitId={state.unit}
+              onSelectUnit={(uid) => handleSelectUnit(uid, false)}
+              onResetFilters={handleResetAll}
+              onExitFallback={
+                webglAvailable && !mapRuntimeError
+                  ? () => setState((prev) => ({ ...prev, fallbackList: false }))
+                  : undefined
+              }
+            />
+            {state.unit ? (
+              <GlassSurface
+                as="aside"
+                aria-label="Detail lokasi terpilih"
+                variant="inspector"
+                radius="lg"
+                className="pointer-events-auto mt-4 p-4"
+              >
+                {renderInspectorPanel(false)}
+              </GlassSurface>
+            ) : null}
+          </div>
         ) : null}
-
-        {/* Desktop Floating Left (Layer/Legend) & Right (Evidence Inspector) Panels */}
-        <div className="grid flex-1 grid-cols-12 items-start gap-4">
-          {leftOpen ? (
-            <GlassSurface
-              as="aside"
-              aria-label="Panel lapisan peta dan legenda"
-              variant="panel"
-              radius="lg"
-              className="pointer-events-auto hidden max-h-[calc(100dvh-185px)] overflow-y-auto p-4 lg:col-span-4 lg:block xl:col-span-3"
-            >
-              {layerPanelContent}
-            </GlassSurface>
-          ) : (
-            <div className="hidden lg:col-span-4 lg:block xl:col-span-3" />
-          )}
-
-          <div className="hidden lg:col-span-4 lg:block xl:col-span-5" />
-
-          {rightOpen ? (
-            <GlassSurface
-              as="aside"
-              aria-label="Panel inspektor bukti lokasi"
-              variant="inspector"
-              radius="lg"
-              className="pointer-events-auto hidden max-h-[calc(100dvh-185px)] overflow-y-auto p-4 lg:col-span-4 lg:block xl:col-span-4"
-            >
-              {inspectorPanelContent}
-            </GlassSurface>
-          ) : null}
-        </div>
       </main>
 
+      {/* Guided Tour 7-State Overlay */}
       <GuidedTourOverlay
         active={tourActive}
         step={tourStep}
@@ -1621,7 +2174,7 @@ export function PetaWorkspace({
         onPrimaryAction={handleTourPrimaryAction}
         onBack={handleTourBack}
         onSkip={handleTourSkip}
-        onRestart={() => startTourFlow()}
+        onRestart={startTourFlow}
       />
     </div>
   );

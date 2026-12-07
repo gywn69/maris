@@ -1,0 +1,130 @@
+/* Scoped styles for SMR UX V2 isolated visual prototypes */
+
+.v2-glass-bar {
+  background-color: rgba(244, 247, 246, 0.8);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 8px 28px rgba(16, 47, 58, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+.v2-glass-panel {
+  background-color: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(24px) saturate(128%);
+  -webkit-backdrop-filter: blur(24px) saturate(128%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 14px 36px rgba(16, 47, 58, 0.16),
+    0 2px 8px rgba(16, 47, 58, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.v2-glass-dark {
+  background-color: rgba(16, 47, 58, 0.72);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  border: 1px solid rgba(183, 213, 203, 0.24);
+  box-shadow:
+    0 10px 28px rgba(8, 22, 28, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.v2-glass-sheet {
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(24px) saturate(120%);
+  -webkit-backdrop-filter: blur(24px) saturate(120%);
+  border-top: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 -10px 32px rgba(16, 47, 58, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Explicit opaque fallback for accessibility / solid contrast mode */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .v2-glass-bar,
+  .v2-glass-panel,
+  .v2-glass-sheet {
+    background-color: #f4f7f6;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-color: #8eb3a7;
+  }
+
+  .v2-glass-dark {
+    background-color: #102f3a;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-color: rgba(183, 213, 203, 0.45);
+  }
+}
+
+html[data-glass-mode="opaque"] .v2-glass-bar,
+html[data-glass-mode="opaque"] .v2-glass-panel,
+html[data-glass-mode="opaque"] .v2-glass-sheet {
+  background-color: #f4f7f6;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: #8eb3a7;
+}
+
+html[data-glass-mode="opaque"] .v2-glass-dark {
+  background-color: #102f3a;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Shimmer loading bar without displaying misleading zero counts */
+@keyframes v2-shimmer {
+  0% {
+    background-position: -140% 0;
+  }
+  100% {
+    background-position: 140% 0;
+  }
+}
+
+.v2-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(16, 47, 58, 0.08) 20%,
+    rgba(16, 47, 58, 0.16) 50%,
+    rgba(16, 47, 58, 0.08) 80%
+  );
+  background-size: 200% 100%;
+  animation: v2-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-skeleton {
+    animation: none;
+    background: rgba(16, 47, 58, 0.12);
+  }
+}
+
+/* Prototype MapLibre control positioning overrides */
+.v2-map-host .maplibregl-ctrl-bottom-left {
+  left: 12px;
+  bottom: 14px;
+}
+
+.v2-map-host[data-mobile="true"] .maplibregl-ctrl-bottom-left {
+  top: 70px;
+  left: 12px;
+  bottom: auto;
+}
+
+.v2-map-host .maplibregl-ctrl-scale {
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(16, 47, 58, 0.25);
+  border-top: none;
+  color: #102f3a;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 2px 6px rgba(16, 47, 58, 0.1);
+}
