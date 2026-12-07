@@ -491,10 +491,12 @@ export function EvidenceInspector({
                 </a>
               ) : null}
               <Link
-                href={`/verifikasi?desa=${encodeURIComponent(desa)}`}
+                href={`/verifikasi?unit=${encodeURIComponent(selectedUnitId)}&desa=${encodeURIComponent(desa)}${
+                  stage6e5 ? "&queue=crosscheck44" : ""
+                }`}
                 className="inline-flex min-h-[34px] items-center rounded-sm border border-ocean/15 bg-white px-2.5 py-1 text-[11.5px] font-semibold text-ink hover:bg-cloud"
               >
-                Register Verifikasi
+                Buka di Verifikasi
               </Link>
             </div>
           </div>

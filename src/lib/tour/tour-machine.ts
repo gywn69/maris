@@ -12,7 +12,7 @@ export type TourStepId = (typeof TOUR_STEPS_ORDER)[number];
 
 export interface TourStepConfig {
   id: TourStepId;
-  stepNumber: number | null; // 1..5 for interactive steps, null for welcome/complete
+  stepNumber: number | null;
   eyebrow: string;
   title: string;
   body: string;
@@ -33,7 +33,7 @@ export const TOUR_STEP_CONFIGS: Record<TourStepId, TourStepConfig> = {
     stepNumber: null,
     eyebrow: "PANDUAN INTERAKTIF",
     title: "Kenali SMR dalam 5 langkah.",
-    body: "Pelajari cara mengaktifkan lapisan skrining, membaca arti warna, memilih unit contoh TB_300_980_33197, dan menelusuri bukti teknisnya. Tur ini opsional dan dapat dilewati kapan saja.",
+    body: "Pelajari wilayah pesisir Kuala Karang dan Tanjung Bunga, cara membaca kategori skrining, memilih unit prioritas TB_300_980_33197, serta syarat verifikasi sebelum intervensi. Tur ini dapat dilewati kapan saja tanpa mengubah preferensi peta Anda.",
     primaryCtaLabel: "Mulai tur",
     actionRequired: false,
     desktopTargetSelector: null,
@@ -43,8 +43,8 @@ export const TOUR_STEP_CONFIGS: Record<TourStepId, TourStepConfig> = {
     id: "step1_layer",
     stepNumber: 1,
     eyebrow: "LANGKAH 1 DARI 5",
-    title: "Aktifkan prioritas pemeriksaan",
-    body: "Nyalakan kotak centang Grid keputusan pada panel kontrol (atau tekan tombol di bawah) untuk menampilkan 792 unit skrining 300 m di atas citra Sentinel-2.",
+    title: "Kenali wilayah kajian pesisir",
+    body: "Dua desa pilot (792 unit grid 300 m, seluas 6.181,68 ha) dipetakan di atas konteks geografis Teluk Pakedai. Nyalakan lapisan Grid keputusan pada panel untuk menampilkan hasil skrining.",
     primaryCtaLabel: "Aktifkan lapisan",
     actionRequired: true,
     desktopTargetSelector: '[data-tour="layer-screening-toggle"]',
@@ -55,7 +55,7 @@ export const TOUR_STEP_CONFIGS: Record<TourStepId, TourStepConfig> = {
     stepNumber: 2,
     eyebrow: "LANGKAH 2 DARI 5",
     title: "Pahami warna pada peta",
-    body: "Merah menandai Perlu pemeriksaan aset (28 unit) dan hijau menandai Perlu pemeriksaan habitat (144 unit). Lokasi tanpa indikasi (324 unit) bukan berarti aman atau bebas kendala.",
+    body: "Merah menandai Periksa lahan produktif (28 unit) dan hijau menandai Periksa habitat mangrove (144 unit). Sebanyak 324 unit Belum ditemukan indikasi tetap tidak dinyatakan aman dari kendala lapangan.",
     primaryCtaLabel: "Saya paham",
     actionRequired: false,
     desktopTargetSelector: '[data-tour="category-legend"]',
@@ -65,8 +65,8 @@ export const TOUR_STEP_CONFIGS: Record<TourStepId, TourStepConfig> = {
     id: "step3_select_unit",
     stepNumber: 3,
     eyebrow: "LANGKAH 3 DARI 5",
-    title: "Pilih lokasi contoh",
-    body: "Pilih unit kanonis TB_300_980_33197 di Desa Tanjung Bunga langsung pada peta, daftar tabel, atau tombol bantu di bawah untuk memeriksa tumpang tindih aset dan perbedaan sumber mangrove.",
+    title: "Periksa lokasi prioritas nyata",
+    body: "Pilih unit contoh TB_300_980_33197 di Desa Tanjung Bunga langsung dari peta, kolom pencarian, atau tombol di bawah untuk meninjau indikasi tumpang tindih lahan.",
     primaryCtaLabel: "Pilih TB_300_980_33197",
     actionRequired: true,
     desktopTargetSelector: '[data-tour="demo-unit-selector"]',
@@ -76,8 +76,8 @@ export const TOUR_STEP_CONFIGS: Record<TourStepId, TourStepConfig> = {
     id: "step4_rationale",
     stepNumber: 4,
     eyebrow: "LANGKAH 4 DARI 5",
-    title: "Baca alasan pemeriksaan",
-    body: "Panel Detail Lokasi menjelaskan alasan prioritas P1 dalam bahasa Indonesia yang jelas serta apa yang harus diverifikasi terlebih dahulu. Ini urutan pemeriksaan, bukan izin intervensi.",
+    title: "Bandingkan bukti dan alasan prioritas",
+    body: "Inspektor lokasi merangkum perbandingan model GMW 2023, CGMD 2023, dan SMR bersama referensi lahan terpetakan. Kategori menunjukkan urutan pemeriksaan, bukan kerusakan terkonfirmasi ataupun kesiapan intervensi.",
     primaryCtaLabel: "Lanjut",
     actionRequired: false,
     desktopTargetSelector: '[data-tour="inspector-rationale"]',
@@ -87,8 +87,8 @@ export const TOUR_STEP_CONFIGS: Record<TourStepId, TourStepConfig> = {
     id: "step5_evidence",
     stepNumber: 5,
     eyebrow: "LANGKAH 5 DARI 5",
-    title: "Telusuri bukti pendukung",
-    body: "Buka panel Data Teknis, Bukti Mangrove, NDVI & Ekonomi (klik langsung bagiannya atau tekan tombol di bawah) untuk memeriksa angka raster nominal 30 m, median NDVI 6E.5, dan nilai moneter null.",
+    title: "Identifikasi syarat verifikasi",
+    body: "Buka bagian Data Teknis untuk memeriksa bukti piksel 30 m, median NDVI Stage 6E.5, nilai ekonomi null, dan status validasi HOLD sebelum menuju ruang bukti /verifikasi.",
     primaryCtaLabel: "Buka data teknis",
     actionRequired: true,
     desktopTargetSelector: '[data-tour="inspector-technical-trigger"]',
@@ -99,7 +99,7 @@ export const TOUR_STEP_CONFIGS: Record<TourStepId, TourStepConfig> = {
     stepNumber: null,
     eyebrow: "PANDUAN SELESAI",
     title: "Siap menjelajahi pesisir.",
-    body: "Sekarang Anda dapat membandingkan model (GMW 2023 vs CGMD 2023), berpindah resolusi 150/300/600 m, mengunduh CSV tersaring, atau membuka register /verifikasi. Panduan ini selalu dapat diulang dari tombol Panduan.",
+    body: "Anda kini dapat membandingkan GMW 2023 vs CGMD 2023, mencoba resolusi 150/300/600 m, atau membuka lembar bukti Sentinel-2 lengkap di /verifikasi. Seluruh lokasi tetap berstatus belum diizinkan intervensi (HOLD).",
     primaryCtaLabel: "Jelajahi peta",
     actionRequired: false,
     desktopTargetSelector: null,

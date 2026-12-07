@@ -73,6 +73,12 @@ import {
   TOUR_CANONICAL_UNIT_ID,
   type TourStepId,
 } from "@/lib/tour/tour-machine";
+import {
+  hasOfflineUrlParam,
+  isExplicitOfflineActive,
+  setExplicitOfflineMode,
+  syncOfflineFromUrl,
+} from "@/lib/offline/offline-mode";
 import { cn } from "@/lib/utils";
 
 const SmrMapCanvas = dynamic(
@@ -198,6 +204,7 @@ export function PetaWorkspace({
   );
 
   const [webglAvailable, setWebglAvailable] = React.useState(true);
+  const [offlineResolved, setOfflineResolved] = React.useState(false);
   const [mapRuntimeError, setMapRuntimeError] = React.useState<string | null>(null);
   const [tileStatus, setTileStatus] = React.useState<"loading" | "ready" | "error">("ready");
   const [isMobile, setIsMobile] = React.useState(false);
@@ -222,11 +229,15 @@ export function PetaWorkspace({
   const [tourActive, setTourActive] = React.useState(initialParsed.startTour);
   const [tourStep, setTourStep] = React.useState<TourStepId>("welcome");
   const tourTriggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const mobileMenuTriggerRef = React.useRef<HTMLButtonElement | null>(null);
   const preTourSnapshotRef = React.useRef<{
     state: MapWorkspaceState;
     leftOpen: boolean;
     rightOpen: boolean;
     inspectorTechOpen: boolean;
+    mobileSheetMode: "summary" | "location" | "layers" | "basemap" | "filters";
+    sheetSnap: SheetSnap;
+    hadCustomPreState: boolean;
   } | null>(null);
 
   const [searchInput, setSearchInput] = React.useState(
@@ -264,24 +275,35 @@ export function PetaWorkspace({
     updateViewport();
     window.addEventListener("resize", updateViewport);
 
+    syncOfflineFromUrl();
+    const offlinePreferred = isExplicitOfflineActive();
+    let effectiveInitialState = initialParsed.state;
+
     if (typeof window !== "undefined" && window.location.search) {
-      const parsed = parseWorkspaceSearchParams(
-        new URLSearchParams(window.location.search)
-      );
-      const nextSerialized = serializeWorkspaceSearchParams(parsed.state);
+      const sp = new URLSearchParams(window.location.search);
+      const parsed = parseWorkspaceSearchParams(sp);
+      effectiveInitialState = parsed.state;
+      const explicitOnlineBasemap =
+        sp.has("basemap") && sp.get("basemap") !== "luring" && sp.get("offline") !== "1";
+
+      if (offlinePreferred && !explicitOnlineBasemap) {
+        effectiveInitialState = { ...effectiveInitialState, basemap: "luring" };
+      }
+
+      const nextSerialized = serializeWorkspaceSearchParams(effectiveInitialState);
       const initialSerialized = serializeWorkspaceSearchParams(initialParsed.state);
       if (nextSerialized !== initialSerialized) {
-        setState(parsed.state);
+        setState(effectiveInitialState);
       }
-      if (parsed.state.unit) {
-        setSearchInput(parsed.state.unit);
+      if (effectiveInitialState.unit) {
+        setSearchInput(effectiveInitialState.unit);
         setRightOpen(true);
         if (window.innerWidth < 1024) {
           setMobileSheetMode("location");
           setSheetSnap("medium");
         }
       }
-      if (parsed.state.compare) {
+      if (effectiveInitialState.compare) {
         setLeftOpen(false);
       }
       if (parsed.scaleMismatchUnit) {
@@ -300,17 +322,32 @@ export function PetaWorkspace({
         );
       }
       if (parsed.startTour) {
+        const hasCustom =
+          effectiveInitialState.model !== "SMR23" ||
+          Boolean(effectiveInitialState.scenario) ||
+          effectiveInitialState.desa !== "ALL" ||
+          Boolean(effectiveInitialState.category) ||
+          effectiveInitialState.scale !== 300 ||
+          effectiveInitialState.protocol !== "absolute" ||
+          effectiveInitialState.compare ||
+          Boolean(effectiveInitialState.unit);
         preTourSnapshotRef.current = {
-          state: parsed.state,
-          leftOpen: true,
-          rightOpen: Boolean(parsed.state.unit),
+          state: effectiveInitialState,
+          leftOpen: !effectiveInitialState.compare,
+          rightOpen: Boolean(effectiveInitialState.unit),
           inspectorTechOpen: false,
+          mobileSheetMode: effectiveInitialState.unit ? "location" : "summary",
+          sheetSnap: effectiveInitialState.unit ? "medium" : "collapsed",
+          hadCustomPreState: hasCustom,
         };
         setTourStep("welcome");
         setTourActive(true);
       }
+    } else if (offlinePreferred && !hasOfflineUrlParam()) {
+      setState((prev) => ({ ...prev, basemap: "luring" }));
     }
 
+    setOfflineResolved(true);
     return () => window.removeEventListener("resize", updateViewport);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -853,16 +890,37 @@ export function PetaWorkspace({
 
   const startTourFlow = React.useCallback(() => {
     if (!tourActive) {
+      const hasCustom =
+        state.model !== "SMR23" ||
+        Boolean(state.scenario) ||
+        state.desa !== "ALL" ||
+        Boolean(state.category) ||
+        state.scale !== 300 ||
+        state.protocol !== "absolute" ||
+        state.compare ||
+        Boolean(state.unit);
       preTourSnapshotRef.current = {
         state,
         leftOpen,
         rightOpen,
         inspectorTechOpen,
+        mobileSheetMode,
+        sheetSnap,
+        hadCustomPreState: hasCustom,
       };
     }
     setTourActive(true);
     goToTourStep("welcome", "forward");
-  }, [tourActive, state, leftOpen, rightOpen, inspectorTechOpen, goToTourStep]);
+  }, [
+    tourActive,
+    state,
+    leftOpen,
+    rightOpen,
+    inspectorTechOpen,
+    mobileSheetMode,
+    sheetSnap,
+    goToTourStep,
+  ]);
 
   React.useEffect(() => {
     const onStartTour = () => startTourFlow();
@@ -930,6 +988,33 @@ export function PetaWorkspace({
     }
   }, [tourActive, tourStep, state.unit, unitDetailLoading, unitDetail, goToTourStep]);
 
+  const restorePreTourSnapshot = React.useCallback((restoreAlways: boolean) => {
+    const snap = preTourSnapshotRef.current;
+    if (snap && (restoreAlways || snap.hadCustomPreState)) {
+      setState((prev) => ({
+        ...snap.state,
+        basemap: snap.state.basemap ?? prev.basemap,
+      }));
+      setSearchInput(snap.state.unit ?? "");
+      setLeftOpen(snap.leftOpen);
+      setRightOpen(snap.rightOpen);
+      setInspectorTechOpen(snap.inspectorTechOpen);
+      setMobileSheetMode(snap.mobileSheetMode);
+      setSheetSnap(snap.sheetSnap);
+    }
+    preTourSnapshotRef.current = null;
+  }, []);
+
+  const focusReturnTrigger = React.useCallback(() => {
+    requestAnimationFrame(() => {
+      if (typeof window !== "undefined" && window.innerWidth < 1024) {
+        mobileMenuTriggerRef.current?.focus();
+      } else {
+        tourTriggerRef.current?.focus();
+      }
+    });
+  }, []);
+
   const handleTourPrimaryAction = React.useCallback(() => {
     if (tourStep === "welcome") {
       goToTourStep("step1_layer", "forward");
@@ -970,8 +1055,8 @@ export function PetaWorkspace({
     if (tourStep === "complete") {
       saveTourStatus("completed");
       setTourActive(false);
-      preTourSnapshotRef.current = null;
-      requestAnimationFrame(() => tourTriggerRef.current?.focus());
+      restorePreTourSnapshot(false);
+      focusReturnTrigger();
     }
   }, [
     tourStep,
@@ -981,6 +1066,8 @@ export function PetaWorkspace({
     inspectorTechOpen,
     goToTourStep,
     handleSelectUnit,
+    restorePreTourSnapshot,
+    focusReturnTrigger,
   ]);
 
   const handleTourBack = React.useCallback(() => {
@@ -990,17 +1077,9 @@ export function PetaWorkspace({
   const handleTourSkip = React.useCallback(() => {
     saveTourStatus("dismissed");
     setTourActive(false);
-    const snap = preTourSnapshotRef.current;
-    if (snap) {
-      setState(snap.state);
-      setSearchInput(snap.state.unit ?? "");
-      setLeftOpen(snap.leftOpen);
-      setRightOpen(snap.rightOpen);
-      setInspectorTechOpen(snap.inspectorTechOpen);
-      preTourSnapshotRef.current = null;
-    }
-    requestAnimationFrame(() => tourTriggerRef.current?.focus());
-  }, []);
+    restorePreTourSnapshot(true);
+    focusReturnTrigger();
+  }, [restorePreTourSnapshot, focusReturnTrigger]);
 
   const tourPendingLabel = React.useMemo(() => {
     if (tourStep === "step1_layer" && !state.showScreeningGrid) {
@@ -1113,8 +1192,8 @@ export function PetaWorkspace({
       className="relative flex min-h-[100dvh] flex-col overflow-hidden"
       style={{ backgroundColor: BASEMAP_MAP[state.basemap].backgroundHex }}
     >
-      {/* Full-bleed MapLibre Canvas */}
-      {!useFallbackList ? (
+      {/* Full-bleed MapLibre Canvas (waits 1 hydration tick so explicit offline persists before tile fetch) */}
+      {offlineResolved && !useFallbackList ? (
         <section
           aria-label="Kanvas peta interaktif wilayah kajian SMR"
           className="fixed inset-0 z-0"
@@ -1153,6 +1232,7 @@ export function PetaWorkspace({
                 variant="desktop"
                 activeBasemap={state.basemap}
                 onSelectBasemap={(bm: BasemapId) => {
+                  setExplicitOfflineMode(bm === "luring");
                   setState((prev) => ({ ...prev, basemap: bm }));
                   setGalleryOpen(false);
                 }}
@@ -1543,6 +1623,7 @@ export function PetaWorkspace({
           {/* Single 48px Floating Search & Menu Pill */}
           <header className="smr-v2-glass-bar fixed left-3 right-3 top-3 z-30 flex h-[48px] items-center gap-1 rounded-md px-1.5">
             <button
+              ref={mobileMenuTriggerRef}
               type="button"
               aria-label="Buka menu navigasi"
               aria-expanded={mobileMenuOpen}
@@ -1864,9 +1945,10 @@ export function PetaWorkspace({
                 <BasemapGallery
                   variant="mobile"
                   activeBasemap={state.basemap}
-                  onSelectBasemap={(bm: BasemapId) =>
-                    setState((prev) => ({ ...prev, basemap: bm }))
-                  }
+                  onSelectBasemap={(bm: BasemapId) => {
+                    setExplicitOfflineMode(bm === "luring");
+                    setState((prev) => ({ ...prev, basemap: bm }));
+                  }}
                   tileStatus={tileStatus}
                   compareActive={state.compare}
                 />
@@ -2090,6 +2172,7 @@ export function PetaWorkspace({
                 variant="primary"
                 size="sm"
                 onClick={() => {
+                  setExplicitOfflineMode(true);
                   setState((prev) => ({ ...prev, basemap: "luring" }));
                   setTileStatus("ready");
                 }}

@@ -55,7 +55,7 @@ export function EvidenceAtlasDialog({
       >
         <div className="space-y-4">
           {/* Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-ocean/14 bg-cloud px-3 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-ocean/15 bg-cloud px-3 py-2">
             <div className="flex items-center gap-2">
               <Button
                 type="button"
@@ -111,7 +111,7 @@ export function EvidenceAtlasDialog({
             tabIndex={0}
             role="region"
             aria-label={`Area gulir gambar lembar atlas ${activePage}`}
-            className="max-h-[54dvh] overflow-auto rounded-md border border-ocean/18 bg-white p-2 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-tidal"
+            className="max-h-[54dvh] overflow-auto rounded-md border border-ocean/20 bg-white p-2 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-tidal"
           >
             <img
               src={atlasUrl}
@@ -143,7 +143,7 @@ export function EvidenceAtlasDialog({
                       "flex min-h-[44px] flex-col items-start rounded-sm border px-3 py-2 text-left transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal",
                       isSelected
                         ? "border-tidal bg-tidal/10"
-                        : "border-ocean/14 bg-white hover:border-ocean/35"
+                        : "border-ocean/15 bg-white hover:border-ocean/30"
                     )}
                   >
                     <span className="font-mono text-support font-bold text-ink">

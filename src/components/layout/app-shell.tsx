@@ -4,6 +4,11 @@ import * as React from "react";
 import { FloatingNavbar } from "@/components/layout/floating-navbar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DEFAULT_DATASET_VERSION } from "@/lib/data/version";
+import {
+  isExplicitOfflineActive,
+  setExplicitOfflineMode,
+  syncOfflineFromUrl,
+} from "@/lib/offline/offline-mode";
 import { cn } from "@/lib/utils";
 
 export interface AppShellProps {
@@ -32,6 +37,7 @@ export function AppShell({
   className,
 }: AppShellProps) {
   const [opaqueMode, setOpaqueMode] = React.useState(false);
+  const [offlineMode, setOfflineMode] = React.useState(false);
 
   React.useEffect(() => {
     const saved = window.localStorage.getItem("smr-glass-mode");
@@ -39,6 +45,18 @@ export function AppShell({
       setOpaqueMode(true);
       document.documentElement.setAttribute("data-glass-mode", "opaque");
     }
+    syncOfflineFromUrl();
+    setOfflineMode(isExplicitOfflineActive());
+
+    const onOfflineChange = () => {
+      setOfflineMode(isExplicitOfflineActive());
+    };
+    window.addEventListener("smr:offline-change", onOfflineChange);
+    return () => window.removeEventListener("smr:offline-change", onOfflineChange);
+  }, []);
+
+  const handleToggleOffline = React.useCallback(() => {
+    setExplicitOfflineMode(!isExplicitOfflineActive());
   }, []);
 
   const handleToggleOpaque = React.useCallback(() => {
@@ -109,6 +127,8 @@ export function AppShell({
               <FloatingNavbar
                 opaqueMode={opaqueMode}
                 onToggleOpaqueMode={handleToggleOpaque}
+                offlineMode={offlineMode}
+                onToggleOfflineMode={handleToggleOffline}
                 surfaceMode="floating-glass"
               />
             </div>
@@ -118,6 +138,8 @@ export function AppShell({
             <FloatingNavbar
               opaqueMode={opaqueMode}
               onToggleOpaqueMode={handleToggleOpaque}
+              offlineMode={offlineMode}
+              onToggleOfflineMode={handleToggleOffline}
               surfaceMode="matte"
             />
           </div>

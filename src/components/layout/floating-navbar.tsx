@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Eye, Menu } from "lucide-react";
+import { Compass, Eye, Menu, WifiOff } from "lucide-react";
 import { Button, IconButton } from "@/components/ui/button";
 import { HelpTrigger } from "@/components/ui/help-trigger";
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -13,12 +13,16 @@ import { cn } from "@/lib/utils";
 export interface FloatingNavbarProps {
   opaqueMode: boolean;
   onToggleOpaqueMode: () => void;
+  offlineMode?: boolean;
+  onToggleOfflineMode?: () => void;
   surfaceMode?: "floating-glass" | "matte";
 }
 
 export function FloatingNavbar({
   opaqueMode,
   onToggleOpaqueMode,
+  offlineMode = false,
+  onToggleOfflineMode,
   surfaceMode = "matte",
 }: FloatingNavbarProps) {
   const pathname = usePathname();
@@ -97,8 +101,24 @@ export function FloatingNavbar({
         </nav>
       </div>
 
-      {/* Right utilities: Kontras padat, HelpTrigger, and mobile drawer */}
+      {/* Right utilities: Offline status indicator, Kontras padat, HelpTrigger, and mobile drawer */}
       <div className="flex shrink-0 items-center gap-1.5">
+        {offlineMode ? (
+          <button
+            type="button"
+            onClick={onToggleOfflineMode}
+            aria-pressed={offlineMode}
+            title="Mode luring aktif: tidak memuat ubin daring eksternal. Klik untuk beralih ke mode daring."
+            className={cn(
+              "inline-flex min-h-[36px] items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[12px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+              "border-tidal/40 bg-[#EEF7F4] text-tidal-deep hover:border-tidal"
+            )}
+          >
+            <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">Mode luring</span>
+          </button>
+        ) : null}
+
         <button
           type="button"
           aria-pressed={opaqueMode}

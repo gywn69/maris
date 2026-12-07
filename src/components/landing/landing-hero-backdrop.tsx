@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { buildUnifiedMapStyle } from "@/components/map/basemap-config";
+import { isExplicitOfflineActive, syncOfflineFromUrl } from "@/lib/offline/offline-mode";
 
 export interface LandingHeroBackdropProps {
   imagery2026RgbUrl: string;
@@ -9,22 +10,6 @@ export interface LandingHeroBackdropProps {
 }
 
 type BackdropMode = "online-map" | "offline-local";
-
-function hasExplicitOfflineQuery(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    const sp = new URLSearchParams(window.location.search);
-    if (sp.get("offline") === "1" || sp.get("basemap") === "luring") {
-      return true;
-    }
-    if (typeof navigator !== "undefined" && navigator.onLine === false) {
-      return true;
-    }
-  } catch {
-    return false;
-  }
-  return false;
-}
 
 function supportsWebGL(): boolean {
   if (typeof document === "undefined") return false;
@@ -58,9 +43,19 @@ export function LandingHeroBackdrop({
   const [mode, setMode] = React.useState<BackdropMode>("offline-local");
   const [mapReady, setMapReady] = React.useState(false);
 
+  const [offlineChangeTick, setOfflineChangeTick] = React.useState(0);
+
   React.useEffect(() => {
-    if (hasExplicitOfflineQuery() || !supportsWebGL()) {
+    const onOfflineChange = () => setOfflineChangeTick((t) => t + 1);
+    window.addEventListener("smr:offline-change", onOfflineChange);
+    return () => window.removeEventListener("smr:offline-change", onOfflineChange);
+  }, []);
+
+  React.useEffect(() => {
+    syncOfflineFromUrl();
+    if (isExplicitOfflineActive() || !supportsWebGL()) {
       setMode("offline-local");
+      setMapReady(false);
       return;
     }
 
@@ -135,7 +130,7 @@ export function LandingHeroBackdrop({
         }
       }
     };
-  }, []);
+  }, [offlineChangeTick]);
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0A2029]">

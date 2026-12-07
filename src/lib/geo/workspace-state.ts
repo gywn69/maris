@@ -177,9 +177,12 @@ export function parseWorkspaceSearchParams(
   }
 
   const rawBasemap = getParam("basemap");
+  const rawOffline = getParam("offline");
   const basemap: BasemapId = isValidBasemapId(rawBasemap)
     ? rawBasemap
-    : DEFAULT_WORKSPACE_STATE.basemap;
+    : rawOffline === "1"
+      ? "luring"
+      : DEFAULT_WORKSPACE_STATE.basemap;
 
   const rawImagery = getParam("imagery");
   const imagery: ImageryLayerKey = isValidImageryKey(rawImagery)

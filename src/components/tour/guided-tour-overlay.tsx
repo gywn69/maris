@@ -1,11 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { ArrowLeft, ArrowRight, RotateCcw, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, ArrowUpRight, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GlassSurface } from "@/components/ui/glass-surface";
 import { useReducedMotionPref } from "@/lib/motion/use-scroll-scene";
-import { TOUR_STEP_CONFIGS, type TourStepId } from "@/lib/tour/tour-machine";
+import {
+  TOUR_CANONICAL_UNIT_ID,
+  TOUR_STEP_CONFIGS,
+  type TourStepId,
+} from "@/lib/tour/tour-machine";
 import { cn } from "@/lib/utils";
 
 export interface TargetRect {
@@ -33,12 +38,35 @@ function getVisibleTargetRect(selector: string | null): TargetRect | null {
   for (const el of candidates) {
     const rect = el.getBoundingClientRect();
     if (rect.width > 4 && rect.height > 4) {
+      let top = rect.top;
+      let bottom = rect.bottom;
+      let left = rect.left;
+      let right = rect.right;
+
+      // Clamp against scrollable ancestor viewport (e.g. MobileSnapSheet)
+      let parent = el.parentElement;
+      while (parent) {
+        const cs = window.getComputedStyle(parent);
+        if (cs.overflowY === "auto" || cs.overflowY === "scroll" || cs.overflowY === "hidden") {
+          const pRect = parent.getBoundingClientRect();
+          if (pRect.height > 20) {
+            top = Math.max(top, pRect.top);
+            bottom = Math.min(bottom, pRect.bottom);
+            left = Math.max(left, pRect.left);
+            right = Math.min(right, pRect.right);
+          }
+        }
+        parent = parent.parentElement;
+      }
+
+      const clampedH = Math.max(24, bottom - top);
+      const clampedW = Math.max(24, right - left);
       const pad = 6;
       return {
-        left: Math.max(4, rect.left - pad),
-        top: Math.max(4, rect.top - pad),
-        width: rect.width + pad * 2,
-        height: rect.height + pad * 2,
+        left: Math.max(4, left - pad),
+        top: Math.max(4, top - pad),
+        width: clampedW + pad * 2,
+        height: clampedH + pad * 2,
       };
     }
   }
@@ -72,19 +100,22 @@ export function GuidedTourOverlay({
   const isMobile = viewport.w < 1024;
   const activeSelector = isMobile ? cfg.mobileTargetSelector : cfg.desktopTargetSelector;
 
-  // Bring offscreen target (e.g. lower control panel checkbox) into view on step change
+  // Bring target into view on step change (re-run after MobileSnapSheet 200ms height transition)
   React.useEffect(() => {
     if (!active || !activeSelector || typeof document === "undefined") return;
-    const candidates = Array.from(document.querySelectorAll(activeSelector));
-    for (const el of candidates) {
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 4 && rect.height > 4) {
-        if (rect.bottom > window.innerHeight - 24 || rect.top < 88) {
-          el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+    const ensureVisible = () => {
+      const candidates = Array.from(document.querySelectorAll(activeSelector));
+      for (const el of candidates) {
+        const rect = el.getBoundingClientRect();
+        if (rect.width > 4 && rect.height > 4) {
+          el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+          break;
         }
-        break;
       }
-    }
+    };
+    ensureVisible();
+    const t = window.setTimeout(ensureVisible, 230);
+    return () => window.clearTimeout(t);
   }, [active, activeSelector, step]);
 
   // Measure viewport, spotlight target rect & card height reactively
@@ -170,14 +201,14 @@ export function GuidedTourOverlay({
       transform: "translate(-50%, -50%)",
     };
   } else if (isMobile) {
-    // On mobile, place coachmark opposite the target's vertical half so target stays uncovered
-    const targetCenterY = targetRect.top + targetRect.height / 2;
-    const placeTop = targetCenterY > viewport.h * 0.48;
+    // Top targets (like Step 3 search bar) keep coachmark at bottom; sheet/lower targets put coachmark cleanly at top
+    const placeTop = targetRect.top >= 110;
     cardStyle = {
       width: `${cardWidth}px`,
       left: "50%",
       transform: "translateX(-50%)",
-      ...(placeTop ? { top: "84px" } : { bottom: "16px" }),
+      maxHeight: placeTop ? "40dvh" : "50dvh",
+      ...(placeTop ? { top: "68px" } : { bottom: "16px" }),
     };
   } else {
     const gap = 16;
@@ -275,10 +306,13 @@ export function GuidedTourOverlay({
         radius="lg"
         style={cardStyle}
         className={cn(
-          "pointer-events-auto fixed z-[70] max-h-[82dvh] overflow-y-auto p-5 shadow-glass-lg",
+          "pointer-events-auto fixed z-[70] max-h-[82dvh] overflow-y-auto p-4 shadow-glass-lg sm:p-5",
           !reducedMotion && "transition-[top,left,bottom] duration-200 ease-out"
         )}
       >
+        <div className="sr-only" aria-live="polite">
+          {cfg.eyebrow}: {cfg.title}
+        </div>
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">
             <span className="font-mono text-[12px] font-bold tracking-wide text-tidal-deep">
@@ -368,10 +402,22 @@ export function GuidedTourOverlay({
             )}
           </div>
 
-          <Button type="button" variant="primary" size="sm" onClick={onPrimaryAction}>
-            <span>{primaryLabel}</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {step === "complete" ? (
+              <Button type="button" variant="outline" size="sm" asChild>
+                <Link
+                  href={`/verifikasi?unit=${encodeURIComponent(TOUR_CANONICAL_UNIT_ID)}&queue=crosscheck44`}
+                >
+                  <span>Buka Bukti 6E.5</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </Button>
+            ) : null}
+            <Button type="button" variant="primary" size="sm" onClick={onPrimaryAction}>
+              <span>{primaryLabel}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Button>
+          </div>
         </div>
       </GlassSurface>
     </div>

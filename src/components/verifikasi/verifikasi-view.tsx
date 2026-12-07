@@ -25,11 +25,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { EvidenceStatus } from "@/components/ui/evidence-status";
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
-import { Metric } from "@/components/ui/metric";
 import { Select, type SelectOption } from "@/components/ui/select";
 import { SourceMetadata } from "@/components/ui/source-metadata";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { EvidenceAtlasDialog } from "@/components/verifikasi/evidence-atlas-dialog";
+import { FourImageEvidenceViewer } from "@/components/verifikasi/four-image-evidence-viewer";
+import { NdviObservationCard } from "@/components/verifikasi/ndvi-observation-card";
 import type {
   AssetReview28Record,
   VerifikasiPageData,
@@ -42,6 +43,7 @@ import {
   UNKNOWN_VALUE_LABEL,
   UNVERIFIED_STATUS_LABEL,
 } from "@/lib/formatters";
+import { MAP_CATEGORY_LABELS_ID } from "@/lib/geo/map-labels";
 import {
   MODEL_LABELS_ID,
   SCREENING_CATEGORIES,
@@ -59,54 +61,75 @@ type CrossSortField = "review_id" | "unit_id" | "desa" | "priority" | "ndvi_medi
 const CANONICAL_DEMO_UNIT_ID = "TB_300_980_33197";
 
 const VILLAGE_OPTIONS: readonly SelectOption[] = [
-  { value: "ALL", label: "Semua Desa (Kuala Karang & Tanjung Bunga)" },
+  { value: "ALL", label: "Semua Desa (2)" },
   { value: "Kuala Karang", label: "Desa Kuala Karang" },
   { value: "Tanjung Bunga", label: "Desa Tanjung Bunga" },
 ];
 
 const ASSET28_PRIORITY_OPTIONS: readonly SelectOption[] = [
-  { value: "ALL", label: "Semua Prioritas Aset (28)" },
-  { value: "P1_ASSET_DISAGREEMENT", label: "P1 · Ketidaksepakatan Sumber (27)" },
-  { value: "P1B_ASSET_CONSENSUS", label: "P1B · Konsensus Mangrove (1)" },
+  { value: "ALL", label: "Semua Prioritas (28)" },
+  { value: "P1_ASSET_DISAGREEMENT", label: "P1 · Beda Sumber (27)" },
+  { value: "P1B_ASSET_CONSENSUS", label: "P1B · Konsensus (1)" },
 ];
 
 const CROSSCHECK44_PRIORITY_OPTIONS: readonly SelectOption[] = [
-  { value: "ALL", label: "Semua Strata Pemeriksaan (44)" },
-  { value: "P1_ASSET_DISAGREEMENT", label: "P1 · Aset & Ketidaksepakatan (27)" },
-  { value: "P1B_ASSET_CONSENSUS", label: "P1B · Aset Konsensus (1)" },
+  { value: "ALL", label: "Semua Strata (44)" },
+  { value: "P1_ASSET_DISAGREEMENT", label: "P1 · Lahan & Beda Sumber (27)" },
+  { value: "P1B_ASSET_CONSENSUS", label: "P1B · Lahan Konsensus (1)" },
   { value: "P3_HABITAT_REVIEW", label: "P3 · Pembanding Habitat (4)" },
   { value: "P2_CONFLICT_OR_WEAK", label: "P2 · Pembanding Bukti Lemah (4)" },
   { value: "P2_INSUFFICIENT_DATA", label: "P2 · Pembanding Data Kurang (4)" },
-  { value: "P4_NO_SCREEN_SIGNAL", label: "P4 · Pembanding Tanpa Sinyal (4)" },
+  { value: "P4_NO_SCREEN_SIGNAL", label: "P4 · Pembanding Tanpa Indikasi (4)" },
+];
+
+const CATEGORY_FILTER_OPTIONS: readonly SelectOption[] = [
+  { value: "ALL", label: "Semua Kategori Skrining" },
+  { value: "ASSET_REVIEW", label: MAP_CATEGORY_LABELS_ID.ASSET_REVIEW.label },
+  { value: "HABITAT_REVIEW", label: MAP_CATEGORY_LABELS_ID.HABITAT_REVIEW.label },
+  { value: "WEAK_REVIEW", label: MAP_CATEGORY_LABELS_ID.WEAK_REVIEW.label },
+  { value: "INSUFFICIENT", label: MAP_CATEGORY_LABELS_ID.INSUFFICIENT.label },
+  { value: "NO_SIGNAL", label: MAP_CATEGORY_LABELS_ID.NO_SIGNAL.label },
+];
+
+const STATUS_FILTER_OPTIONS: readonly SelectOption[] = [
+  { value: "ALL", label: "Semua Status Verifikasi" },
+  { value: "PENDING", label: "Validasi Independen: PENDING" },
+  { value: "COMPOSITE_CROSSCHECKED", label: "Audit Komposit 6E.5 Selesai" },
 ];
 
 const PRIORITY_BADGE_MAP: Record<
   VerificationPriority,
-  { label: string; badgeClass: string }
+  { label: string; category: ScreeningCategory; badgeClass: string }
 > = {
   P1_ASSET_DISAGREEMENT: {
-    label: "P1 · Aset & Beda Sumber",
-    badgeClass: "border-[#A94343]/45 bg-[#FCF1F1] text-[#732424]",
+    label: "P1 · Lahan & Beda Sumber",
+    category: "ASSET_REVIEW",
+    badgeClass: "border-[#A94343]/40 bg-[#FCF1F1] text-[#732424]",
   },
   P1B_ASSET_CONSENSUS: {
-    label: "P1B · Aset Konsensus",
-    badgeClass: "border-[#A94343]/45 bg-[#FCF1F1] text-[#732424]",
+    label: "P1B · Lahan Konsensus",
+    category: "ASSET_REVIEW",
+    badgeClass: "border-[#A94343]/40 bg-[#FCF1F1] text-[#732424]",
   },
   P3_HABITAT_REVIEW: {
     label: "P3 · Periksa Habitat",
-    badgeClass: "border-[#2D806C]/45 bg-[#EEF7F4] text-[#195446]",
+    category: "HABITAT_REVIEW",
+    badgeClass: "border-[#2D806C]/40 bg-[#EEF7F4] text-[#195446]",
   },
   P2_CONFLICT_OR_WEAK: {
     label: "P2 · Bukti Lemah",
-    badgeClass: "border-[#C99A43]/55 bg-[#FCF7EC] text-[#6E4E12]",
+    category: "WEAK_REVIEW",
+    badgeClass: "border-[#C99A43]/60 bg-[#FCF7EC] text-[#6E4E12]",
   },
   P2_INSUFFICIENT_DATA: {
     label: "P2 · Data Kurang",
-    badgeClass: "border-[#858C95]/55 bg-[#F2F4F6] text-[#3D444D]",
+    category: "INSUFFICIENT",
+    badgeClass: "border-[#858C95]/60 bg-[#F2F4F6] text-[#3D444D]",
   },
   P4_NO_SCREEN_SIGNAL: {
-    label: "P4 · Tanpa Sinyal",
-    badgeClass: "border-[#6E827E]/55 bg-[#F4F7F6] text-[#244854]",
+    label: "P4 · Belum Ditemukan Indikasi",
+    category: "NO_SIGNAL",
+    badgeClass: "border-[#6E827E]/60 bg-[#F4F7F6] text-[#244854]",
   },
 };
 
@@ -154,6 +177,8 @@ export function VerifikasiView({
   const [searchText, setSearchText] = React.useState("");
   const [desaFilter, setDesaFilter] = React.useState<VillageFilter>(initialDesa);
   const [priorityFilter, setPriorityFilter] = React.useState<string>(initialPriority);
+  const [categoryFilter, setCategoryFilter] = React.useState<"ALL" | ScreeningCategory>("ALL");
+  const [statusFilter, setStatusFilter] = React.useState<string>("ALL");
 
   const [assetSort, setAssetSort] = React.useState<{
     field: AssetSortField;
@@ -179,6 +204,14 @@ export function VerifikasiView({
   const [atlasDialogOpen, setAtlasDialogOpen] = React.useState(false);
   const [atlasDialogPage, setAtlasDialogPage] = React.useState(6);
 
+  const crossByUnitMap = React.useMemo(() => {
+    const map = new Map<string, VisualCrosscheck44Record>();
+    for (const r of register.visual_crosscheck_44) {
+      map.set(r.unit_id, r);
+    }
+    return map;
+  }, [register.visual_crosscheck_44]);
+
   const handleQueueChange = (nextVal: string) => {
     const nextQueue = nextVal === "crosscheck44" ? "crosscheck44" : "asset28";
     setActiveQueue(nextQueue);
@@ -192,7 +225,6 @@ export function VerifikasiView({
     }
   };
 
-  // On-demand technical unit fetch when expanding disclosure for a unit not yet cached
   const fetchUnitDetail = React.useCallback(
     async (unitId: string) => {
       if (unitDetailCache[unitId]) {
@@ -223,17 +255,23 @@ export function VerifikasiView({
     [unitDetailCache]
   );
 
+  // Load detail automatically when selecting another unit so model calls & asset areas stay populated
   React.useEffect(() => {
-    if (technicalOpen && selectedUnitId && !unitDetailCache[selectedUnitId]) {
+    if (selectedUnitId && !unitDetailCache[selectedUnitId]) {
       void fetchUnitDetail(selectedUnitId);
     }
-  }, [technicalOpen, selectedUnitId, unitDetailCache, fetchUnitDetail]);
+  }, [selectedUnitId, unitDetailCache, fetchUnitDetail]);
 
   const filteredAsset28 = React.useMemo(() => {
     const q = searchText.trim().toLowerCase();
     const list = register.baseline_asset_review_28.filter((row) => {
       if (desaFilter !== "ALL" && row.desa !== desaFilter) return false;
       if (priorityFilter !== "ALL" && row.verification_priority !== priorityFilter) return false;
+      if (categoryFilter !== "ALL" && row.SMR23 !== categoryFilter) return false;
+      if (statusFilter === "COMPOSITE_CROSSCHECKED") {
+        const c = crossByUnitMap.get(row.unit_id);
+        if (!c || c.visual_review_status !== "COMPOSITE_CROSSCHECKED") return false;
+      }
       if (q) {
         const hay = `${row.unit_id} ${row.review_id} ${row.desa} ${row.decision_reason_id}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -260,13 +298,33 @@ export function VerifikasiView({
           return a.unit_id.localeCompare(b.unit_id) * dirMult;
       }
     });
-  }, [register.baseline_asset_review_28, desaFilter, priorityFilter, searchText, assetSort]);
+  }, [
+    register.baseline_asset_review_28,
+    desaFilter,
+    priorityFilter,
+    categoryFilter,
+    statusFilter,
+    crossByUnitMap,
+    searchText,
+    assetSort,
+  ]);
 
   const filteredCrosscheck44 = React.useMemo(() => {
     const q = searchText.trim().toLowerCase();
     const list = register.visual_crosscheck_44.filter((row) => {
       if (desaFilter !== "ALL" && row.desa !== desaFilter) return false;
       if (priorityFilter !== "ALL" && row.priority !== priorityFilter) return false;
+      if (categoryFilter !== "ALL") {
+        const rowCat = PRIORITY_BADGE_MAP[row.priority].category;
+        if (rowCat !== categoryFilter) return false;
+      }
+      if (statusFilter === "PENDING" && row.independent_verification !== "PENDING") return false;
+      if (
+        statusFilter === "COMPOSITE_CROSSCHECKED" &&
+        row.visual_review_status !== "COMPOSITE_CROSSCHECKED"
+      ) {
+        return false;
+      }
       if (q) {
         const hay = `${row.unit_id} ${row.review_id} ${row.desa} ${row.decision_reason_id} ${row.visual_notes}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -290,11 +348,20 @@ export function VerifikasiView({
         case "review_id":
         default:
           return (
-            Number(a.review_id.replace(/\D/g, "")) - Number(b.review_id.replace(/\D/g, ""))
-          ) * dirMult;
+            (Number(a.review_id.replace(/\D/g, "")) - Number(b.review_id.replace(/\D/g, ""))) *
+            dirMult
+          );
       }
     });
-  }, [register.visual_crosscheck_44, desaFilter, priorityFilter, searchText, crossSort]);
+  }, [
+    register.visual_crosscheck_44,
+    desaFilter,
+    priorityFilter,
+    categoryFilter,
+    statusFilter,
+    searchText,
+    crossSort,
+  ]);
 
   const activeAssetRecord: AssetReview28Record | null =
     register.baseline_asset_review_28.find((r) => r.unit_id === selectedUnitId) ?? null;
@@ -333,13 +400,20 @@ export function VerifikasiView({
     setSearchText("");
     setDesaFilter("ALL");
     setPriorityFilter("ALL");
+    setCategoryFilter("ALL");
+    setStatusFilter("ALL");
   };
 
   const handleSelectDemo = () => {
-    setSearchText("");
-    setDesaFilter("ALL");
-    setPriorityFilter("ALL");
+    handleResetFilters();
     setSelectedUnitId(CANONICAL_DEMO_UNIT_ID);
+  };
+
+  const selectRecordAndScroll = (unitId: string) => {
+    setSelectedUnitId(unitId);
+    if (typeof window !== "undefined" && window.innerWidth < 1280) {
+      document.getElementById("bukti-terpilih")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
   const openAtlasForPage = (page: number) => {
@@ -385,27 +459,55 @@ export function VerifikasiView({
     activeCrossRecord?.verification_needed_id ??
     UNKNOWN_VALUE_LABEL;
 
+  const selectedCategory: ScreeningCategory =
+    (activeUnitDetail?.SMR23 as ScreeningCategory | undefined) ??
+    activeAssetRecord?.SMR23 ??
+    PRIORITY_BADGE_MAP[selectedPriority].category;
+
+  const gmwCat = ((activeUnitDetail?.GMW23 ?? activeAssetRecord?.GMW23 ?? selectedCategory) as ScreeningCategory);
+  const cgmdCat = ((activeUnitDetail?.CGMD23 ?? activeAssetRecord?.CGMD23 ?? selectedCategory) as ScreeningCategory);
+  const smrCat = ((activeUnitDetail?.SMR23 ?? activeAssetRecord?.SMR23 ?? selectedCategory) as ScreeningCategory);
+
+  const perkebunanHa = (activeUnitDetail?.perkebunan_rbi_ha ?? activeAssetRecord?.perkebunan_rbi_ha) as
+    | number
+    | null
+    | undefined;
+  const tambakHa = (activeUnitDetail?.tambak_rbi_ha ?? activeAssetRecord?.tambak_rbi_ha) as
+    | number
+    | null
+    | undefined;
+  const lbsHa = (activeUnitDetail?.lbs_big_ha ?? activeAssetRecord?.lbs_big_ha) as
+    | number
+    | null
+    | undefined;
+
   const hasActiveFilter =
-    searchText.trim() !== "" || desaFilter !== "ALL" || priorityFilter !== "ALL";
+    searchText.trim() !== "" ||
+    desaFilter !== "ALL" ||
+    priorityFilter !== "ALL" ||
+    categoryFilter !== "ALL" ||
+    statusFilter !== "ALL";
 
   return (
-    <div className="min-w-0 w-full space-y-6 py-2">
-      {/* Header & Strict Queue Separation */}
-      <section className="rounded-lg border border-ocean/14 bg-white p-6 shadow-glass-sm">
+    <div className="min-w-0 w-full space-y-6">
+      {/* ====================================================================
+          1. WORKSPACE HEADER & STRICT SCOPE SEPARATION (28 vs 44 vs 11)
+         ==================================================================== */}
+      <section className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 text-support">
               <EvidenceStatus tone="pending" label="Verifikasi Independen: PENDING" />
               <EvidenceStatus
                 tone="not_authorized"
                 label="Otorisasi Intervensi: NOT_AUTHORIZED (792/792)"
               />
             </div>
-            <h1 className="text-page font-bold text-ink">
-              Register Prioritas Verifikasi &amp; Atlas Bukti Visual
+            <h1 className="text-page font-bold text-ink sm:text-[32px]">
+              Ruang Investigasi Bukti &amp; Register Verifikasi
             </h1>
             <p className="max-w-3xl text-body leading-relaxed text-ink-secondary">
-              Register baca-saja untuk menelusuri alasan prioritas dan bukti citra sebelum survei lapangan independen. Seluruh catatan bersifat penjadwalan pemeriksaan — tidak ada pengajuan verifikasi tiruan maupun pengubahan status otorisasi.
+              Ruang baca-saja untuk menelusuri alasan lokasi diprioritaskan, perbandingan sumber mangrove, dan bukti citra Sentinel-2 sebelum survei lapangan. Tidak ada pengubahan status otorisasi maupun klaim temuan lapangan terkonfirmasi.
             </p>
           </div>
 
@@ -413,68 +515,68 @@ export function VerifikasiView({
             <a href={filteredExportHref} download>
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>
-                Unduh CSV {activeQueue === "asset28" ? "Prioritas Aset" : "Audit Visual"}
+                Unduh CSV {activeQueue === "asset28" ? "Prioritas Lahan (28)" : "Audit Visual (44)"}
               </span>
             </a>
           </Button>
         </div>
 
-        {/* Strict Separation Cards: 28 vs 44 vs 11 Atlas Sheets */}
-        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="rounded-md border border-[#A94343]/30 bg-[#FCF1F1]/70 p-4">
-            <div className="text-support font-bold text-[#732424]">
-              Antrian 1 · Prioritas Aset Baseline (Stage 6E)
-            </div>
-            <div className="mt-1 flex items-baseline gap-2">
-              <Metric
-                label="Unit Pemeriksaan Aset (300 m)"
-                value={formatNumberId(register.counts.baseline_asset_review_total)}
-                unit="unit"
-                qualifier={`${formatNumberId(
-                  register.counts.baseline_p1_asset_disagreement
-                )} P1 ketidaksepakatan + ${formatNumberId(
-                  register.counts.baseline_p1b_asset_consensus
-                )} P1B konsensus`}
-              />
-            </div>
+        {/* Hairline Scope Separation Strip (28 baseline / 27 P1 / 17 comparators / 44 total / 11 atlas) */}
+        <dl className="mt-5 grid grid-cols-1 gap-4 border-y border-ocean/10 py-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="border-l-2 border-[#A94343] pl-3.5">
+            <dt className="text-[12px] font-semibold text-ink-secondary">
+              Antrian 1: Prioritas Lahan Baseline
+            </dt>
+            <dd className="mt-1 font-mono text-[22px] font-bold text-[#732424] smr-tabular">
+              {formatNumberId(register.counts.baseline_asset_review_total)} unit
+            </dd>
+            <p className="mt-0.5 text-[12px] text-ink-secondary">
+              {formatNumberId(register.counts.baseline_p1_asset_disagreement)} P1 beda sumber +{" "}
+              {formatNumberId(register.counts.baseline_p1b_asset_consensus)} P1B konsensus (Stage 6E).
+            </p>
           </div>
 
-          <div className="rounded-md border border-ocean/16 bg-cloud p-4">
-            <div className="text-support font-bold text-tidal-deep">
-              Antrian 2 · Audit Visual Komposit (Stage 6E.5)
-            </div>
-            <div className="mt-1">
-              <Metric
-                label="Rekaman Pemeriksaan Silang"
-                value={formatNumberId(register.counts.visual_crosscheck_total)}
-                unit="rekaman"
-                qualifier={`${formatNumberId(
-                  register.counts.visual_crosscheck_p1_all_mapped_disagreement
-                )} P1 aset + ${formatNumberId(
-                  register.counts.visual_crosscheck_descriptive_comparators
-                )} pembanding deskriptif`}
-              />
-            </div>
+          <div className="border-l-2 border-tidal pl-3.5">
+            <dt className="text-[12px] font-semibold text-ink-secondary">
+              Antrian 2: Audit Visual Deskriptif
+            </dt>
+            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+              {formatNumberId(register.counts.visual_crosscheck_total)} rekaman
+            </dd>
+            <p className="mt-0.5 text-[12px] text-ink-secondary">
+              {formatNumberId(register.counts.visual_crosscheck_p1_all_mapped_disagreement)} P1 aset +{" "}
+              {formatNumberId(register.counts.visual_crosscheck_descriptive_comparators)} pembanding (termasuk 1 P1B).
+            </p>
           </div>
 
-          <div className="rounded-md border border-ocean/16 bg-cloud p-4">
-            <div className="text-support font-bold text-tidal-deep">
-              Dokumen Visual · Atlas Stage 6E.5
-            </div>
-            <div className="mt-1">
-              <Metric
-                label="Lembar Atlas Bukti Komposit"
-                value={formatNumberId(register.counts.atlas_pages)}
-                unit="lembar PNG"
-                qualifier="4 unit per lembar · status independen: PENDING"
-              />
-            </div>
+          <div className="border-l-2 border-ocean/30 pl-3.5">
+            <dt className="text-[12px] font-semibold text-ink-secondary">
+              Sumber Lembar Atlas Komposit Asli
+            </dt>
+            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+              {formatNumberId(register.counts.atlas_pages)} lembar
+            </dd>
+            <p className="mt-0.5 text-[12px] text-ink-secondary">
+              4 unit per lembar PNG · Sentinel-2 2025 dan 2026 (Stage 6E.5).
+            </p>
           </div>
-        </div>
+
+          <div className="border-l-2 border-[#C99A43] pl-3.5">
+            <dt className="text-[12px] font-semibold text-ink-secondary">
+              Validasi &amp; Persetujuan Intervensi
+            </dt>
+            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+              0 / 792 unit
+            </dd>
+            <p className="mt-0.5 text-[12px] text-ink-secondary">
+              Seluruh lokasi berstatus independen PENDING dan HOLD.
+            </p>
+          </div>
+        </dl>
 
         <div
           role="note"
-          className="mt-4 flex items-start gap-2.5 rounded-md border border-ocean/18 bg-cloud px-4 py-3 text-support leading-relaxed text-ink-secondary"
+          className="mt-4 flex items-start gap-2.5 rounded-md border border-ocean/15 bg-cloud px-4 py-3 text-support leading-relaxed text-ink-secondary"
         >
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-tidal-deep" aria-hidden="true" />
           <p>
@@ -484,12 +586,14 @@ export function VerifikasiView({
         </div>
       </section>
 
-      {/* Tabs + Filter Toolbar */}
+      {/* ====================================================================
+          2. QUEUE TABS + SEARCH & REAL FILTERS
+         ==================================================================== */}
       <AccessibleTabs value={activeQueue} onValueChange={handleQueueChange}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <AccessibleTabsList aria-label="Pilih antrian register verifikasi">
             <AccessibleTabsTrigger value="asset28">
-              Prioritas Aset Baseline ({formatNumberId(register.counts.baseline_asset_review_total)} Unit)
+              Prioritas Lahan Baseline ({formatNumberId(register.counts.baseline_asset_review_total)} Unit)
             </AccessibleTabsTrigger>
             <AccessibleTabsTrigger value="crosscheck44">
               Pemeriksaan Silang Visual ({formatNumberId(register.counts.visual_crosscheck_total)} Rekaman ·{" "}
@@ -503,11 +607,10 @@ export function VerifikasiView({
           </Button>
         </div>
 
-        {/* Search & Filters */}
-        <div className="mt-4 grid grid-cols-1 gap-3 rounded-lg border border-ocean/14 bg-white p-4 shadow-glass-sm md:grid-cols-12 md:items-end">
-          <div className="flex flex-col gap-1.5 md:col-span-5">
+        <div className="mt-4 grid grid-cols-1 gap-3 rounded-lg border border-ocean/[0.12] bg-white p-4 md:grid-cols-12 md:items-end">
+          <div className="flex flex-col gap-1.5 md:col-span-4">
             <label htmlFor="verifikasi-search" className="text-support font-semibold text-ink-secondary">
-              Cari ID Unit, Kode Review, atau Alasan
+              Cari Lokasi, ID Unit, atau Kode Review
             </label>
             <div className="relative">
               <Search
@@ -519,13 +622,13 @@ export function VerifikasiView({
                 type="search"
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
-                placeholder="Mis. TB_300_980_33197 atau R22"
+                placeholder="Mis. TB_300_980_33197, R22, atau Tanjung"
                 className="min-h-[44px] w-full rounded-sm border border-ocean/20 bg-white pl-9 pr-3 text-body text-ink placeholder:text-ink-muted focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
               />
             </div>
           </div>
 
-          <div className="md:col-span-3">
+          <div className="md:col-span-2">
             <Select
               label="Desa"
               value={desaFilter}
@@ -534,7 +637,7 @@ export function VerifikasiView({
             />
           </div>
 
-          <div className="md:col-span-3">
+          <div className="md:col-span-2">
             <Select
               label="Prioritas"
               value={priorityFilter}
@@ -545,53 +648,73 @@ export function VerifikasiView({
             />
           </div>
 
-          <div className="flex items-center justify-end md:col-span-1">
-            {hasActiveFilter ? (
+          <div className="md:col-span-2">
+            <Select
+              label="Kategori"
+              value={categoryFilter}
+              onValueChange={(val) => setCategoryFilter(val as "ALL" | ScreeningCategory)}
+              options={CATEGORY_FILTER_OPTIONS}
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <Select
+              label="Status"
+              value={statusFilter}
+              onValueChange={setStatusFilter}
+              options={STATUS_FILTER_OPTIONS}
+            />
+          </div>
+
+          {hasActiveFilter ? (
+            <div className="flex justify-end md:col-span-12">
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 onClick={handleResetFilters}
                 aria-label="Atur ulang saringan register"
-                className="w-full md:w-auto"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                <span>Reset</span>
+                <span>Atur Ulang Saringan</span>
               </Button>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </div>
 
-        {/* Main Master-Detail Layout */}
-        <div className="mt-4 grid grid-cols-1 gap-5 xl:grid-cols-12">
-          {/* Left: Sortable Register Table */}
-          <div className="min-w-0 xl:col-span-7">
+        {/* ====================================================================
+            3. MASTER REGISTER (LEFT 6) & FOCUSED 9-PART EVIDENCE VIEWER (RIGHT 6)
+           ==================================================================== */}
+        <div className="mt-5 grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+          {/* Left: Compact Verification Register */}
+          <div className="min-w-0 xl:col-span-6">
             <AccessibleTabsContent value="asset28" className="mt-0">
               {filteredAsset28.length === 0 ? (
                 <EmptyState
                   title="Tidak ada unit prioritas yang cocok"
-                  description="Ubah kata kunci pencarian atau saringan desa dan prioritas."
+                  description="Ubah kata kunci pencarian atau saringan desa, prioritas, dan kategori."
                   actionLabel="Atur Ulang Saringan"
                   onAction={handleResetFilters}
                 />
               ) : (
-                <div className="overflow-hidden rounded-lg border border-ocean/14 bg-white shadow-glass-sm">
-                  <div className="flex items-center justify-between border-b border-ocean/12 bg-cloud px-4 py-2.5 text-support">
+                <div className="overflow-hidden rounded-lg border border-ocean/[0.12] bg-white">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ocean/10 bg-cloud px-4 py-2.5 text-support">
                     <span className="font-semibold text-ink">
                       Menampilkan{" "}
                       <strong className="font-mono">{formatNumberId(filteredAsset28.length)}</strong>{" "}
-                      dari {formatNumberId(register.counts.baseline_asset_review_total)} unit aset baseline 300 m
+                      dari {formatNumberId(register.counts.baseline_asset_review_total)} unit lahan baseline 300 m
                     </span>
                     <span className="font-mono text-ink-secondary">27 P1 + 1 P1B</span>
                   </div>
 
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[640px] border-collapse text-left text-body">
+                  {/* Desktop Table */}
+                  <div className="hidden overflow-x-auto md:block">
+                    <table className="w-full min-w-[580px] border-collapse text-left text-body">
                       <caption className="sr-only">
-                        Register 28 unit prioritas pemeriksaan aset baseline 300 m Stage 6E
+                        Register 28 unit prioritas pemeriksaan lahan produktif baseline 300 m Stage 6E
                       </caption>
                       <thead>
-                        <tr className="border-b border-ocean/16 bg-white text-support font-semibold text-ink-secondary">
+                        <tr className="border-b border-ocean/15 bg-white text-support font-semibold text-ink-secondary">
                           <th
                             scope="col"
                             aria-sort={
@@ -671,15 +794,12 @@ export function VerifikasiView({
                               onClick={() => toggleAssetSort("productive_union_ha")}
                               className="inline-flex min-h-[36px] items-center justify-end gap-1 hover:text-ink"
                             >
-                              <span>Aset Terpetakan</span>
+                              <span>Lahan Terpetakan</span>
                               {renderSortIcon(
                                 assetSort.field === "productive_union_ha",
                                 assetSort.dir
                               )}
                             </button>
-                          </th>
-                          <th scope="col" className="px-3 py-2.5">
-                            Model (2023)
                           </th>
                           <th
                             scope="col"
@@ -712,7 +832,7 @@ export function VerifikasiView({
                               key={row.unit_id}
                               className={cn(
                                 "transition-colors",
-                                isSelected ? "bg-tidal/8" : "hover:bg-cloud/70"
+                                isSelected ? "bg-[#EEF7F4]" : "hover:bg-cloud/70"
                               )}
                             >
                               <td className="px-3 py-2.5">
@@ -720,7 +840,7 @@ export function VerifikasiView({
                                   type="button"
                                   onClick={() => setSelectedUnitId(row.unit_id)}
                                   aria-pressed={isSelected}
-                                  className="min-h-[36px] text-left font-mono text-support font-bold text-tidal-deep underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
+                                  className="min-h-[34px] text-left font-mono text-support font-bold text-tidal-deep underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
                                 >
                                   {row.unit_id}
                                 </button>
@@ -748,12 +868,6 @@ export function VerifikasiView({
                                 })}{" "}
                                 ha
                               </td>
-                              <td className="px-3 py-2.5">
-                                <div className="flex flex-wrap gap-1">
-                                  {renderModelPill(row.GMW23, "GMW")}
-                                  {renderModelPill(row.CGMD23, "CGMD")}
-                                </div>
-                              </td>
                               <td className="px-3 py-2.5 text-right">
                                 <button
                                   type="button"
@@ -761,7 +875,7 @@ export function VerifikasiView({
                                     setSelectedUnitId(row.unit_id);
                                     openAtlasForPage(row.atlas_page);
                                   }}
-                                  className="inline-flex min-h-[36px] items-center gap-1 rounded-xs border border-ocean/18 bg-white px-2 py-1 font-mono text-[12px] font-semibold text-tidal-deep hover:border-tidal"
+                                  className="inline-flex min-h-[34px] items-center gap-1 rounded-xs border border-ocean/15 bg-white px-2 py-1 font-mono text-[12px] font-semibold text-tidal-deep hover:border-tidal"
                                 >
                                   <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                                   <span>#{row.atlas_page}</span>
@@ -773,6 +887,66 @@ export function VerifikasiView({
                       </tbody>
                     </table>
                   </div>
+
+                  {/* Mobile Record Cards */}
+                  <div className="divide-y divide-ocean/10 md:hidden">
+                    {filteredAsset28.map((row) => {
+                      const isSelected = row.unit_id === selectedUnitId;
+                      const prioMeta = PRIORITY_BADGE_MAP[row.verification_priority];
+                      return (
+                        <div
+                          key={row.unit_id}
+                          className={cn("space-y-2 p-4", isSelected ? "bg-[#EEF7F4]" : "bg-white")}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div className="font-mono text-body font-bold text-ink">
+                                {row.unit_id}
+                              </div>
+                              <div className="text-[12px] text-ink-secondary">
+                                {row.review_id} · Desa {row.desa} ·{" "}
+                                {formatNumberId(row.productive_union_ha, {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2,
+                                })}{" "}
+                                ha aset
+                              </div>
+                            </div>
+                            <span
+                              className={cn(
+                                "shrink-0 rounded-xs border px-2 py-0.5 text-[11px] font-bold",
+                                prioMeta.badgeClass
+                              )}
+                            >
+                              {prioMeta.label}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={isSelected ? "primary" : "outline"}
+                              onClick={() => selectRecordAndScroll(row.unit_id)}
+                            >
+                              <span>{isSelected ? "Sedang Ditampilkan" : "Periksa Bukti"}</span>
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => {
+                                setSelectedUnitId(row.unit_id);
+                                openAtlasForPage(row.atlas_page);
+                              }}
+                            >
+                              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Atlas #{row.atlas_page}</span>
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </AccessibleTabsContent>
@@ -781,13 +955,13 @@ export function VerifikasiView({
               {filteredCrosscheck44.length === 0 ? (
                 <EmptyState
                   title="Tidak ada rekaman audit visual yang cocok"
-                  description="Ubah kata kunci pencarian atau saringan desa dan strata prioritas."
+                  description="Ubah kata kunci pencarian atau saringan desa, strata prioritas, dan kategori."
                   actionLabel="Atur Ulang Saringan"
                   onAction={handleResetFilters}
                 />
               ) : (
-                <div className="overflow-hidden rounded-lg border border-ocean/14 bg-white shadow-glass-sm">
-                  <div className="flex items-center justify-between border-b border-ocean/12 bg-cloud px-4 py-2.5 text-support">
+                <div className="overflow-hidden rounded-lg border border-ocean/[0.12] bg-white">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ocean/10 bg-cloud px-4 py-2.5 text-support">
                     <span className="font-semibold text-ink">
                       Menampilkan{" "}
                       <strong className="font-mono">
@@ -798,13 +972,14 @@ export function VerifikasiView({
                     <span className="font-mono text-ink-secondary">11 lembar atlas</span>
                   </div>
 
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[680px] border-collapse text-left text-body">
+                  {/* Desktop Table */}
+                  <div className="hidden overflow-x-auto md:block">
+                    <table className="w-full min-w-[600px] border-collapse text-left text-body">
                       <caption className="sr-only">
                         Register 44 rekaman pemeriksaan silang visual komposit Stage 6E.5
                       </caption>
                       <thead>
-                        <tr className="border-b border-ocean/16 bg-white text-support font-semibold text-ink-secondary">
+                        <tr className="border-b border-ocean/15 bg-white text-support font-semibold text-ink-secondary">
                           <th
                             scope="col"
                             aria-sort={
@@ -901,7 +1076,7 @@ export function VerifikasiView({
                               onClick={() => toggleCrossSort("ndvi_median_difference")}
                               className="inline-flex min-h-[36px] items-center justify-end gap-1 hover:text-ink"
                             >
-                              <span>Median NDVI 25→26 (Δ)</span>
+                              <span>Median NDVI 25→26</span>
                               {renderSortIcon(
                                 crossSort.field === "ndvi_median_difference",
                                 crossSort.dir
@@ -939,7 +1114,7 @@ export function VerifikasiView({
                               key={row.review_id}
                               className={cn(
                                 "transition-colors",
-                                isSelected ? "bg-tidal/8" : "hover:bg-cloud/70"
+                                isSelected ? "bg-[#EEF7F4]" : "hover:bg-cloud/70"
                               )}
                             >
                               <td className="px-3 py-2.5 font-mono text-support font-bold text-ink">
@@ -950,7 +1125,7 @@ export function VerifikasiView({
                                   type="button"
                                   onClick={() => setSelectedUnitId(row.unit_id)}
                                   aria-pressed={isSelected}
-                                  className="min-h-[36px] text-left font-mono text-support font-bold text-tidal-deep underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
+                                  className="min-h-[34px] text-left font-mono text-support font-bold text-tidal-deep underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
                                 >
                                   {row.unit_id}
                                 </button>
@@ -986,7 +1161,7 @@ export function VerifikasiView({
                                   })}
                                 </span>
                                 <div className="text-[11px] font-bold text-ink-secondary">
-                                  Δ{" "}
+                                  Delta{" "}
                                   {formatNumberId(row.ndvi_median_difference, {
                                     minimumFractionDigits: 3,
                                     maximumFractionDigits: 3,
@@ -1000,7 +1175,7 @@ export function VerifikasiView({
                                     setSelectedUnitId(row.unit_id);
                                     openAtlasForPage(row.atlas_page);
                                   }}
-                                  className="inline-flex min-h-[36px] items-center gap-1 rounded-xs border border-ocean/18 bg-white px-2 py-1 font-mono text-[12px] font-semibold text-tidal-deep hover:border-tidal"
+                                  className="inline-flex min-h-[34px] items-center gap-1 rounded-xs border border-ocean/15 bg-white px-2 py-1 font-mono text-[12px] font-semibold text-tidal-deep hover:border-tidal"
                                 >
                                   <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                                   <span>#{row.atlas_page}</span>
@@ -1012,18 +1187,84 @@ export function VerifikasiView({
                       </tbody>
                     </table>
                   </div>
+
+                  {/* Mobile Record Cards */}
+                  <div className="divide-y divide-ocean/10 md:hidden">
+                    {filteredCrosscheck44.map((row) => {
+                      const isSelected = row.unit_id === selectedUnitId;
+                      const prioMeta = PRIORITY_BADGE_MAP[row.priority];
+                      return (
+                        <div
+                          key={row.review_id}
+                          className={cn("space-y-2 p-4", isSelected ? "bg-[#EEF7F4]" : "bg-white")}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div className="font-mono text-body font-bold text-ink">
+                                {row.review_id} · {row.unit_id}
+                              </div>
+                              <div className="text-[12px] text-ink-secondary">
+                                Desa {row.desa} · NDVI{" "}
+                                {formatNumberId(row.ndvi_median_2025, {
+                                  minimumFractionDigits: 3,
+                                  maximumFractionDigits: 3,
+                                })}{" "}
+                                →{" "}
+                                {formatNumberId(row.ndvi_median_2026, {
+                                  minimumFractionDigits: 3,
+                                  maximumFractionDigits: 3,
+                                })}
+                              </div>
+                            </div>
+                            <span
+                              className={cn(
+                                "shrink-0 rounded-xs border px-2 py-0.5 text-[11px] font-bold",
+                                prioMeta.badgeClass
+                              )}
+                            >
+                              {prioMeta.label}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={isSelected ? "primary" : "outline"}
+                              onClick={() => selectRecordAndScroll(row.unit_id)}
+                            >
+                              <span>{isSelected ? "Sedang Ditampilkan" : "Periksa Bukti"}</span>
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => {
+                                setSelectedUnitId(row.unit_id);
+                                openAtlasForPage(row.atlas_page);
+                              }}
+                            >
+                              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Atlas #{row.atlas_page}</span>
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </AccessibleTabsContent>
           </div>
 
-          {/* Right: Selected-Record Evidence & Atlas Preview Panel */}
+          {/* Right: Focused 9-Section Location Evidence Viewer */}
           <aside
+            id="bukti-terpilih"
             aria-label="Panel Bukti Unit Terpilih"
             data-testid="verification-detail-panel"
-            className="min-w-0 space-y-4 rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm xl:col-span-5"
+            className="min-w-0 space-y-5 rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6 xl:col-span-6"
           >
-            <div className="space-y-2 border-b border-ocean/12 pb-3">
+            {/* 1. Location & Screening Category */}
+            <div className="space-y-3 border-b border-ocean/10 pb-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
                   className={cn(
@@ -1034,126 +1275,213 @@ export function VerifikasiView({
                   {PRIORITY_BADGE_MAP[selectedPriority].label}
                 </span>
                 <span className="font-mono text-support font-semibold text-ink-secondary">
-                  {activeCrossRecord?.review_id ?? activeAssetRecord?.review_id ?? "—"} · Lembar Atlas{" "}
+                  {activeCrossRecord?.review_id ?? activeAssetRecord?.review_id ?? "N/A"} · Lembar Atlas{" "}
                   {selectedAtlasPage} / {register.counts.atlas_pages}
                 </span>
               </div>
 
-              <h2 className="font-mono text-panel font-bold text-ink">{selectedUnitId}</h2>
-              <p className="text-support text-ink-secondary">
-                Desa <strong className="text-ink">{selectedDesa}</strong> · Grid pelaporan 300 m · Status:{" "}
-                <strong className="font-mono text-ink">
-                  {activeCrossRecord?.independent_verification ?? "PENDING"}
-                </strong>{" "}
-                · Intervensi:{" "}
-                <strong className="font-mono text-[#732424]">
-                  {activeAssetRecord?.intervention_status ?? "NOT_AUTHORIZED"}
-                </strong>
-              </p>
-            </div>
-
-            {/* Plain-language Reason & Recommended Verification (NOT Authorization) */}
-            <div className="space-y-3">
-              <div className="rounded-md bg-cloud p-3.5">
-                <h3 className="text-support font-bold text-ink">Alasan Lokasi Diprioritaskan</h3>
-                <p className="mt-1 text-body leading-relaxed text-ink-secondary">{selectedReason}</p>
-              </div>
-
-              <div className="rounded-md border border-ocean/14 bg-white p-3.5">
-                <h3 className="text-support font-bold text-ink">
-                  Kebutuhan Verifikasi yang Disarankan (Bukan Otorisasi Intervensi)
-                </h3>
-                <p className="mt-1 text-body leading-relaxed text-ink-secondary">
-                  {selectedVerificationNeeded}
+              <div>
+                <h2 className="font-mono text-panel font-bold text-ink">{selectedUnitId}</h2>
+                <p className="mt-1 text-support text-ink-secondary">
+                  Desa <strong className="text-ink">{selectedDesa}</strong> · Kategori SMR:{" "}
+                  <strong className="text-ink">{MAP_CATEGORY_LABELS_ID[selectedCategory].label}</strong>
                 </p>
-                {activeCrossRecord?.followup ? (
-                  <p className="mt-2 border-t border-ocean/10 pt-2 text-support text-ink-secondary">
-                    <strong className="text-ink">Tindak lanjut audit visual:</strong>{" "}
-                    {activeCrossRecord.followup}
-                  </p>
-                ) : null}
               </div>
-            </div>
 
-            {/* Evidence Atlas Preview */}
-            <div className="space-y-2 rounded-md border border-ocean/16 bg-cloud p-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-support font-bold text-ink">
-                  Pratinjau Atlas Bukti Komposit (Lembar {selectedAtlasPage})
-                </h3>
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="sm"
-                  onClick={() => openAtlasForPage(selectedAtlasPage)}
-                >
-                  <Eye className="h-4 w-4" aria-hidden="true" />
-                  <span>Buka Lembar Atlas Penuh</span>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="primary" size="sm" asChild>
+                  <Link
+                    href={`/peta?scale=300&protocol=absolute&model=SMR23&desa=${encodeURIComponent(
+                      selectedDesa
+                    )}&unit=${encodeURIComponent(selectedUnitId)}`}
+                  >
+                    <span>Lihat Unit di Peta</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </Button>
+                <Button variant="outline" size="sm" asChild>
+                  <a href={selectedExportHref} download>
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    <span>Unduh CSV Unit Ini</span>
+                  </a>
                 </Button>
               </div>
+            </div>
 
-              <button
-                type="button"
-                onClick={() => openAtlasForPage(selectedAtlasPage)}
-                aria-label={`Perbesar lembar atlas ${selectedAtlasPage} untuk unit ${selectedUnitId}`}
-                className="block w-full overflow-hidden rounded-xs border border-ocean/16 bg-white focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
-              >
-                <img
-                  src={selectedAtlasUrl}
-                  alt={`Pratinjau lembar atlas ${selectedAtlasPage} untuk unit ${selectedUnitId}`}
-                  width={1375}
-                  height={1175}
-                  className="h-auto w-full object-cover"
-                />
-              </button>
+            {/* 2. Reason for Examination */}
+            <div className="space-y-1.5 border-l-2 border-tidal pl-3.5">
+              <h3 className="text-support font-bold text-ink">
+                2. Alasan Lokasi Diperiksa
+              </h3>
+              <p className="text-body leading-relaxed text-ink-secondary">{selectedReason}</p>
+            </div>
 
-              <p className="text-[12px] leading-snug text-ink-secondary">
-                {activeCrossRecord?.imagery_period ?? "2025 and 2026 annual composites (6B V2)"} · Tanggal akuisisi tunggal:{" "}
-                <strong className="text-ink">
-                  {activeCrossRecord?.acquisition_dates === "UNKNOWN" || !activeCrossRecord
-                    ? UNVERIFIED_STATUS_LABEL
-                    : activeCrossRecord.acquisition_dates}
-                </strong>
-                . Perubahan rute keputusan:{" "}
-                <strong className="font-mono text-ink">
-                  {activeCrossRecord?.decision_route_changed ? "true" : "false"}
-                </strong>
-                .
+            {/* 3. Mapped Productive-Asset Context */}
+            <div className="space-y-2 rounded-md border border-ocean/10 bg-cloud p-3.5">
+              <h3 className="text-support font-bold text-ink">
+                3. Konteks Lahan Produktif Terpetakan (BIG / RBI)
+              </h3>
+              <dl className="grid grid-cols-3 gap-2 text-support">
+                <div>
+                  <dt className="text-[11.5px] text-ink-secondary">Perkebunan RBI</dt>
+                  <dd className="font-mono font-bold text-ink smr-tabular">
+                    {formatNumberId(perkebunanHa ?? 0, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}{" "}
+                    ha
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11.5px] text-ink-secondary">Tambak RBI</dt>
+                  <dd className="font-mono font-bold text-ink smr-tabular">
+                    {formatNumberId(tambakHa ?? 0, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}{" "}
+                    ha
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11.5px] text-ink-secondary">Sawah LBS BIG</dt>
+                  <dd className="font-mono font-bold text-ink smr-tabular">
+                    {formatNumberId(lbsHa ?? 0, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}{" "}
+                    ha
+                  </dd>
+                </div>
+              </dl>
+              <p className="text-[11.5px] leading-snug text-ink-secondary">
+                Referensi peta dasar menandai indikasi spasial awal; bukan bukti hak milik, izin usaha, atau penggunaan aktif di lapangan.
               </p>
             </div>
 
-            {/* Deep Links & Selected-Record Export */}
-            <div className="flex flex-wrap gap-2">
-              <Button variant="primary" size="sm" asChild>
-                <Link
-                  href={`/peta?scale=300&protocol=absolute&model=SMR23&desa=${encodeURIComponent(
-                    selectedDesa
-                  )}&unit=${encodeURIComponent(selectedUnitId)}`}
-                >
-                  <span>Lihat Unit di Peta</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </Button>
-              <Button variant="outline" size="sm" asChild>
-                <a href={selectedExportHref} download>
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  <span>Unduh CSV Unit Ini</span>
-                </a>
-              </Button>
+            {/* 4. GMW, CGMD, and SMR Comparison */}
+            <div className="space-y-2 rounded-md border border-ocean/10 bg-white p-3.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-support font-bold text-ink">
+                  4. Perbandingan GMW 2023, CGMD 2023 &amp; SMR
+                </h3>
+                <span className="text-[11.5px] text-ink-secondary">
+                  Gerbang temporal bersama GMW 2025
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {[
+                  { name: "GMW 2023", cat: gmwCat },
+                  { name: "CGMD 2023", cat: cgmdCat },
+                  { name: "Gabungan SMR", cat: smrCat },
+                ].map((item) => {
+                  const swatch = SCREENING_CATEGORIES[item.cat].swatchHex;
+                  return (
+                    <div
+                      key={item.name}
+                      className="rounded-xs border border-ocean/10 bg-cloud p-2.5"
+                    >
+                      <div className="text-[11.5px] font-semibold text-ink-secondary">{item.name}</div>
+                      <div className="mt-1 flex items-center gap-1.5 text-support font-bold text-ink">
+                        <span
+                          aria-hidden="true"
+                          className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
+                          style={{ backgroundColor: swatch }}
+                        />
+                        <span>{MAP_CATEGORY_LABELS_ID[item.cat].label}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Progressive Technical Disclosure (On-demand detail fetch) */}
+            {/* 5. Four-Image Sentinel-2 Visual Evidence Comparison */}
+            <FourImageEvidenceViewer
+              unitId={selectedUnitId}
+              reviewId={activeCrossRecord?.review_id ?? activeAssetRecord?.review_id ?? null}
+              desa={selectedDesa}
+              atlasPage={selectedAtlasPage}
+              atlasUrl={selectedAtlasUrl}
+              imageryPeriod={
+                activeCrossRecord?.imagery_period ??
+                "Komposit tahunan Sentinel-2 2025 & 2026 (Stage 6B V2)"
+              }
+              onOpenFullAtlas={() => openAtlasForPage(selectedAtlasPage)}
+            />
+
+            {/* 6. NDVI Comparison (Median Stage 6E.5 separated from Mean Stage 6D) */}
+            {activeCrossRecord ? (
+              <NdviObservationCard
+                unitId={selectedUnitId}
+                reviewId={activeCrossRecord.review_id}
+                ndviMedian2025={activeCrossRecord.ndvi_median_2025}
+                ndviMedian2026={activeCrossRecord.ndvi_median_2026}
+                ndviMedianDifference={activeCrossRecord.ndvi_median_difference}
+                ndviMean26Stage6d={activeCrossRecord.ndvi_mean26_stage6d}
+                ndviDeltaMeanStage6d={activeCrossRecord.ndvi_delta_mean_stage6d}
+                commonValidPx={activeCrossRecord.common_valid_px}
+                unitPixelCenters={activeCrossRecord.unit_pixel_centers}
+              />
+            ) : null}
+
+            {/* 7. Required Field Checks */}
+            <div className="space-y-1.5 rounded-md border border-ocean/[0.12] bg-white p-3.5">
+              <h3 className="text-support font-bold text-ink">
+                7. Pemeriksaan Lapangan yang Diperlukan
+              </h3>
+              <p className="text-body leading-relaxed text-ink-secondary">
+                {selectedVerificationNeeded}
+              </p>
+              {activeCrossRecord?.followup ? (
+                <p className="mt-2 border-t border-ocean/10 pt-2 text-support text-ink-secondary">
+                  <strong className="text-ink">Tindak lanjut audit visual:</strong>{" "}
+                  {activeCrossRecord.followup}
+                </p>
+              ) : null}
+            </div>
+
+            {/* 8. Independent Verification & Authorization Status */}
+            <div className="rounded-md border border-ocean/15 bg-cloud p-3.5 text-support">
+              <h3 className="font-bold text-ink">
+                8. Status Verifikasi Independen &amp; Otorisasi
+              </h3>
+              <dl className="mt-2 space-y-1.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <dt className="text-ink-secondary">Verifikasi independen (6E.5)</dt>
+                  <dd className="font-mono font-bold text-ink">
+                    {activeCrossRecord?.independent_verification ?? "PENDING"}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <dt className="text-ink-secondary">Otorisasi intervensi</dt>
+                  <dd className="font-mono font-bold text-[#732424]">
+                    {activeAssetRecord?.intervention_status ?? "NOT_AUTHORIZED"}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <dt className="text-ink-secondary">Tanggal akuisisi tunggal &amp; rute</dt>
+                  <dd className="font-mono text-ink">
+                    {activeCrossRecord?.acquisition_dates === "UNKNOWN" || !activeCrossRecord
+                      ? `${UNVERIFIED_STATUS_LABEL} (UNKNOWN)`
+                      : activeCrossRecord.acquisition_dates}{" "}
+                    · rute berubah: {activeCrossRecord?.decision_route_changed ? "true" : "false"}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            {/* 9. Expandable Technical Provenance */}
             <Collapsible.Root
               open={technicalOpen}
               onOpenChange={setTechnicalOpen}
-              className="rounded-md border border-ocean/16 bg-white"
+              className="rounded-md border border-ocean/15 bg-white"
             >
               <Collapsible.Trigger
                 type="button"
                 data-testid="verifikasi-technical-trigger"
                 className="flex min-h-[44px] w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-support font-bold text-ink hover:bg-cloud/60 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
               >
-                <span>Data Teknis &amp; Bukti Lengkap (On-Demand)</span>
+                <span>9. Provenans Teknis &amp; Metrik Detail (On-Demand)</span>
                 <ChevronDown
                   aria-hidden="true"
                   className={cn(
@@ -1165,7 +1493,7 @@ export function VerifikasiView({
 
               <Collapsible.Content
                 data-testid="verifikasi-technical-content"
-                className="space-y-3 border-t border-ocean/12 px-3.5 py-3 text-support"
+                className="space-y-3 border-t border-ocean/10 px-3.5 py-3 text-support"
               >
                 {detailLoading ? (
                   <LoadingSkeleton lines={4} />
@@ -1176,26 +1504,15 @@ export function VerifikasiView({
                   />
                 ) : (
                   <>
-                    {/* Model calls */}
                     <div className="space-y-1">
-                      <div className="font-semibold text-ink">Keluaran Tiga Model (300 m)</div>
+                      <div className="font-semibold text-ink">Kode Model Resmi (300 m)</div>
                       <div className="flex flex-wrap gap-1.5">
-                        {renderModelPill(
-                          ((activeUnitDetail?.GMW23 ?? activeAssetRecord?.GMW23 ?? "INSUFFICIENT") as ScreeningCategory),
-                          "GMW23"
-                        )}
-                        {renderModelPill(
-                          ((activeUnitDetail?.CGMD23 ?? activeAssetRecord?.CGMD23 ?? "INSUFFICIENT") as ScreeningCategory),
-                          "CGMD23"
-                        )}
-                        {renderModelPill(
-                          ((activeUnitDetail?.SMR23 ?? activeAssetRecord?.SMR23 ?? "INSUFFICIENT") as ScreeningCategory),
-                          "SMR23"
-                        )}
+                        {renderModelPill(gmwCat, "GMW23")}
+                        {renderModelPill(cgmdCat, "CGMD23")}
+                        {renderModelPill(smrCat, "SMR23")}
                       </div>
                     </div>
 
-                    {/* Clipped unit vs nominal raster area */}
                     <dl className="space-y-1.5 border-t border-ocean/10 pt-2">
                       <div className="flex items-baseline justify-between gap-2">
                         <dt className="text-ink-secondary">Luas unit terpotong (EPSG:32749)</dt>
@@ -1219,32 +1536,8 @@ export function VerifikasiView({
                           )}
                         </dd>
                       </div>
-                      <div className="flex items-baseline justify-between gap-2">
-                        <dt className="text-ink-secondary">Perkebunan RBI / Tambak / LBS</dt>
-                        <dd className="font-mono text-ink smr-tabular">
-                          {formatNumberId(
-                            (activeUnitDetail?.perkebunan_rbi_ha ??
-                              activeAssetRecord?.perkebunan_rbi_ha) as number | null | undefined,
-                            { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-                          )}{" "}
-                          /{" "}
-                          {formatNumberId(
-                            (activeUnitDetail?.tambak_rbi_ha ??
-                              activeAssetRecord?.tambak_rbi_ha) as number | null | undefined,
-                            { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-                          )}{" "}
-                          /{" "}
-                          {formatNumberId(
-                            (activeUnitDetail?.lbs_big_ha ??
-                              activeAssetRecord?.lbs_big_ha) as number | null | undefined,
-                            { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-                          )}{" "}
-                          ha
-                        </dd>
-                      </div>
                     </dl>
 
-                    {/* Stage 6E.5 Median NDVI vs Stage 6D Mean NDVI */}
                     {activeCrossRecord ? (
                       <dl className="space-y-1.5 border-t border-ocean/10 pt-2">
                         <div className="flex items-baseline justify-between gap-2">
@@ -1259,7 +1552,7 @@ export function VerifikasiView({
                               minimumFractionDigits: 3,
                               maximumFractionDigits: 3,
                             })}{" "}
-                            (Δ{" "}
+                            (Delta{" "}
                             {formatNumberId(activeCrossRecord.ndvi_median_difference, {
                               minimumFractionDigits: 3,
                               maximumFractionDigits: 3,
@@ -1274,7 +1567,7 @@ export function VerifikasiView({
                               minimumFractionDigits: 3,
                               maximumFractionDigits: 3,
                             })}{" "}
-                            (Δ{" "}
+                            (Delta{" "}
                             {formatNumberId(activeCrossRecord.ndvi_delta_mean_stage6d, {
                               minimumFractionDigits: 3,
                               maximumFractionDigits: 3,
@@ -1289,7 +1582,6 @@ export function VerifikasiView({
                       </dl>
                     ) : null}
 
-                    {/* Null monetary semantics & gates */}
                     <dl className="space-y-1.5 border-t border-ocean/10 pt-2">
                       <div className="flex items-baseline justify-between gap-2">
                         <dt className="text-ink-secondary">Proksi nilai kotor padi (50%)</dt>
@@ -1306,10 +1598,8 @@ export function VerifikasiView({
                         </dd>
                       </div>
                       <div className="flex items-baseline justify-between gap-2">
-                        <dt className="text-ink-secondary">Gerbang hidrologi / tenurial</dt>
-                        <dd className="font-mono text-ink">
-                          UNKNOWN (HOLD)
-                        </dd>
+                        <dt className="text-ink-secondary">Gerbang hidrologi dan tenurial</dt>
+                        <dd className="font-mono text-ink">UNKNOWN (HOLD)</dd>
                       </div>
                     </dl>
                   </>
