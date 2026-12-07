@@ -53,7 +53,7 @@ describe("Phase 4 analytical pages (reconciled against real packaged snapshot)",
     expect(pageText).toContain("501");
 
     // Direct map deep link for ASSET_REVIEW in chart view
-    const mapLinks = screen.getAllByRole("link", { name: /Buka di Peta — Perlu pemeriksaan aset/i });
+    const mapLinks = screen.getAllByRole("link", { name: /Buka di Peta: Periksa lahan produktif/i });
     expect(mapLinks[0]?.getAttribute("href")).toContain("category=ASSET_REVIEW");
 
     // Table toggle works cleanly

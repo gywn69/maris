@@ -55,25 +55,20 @@ export function VerificationBreakevenCard({
   );
 
   return (
-    <section className="rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ocean/12 pb-3">
+    <section className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ocean/10 pb-4">
         <div className="space-y-1">
           <h2 className="text-panel font-bold text-ink">
-            Analisis Titik Impas Verifikasi Tambahan ({breakEvenFormula.expression})
+            Titik Impas Verifikasi Tambahan ({breakEvenFormula.expression})
           </h2>
           <p className="max-w-3xl text-support text-ink-secondary">
-            Menghitung nilai bersih minimum per temuan yang dapat ditindaklanjuti (
-            <span className="font-mono">k</span>) agar asumsi biaya pemeriksaan tambahan mencapai
-            titik impas. Domain <span className="font-mono">k</span> adalah bilangan bulat{" "}
-            <span className="font-mono">0..{extraUnits}</span>; saat{" "}
-            <span className="font-mono">k = 0</span> hasil dibiarkan tak terdefinisi (
-            <span className="font-mono">null</span>).
+            Pertanyaan yang dijawab: <strong>Berapa nilai manfaat bersih minimal per temuan lapangan yang dapat ditindaklanjuti (<span className="font-mono">k</span>) agar biaya survei unit tambahan terbayar?</strong> Jika tidak ada temuan berguna (<span className="font-mono">k = 0</span>), nilai tetap tak terdefinisi (<span className="font-mono">null</span>).
           </p>
         </div>
         <EvidenceStatus tone="hold" label="Asumsi Ilustratif · Bukan Tarif Survei Lokal" />
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-6">
           <SegmentedControl
             label="Pembanding model dasar unit tambahan"
@@ -86,7 +81,7 @@ export function VerificationBreakevenCard({
           />
 
           <SegmentedControl
-            label="Asumsi biaya marjinal verifikasi per unit (IDR)"
+            label="Asumsi biaya verifikasi per unit tambahan (IDR)"
             value={marginalCostStr}
             onValueChange={setMarginalCostStr}
             options={MARGINAL_COST_OPTIONS}
@@ -94,8 +89,7 @@ export function VerificationBreakevenCard({
 
           <div className="space-y-1.5">
             <div className="text-support font-semibold text-ink-secondary">
-              Jumlah Temuan yang Dapat Ditindaklanjuti (
-              <span className="font-mono">k</span> · bilangan bulat 0..{extraUnits})
+              Jumlah Temuan yang Dapat Ditindaklanjuti (<span className="font-mono">k</span> = 0..{extraUnits})
             </div>
             <div
               className="flex flex-wrap gap-1.5"
@@ -112,7 +106,7 @@ export function VerificationBreakevenCard({
                     "min-h-[38px] min-w-[42px] rounded-xs border px-2.5 font-mono text-support font-bold transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal",
                     effectiveK === kVal
                       ? "border-tidal bg-tidal text-white"
-                      : "border-ocean/16 bg-cloud text-ink hover:border-ocean/35"
+                      : "border-ocean/15 bg-cloud text-ink hover:border-ocean/30"
                   )}
                 >
                   k={kVal}
@@ -123,25 +117,25 @@ export function VerificationBreakevenCard({
         </div>
 
         <div className="space-y-3 lg:col-span-6">
-          <div className="rounded-lg border border-ocean/16 bg-cloud p-4">
+          <div className="rounded-lg border border-ocean/15 bg-cloud p-5">
             <div className="text-[12px] text-ink-secondary">
-              Total Biaya Tambahan Asumsi ({formatNumberId(extraUnits)} unit ×{" "}
+              Total Asumsi Biaya Pemeriksaan Tambahan ({formatNumberId(extraUnits)} unit ×{" "}
               {formatCurrencyIdr(marginalCostIdr, { compact: false })})
             </div>
             <div className="mt-1 font-mono text-panel font-bold text-ink smr-tabular">
               {formatCurrencyIdr(breakEvenResult.totalIncrementalCostIdr, { compact: false })}
             </div>
 
-            <div className="mt-3 border-t border-ocean/14 pt-3">
+            <div className="mt-4 border-t border-ocean/15 pt-4">
               <div className="text-support font-semibold text-ink-secondary">
-                Nilai Bersih Minimum per Temuan (<span className="font-mono">k = {effectiveK}</span>)
+                Ambang Nilai Bersih Minimal per Temuan (<span className="font-mono">k = {effectiveK}</span>)
               </div>
 
               {breakEvenResult.status === "UNDEFINED_NULL" ||
               breakEvenResult.requiredNetValuePerFindingIdr === null ? (
                 <div
                   data-testid="breakeven-undefined-state"
-                  className="mt-2 rounded-md border border-[#A94343]/35 bg-[#FCF1F1] p-3 text-support text-[#732424]"
+                  className="mt-2 rounded-md border border-[#A94343]/30 bg-[#FCF1F1] p-3.5 text-support text-[#732424]"
                 >
                   <div className="flex items-center gap-1.5 font-mono font-bold">
                     <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -151,15 +145,14 @@ export function VerificationBreakevenCard({
                 </div>
               ) : (
                 <div data-testid="breakeven-defined-state" className="mt-1">
-                  <div className="font-mono text-[26px] font-bold text-tidal-deep smr-tabular">
+                  <div className="font-mono text-[28px] font-bold text-tidal-deep smr-tabular">
                     {formatCurrencyIdr(breakEvenResult.requiredNetValuePerFindingIdr, {
                       compact: false,
                     })}{" "}
                     / temuan
                   </div>
                   <p className="mt-1 text-[12px] text-ink-secondary">
-                    Menunjukkan ambang matematis semata berdasarkan {benchmarkRowCount} kombinasi
-                    patokan Stage 6G (asumsi ilustratif, bukan penawaran biaya survei lokal).
+                    Ambang matematis ilustratif pada {benchmarkRowCount} kombinasi Stage 6G (bukan penawaran tarif survei lokal).
                   </p>
                 </div>
               )}

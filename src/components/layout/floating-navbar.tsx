@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Compass, Eye, Menu } from "lucide-react";
 import { Button, IconButton } from "@/components/ui/button";
-import { GlassSurface } from "@/components/ui/glass-surface";
 import { HelpTrigger } from "@/components/ui/help-trigger";
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { MAIN_NAV_ITEMS } from "@/lib/schemas";
@@ -14,13 +13,16 @@ import { cn } from "@/lib/utils";
 export interface FloatingNavbarProps {
   opaqueMode: boolean;
   onToggleOpaqueMode: () => void;
+  surfaceMode?: "floating-glass" | "matte";
 }
 
 export function FloatingNavbar({
   opaqueMode,
   onToggleOpaqueMode,
+  surfaceMode = "matte",
 }: FloatingNavbarProps) {
   const pathname = usePathname();
+  const isFloating = surfaceMode === "floating-glass";
 
   const handleGuideClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (pathname === "/peta") {
@@ -29,98 +31,95 @@ export function FloatingNavbar({
     }
   };
 
-  return (
-    <GlassSurface
-      as="header"
-      variant={opaqueMode ? "opaque" : "nav"}
-      radius="lg"
-      className="relative z-30 flex min-h-[68px] w-full items-center justify-between gap-3 px-4 py-2 sm:px-5"
+  const innerContent = (
+    <div
+      className={cn(
+        "flex min-h-[52px] w-full items-center justify-between gap-3",
+        isFloating
+          ? "px-3.5 py-1.5 sm:px-4"
+          : "mx-auto max-w-[1440px] px-3 py-1.5 sm:px-5"
+      )}
     >
-      {/* Approved verbatim SMR transparent PNG logo + identity */}
-      <Link
-        href="/"
-        className="flex shrink-0 items-center gap-3 rounded-sm py-1 pr-2 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
-      >
-        <img
-          src="/brand/Logo_SMR.png"
-          alt="Logo SMR"
-          width={40}
-          height={48}
-          fetchPriority="high"
-          className="h-11 w-auto shrink-0 object-contain"
-        />
-        <div className="flex flex-col">
-          <span className="font-sans text-[22px] font-bold leading-none tracking-[-0.04em] text-ink">
-            SMR
-          </span>
-          <span className="mt-1 text-[12px] font-semibold leading-none text-ink-secondary">
-            Teluk Pakedai · Pesisir
-          </span>
-        </div>
-      </Link>
-
-      {/* Desktop primary Indonesian navigation */}
-      <nav
-        aria-label="Navigasi utama SMR"
-        className="hidden items-center gap-1 xl:flex"
-      >
-        {MAIN_NAV_ITEMS.map((item) => {
-          const isActive =
-            pathname === item.href ||
-            (item.href !== "/" && pathname?.startsWith(`${item.href}/`));
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              prefetch={false}
-              aria-current={isActive ? "page" : undefined}
-              className={cn(
-                "relative inline-flex min-h-[44px] items-center rounded-sm px-3 py-2 text-support font-semibold transition-colors",
-                isActive
-                  ? "bg-tidal/12 text-tidal-deep after:absolute after:inset-x-3 after:bottom-1 after:h-[2.5px] after:rounded-full after:bg-tidal"
-                  : "text-ink-secondary hover:bg-white/65 hover:text-ink"
-              )}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
-
-      {/* Secondary Panduan Interaktif, Opaque Fallback Toggle & Contextual Help */}
-      <div className="flex items-center gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          asChild
-          className="hidden md:inline-flex"
+      {/* Left identity + desktop nav aligned with MapTopBar */}
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Link
+          href="/"
+          className="flex shrink-0 items-center gap-2 rounded-xs py-0.5 pr-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
         >
-          <Link href="/peta?tour=1" onClick={handleGuideClick}>
-            <Compass className="h-4 w-4 text-tidal" aria-hidden="true" />
-            <span>Panduan Interaktif</span>
-          </Link>
-        </Button>
+          <img
+            src="/brand/Logo_SMR.png"
+            alt="Logo SMR"
+            width={25}
+            height={30}
+            fetchPriority="high"
+            className="h-7 w-auto shrink-0 object-contain"
+          />
+          <div className="flex items-baseline gap-1.5 leading-tight">
+            <span className="font-sans text-[14px] font-bold tracking-tight text-ink">
+              SMR
+            </span>
+            <span className="hidden text-[12px] font-medium text-ink-secondary xl:inline">
+              Teluk Pakedai
+            </span>
+          </div>
+        </Link>
 
+        <span
+          className="hidden h-4 w-px shrink-0 bg-ocean/15 lg:inline-block"
+          aria-hidden="true"
+        />
+
+        <nav
+          aria-label="Navigasi utama SMR"
+          className="hidden items-center gap-0.5 lg:flex"
+        >
+          {MAIN_NAV_ITEMS.map((item) => {
+            const isActive =
+              pathname === item.href ||
+              (item.href !== "/" && pathname?.startsWith(`${item.href}/`));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                prefetch={false}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "relative inline-flex min-h-[36px] items-center rounded-sm px-2.5 py-1 text-[13px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                  isActive
+                    ? "bg-tidal/10 text-tidal-deep after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-[2px] after:rounded-full after:bg-tidal"
+                    : "text-ink-secondary hover:bg-ocean/10 hover:text-ink"
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* Right utilities: Kontras padat, HelpTrigger, and mobile drawer */}
+      <div className="flex shrink-0 items-center gap-1.5">
         <button
           type="button"
           aria-pressed={opaqueMode}
           onClick={onToggleOpaqueMode}
-          title="Alihkan material kaca transparan ke permukaan padat kontras tinggi (#F4F7F6)"
+          title="Alihkan material permukaan ke kontras padat (#F4F7F6)"
           className={cn(
-            "hidden min-h-[44px] items-center gap-1.5 rounded-sm border px-3 py-2 text-support font-semibold transition-colors sm:inline-flex",
+            "hidden min-h-[36px] items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[12px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal sm:inline-flex",
             opaqueMode
               ? "border-tidal bg-tidal text-white"
-              : "border-ocean/20 bg-white/75 text-ink hover:border-tidal"
+              : isFloating
+              ? "border-ocean/15 bg-white/85 text-ink hover:bg-white"
+              : "border-ocean/15 bg-cloud text-ink hover:border-tidal"
           )}
         >
-          <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{opaqueMode ? "Mode Padat Aktif" : "Kontras Padat"}</span>
+          <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{opaqueMode ? "Mode padat" : "Kontras padat"}</span>
         </button>
 
         <HelpTrigger compact />
 
-        {/* Tablet & Mobile drawer */}
-        <div className="xl:hidden">
+        <div className="lg:hidden">
           <Sheet>
             <SheetTrigger asChild>
               <IconButton ariaLabel="Buka menu navigasi" variant="glass">
@@ -134,17 +133,19 @@ export function FloatingNavbar({
             >
               <nav aria-label="Navigasi seluler SMR" className="flex flex-col gap-1.5">
                 {MAIN_NAV_ITEMS.map((item) => {
-                  const isActive = pathname === item.href;
+                  const isActive =
+                    pathname === item.href ||
+                    (item.href !== "/" && pathname?.startsWith(`${item.href}/`));
                   return (
                     <SheetClose asChild key={item.href}>
                       <Link
                         href={item.href}
                         aria-current={isActive ? "page" : undefined}
                         className={cn(
-                          "flex min-h-[46px] items-center justify-between rounded-sm px-3.5 py-2.5 text-body font-semibold transition-colors",
+                          "flex min-h-[44px] items-center justify-between rounded-sm px-3.5 py-2 text-body font-semibold transition-colors",
                           isActive
                             ? "bg-tidal text-white"
-                            : "bg-cloud/80 text-ink hover:bg-mist/45"
+                            : "bg-cloud text-ink hover:bg-mist/40"
                         )}
                       >
                         <span>{item.label}</span>
@@ -183,6 +184,34 @@ export function FloatingNavbar({
           </Sheet>
         </div>
       </div>
-    </GlassSurface>
+    </div>
+  );
+
+  if (isFloating) {
+    return (
+      <header
+        className={cn(
+          "relative z-30 w-full rounded-xl transition-colors",
+          opaqueMode
+            ? "border border-ocean/20 bg-cloud shadow-glass-sm"
+            : "smr-v2-glass-bar"
+        )}
+      >
+        {innerContent}
+      </header>
+    );
+  }
+
+  return (
+    <header
+      className={cn(
+        "relative z-30 w-full border-b transition-colors",
+        opaqueMode
+          ? "border-ocean/20 bg-cloud"
+          : "border-ocean/[0.12] bg-white/95"
+      )}
+    >
+      {innerContent}
+    </header>
   );
 }

@@ -6,7 +6,6 @@ import { ArrowUpRight, Info, Layers, RotateCcw, ShieldAlert, SlidersHorizontal }
 import { Button } from "@/components/ui/button";
 import { EvidenceStatus } from "@/components/ui/evidence-status";
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
-import { Metric } from "@/components/ui/metric";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { ErrorState } from "@/components/ui/states";
 import type {
@@ -15,6 +14,7 @@ import type {
   TemporalGateOption,
 } from "@/lib/data/analytical";
 import { formatAreaHa, formatNumberId, formatPercentId } from "@/lib/formatters";
+import { MAP_CATEGORY_LABELS_ID } from "@/lib/geo/map-labels";
 import {
   SCREENING_CATEGORIES,
   type ScenarioScope,
@@ -105,7 +105,6 @@ export function SensitivityExplorer({
 
   const baselineRow = meta.baselineByScope[scope] ?? meta.baselineByScope.FIXED_ADEQUATE;
 
-  // Lazy shard cache with AbortController & monotonic sequence guard against rapid clicking
   const shardCacheRef = React.useRef<Map<string, ScenarioSummaryRow>>(new Map());
   const reqSeqRef = React.useRef(0);
 
@@ -200,81 +199,104 @@ export function SensitivityExplorer({
   return (
     <div className="space-y-6">
       {/* 1. Golden Sensitivity Summary & Scientific Guardrail */}
-      <section className="rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+      <section className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-ocean/10 pb-4">
           <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <EvidenceStatus
-                tone="technical_pass"
-                label={`Stage 6F.2 · ${formatNumberId(f2.total_scenarios)} Skenario (${formatNumberId(f2.effective_combinations)} Efektif)`}
-              />
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-support">
+              <span className="font-mono font-semibold text-tidal-deep">
+                Stage 6F.2 · {formatNumberId(f2.total_scenarios)} Skenario ({formatNumberId(f2.effective_combinations)} Efektif) · {formatNumberId(meta.totalSummaryRecords)} baris ringkasan
+              </span>
+              <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
+                |
+              </span>
               <EvidenceStatus
                 tone="hold"
                 label="Stabilitas Parameter != Validasi Lapangan"
               />
             </div>
-            <h2 className="text-section font-bold text-ink">
+            <h2 className="text-panel font-bold text-ink">
               Penjelajah Sensitivitas Ambang ({formatNumberId(f2.total_scenarios)} Kombinasi Parameter)
             </h2>
             <p className="max-w-3xl text-body leading-relaxed text-ink-secondary">
-              Menguji kepekaan klasifikasi 300 m terhadap perubahan lima ambang aturan skrining tanpa memuat seluruh 243 berkas secara serentak. Hanya shard skenario terpilih yang dimuat sesuai kebutuhan.
+              Menguji apakah urutan prioritas lapangan berubah ketika lima aturan ambang digeser. Data tiap skenario dimuat secara bertahap sesuai pilihan Anda.
             </p>
-          </div>
-          <div className="rounded-md border border-ocean/14 bg-cloud px-3.5 py-2 font-mono text-support font-bold text-ink">
-            {formatNumberId(meta.totalSummaryRecords)} baris ringkasan · 4 cakupan
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          <Metric
-            label="Cakupan Tetap Sensitivitas (FIXED_ADEQUATE)"
-            value={formatNumberId(f2.fixed_adequate_units)}
-            unit="unit"
-            qualifier={`${formatAreaHa(f2.fixed_adequate_area_ha)} · Berbeda dari Baseline Cukup 756 unit karena 23 unit tidak memenuhi syarat pada sebagian kombinasi.`}
-          />
-          <Metric
-            label="Unit Invarian Lintas 243 Skenario"
-            value={formatNumberId(f2.invariant_units)}
-            unit="unit"
-            qualifier={`${formatPercentId(f2.invariant_unit_pct, 2)} dari ${formatNumberId(f2.fixed_adequate_units)} unit cakupan tetap (${formatPercentId(f2.invariant_unit_pct, 6)} presisi sumber).`}
-          />
-          <Metric
-            label="Luas Area Stabil Lintas Skenario"
-            value={formatNumberId(f2.invariant_area_ha, {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
-            unit="ha"
-            qualifier={`${formatPercentId(f2.invariant_area_pct, 2)} dari ${formatAreaHa(f2.fixed_adequate_area_ha)} (${formatNumberId(f2.invariant_area_ha, { minimumFractionDigits: 6, maximumFractionDigits: 6 })} ha eksak).`}
-          />
-          <Metric
-            label="Kelompok Aset Baseline Invarian"
-            value={`${formatNumberId(meta.baselineAssetReviewInvariantCount)} / ${formatNumberId(meta.baselineAssetReviewCount)}`}
-            unit="unit"
-            qualifier="Seluruh 28 unit prioritas pemeriksaan aset tetap berada pada kategori yang sama di seluruh skenario yang dievaluasi."
-          />
-        </div>
+        <dl className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="border-l-2 border-ocean/25 pl-3.5">
+            <dt className="text-[12px] font-semibold text-ink-secondary">
+              Cakupan Tetap Sensitivitas (dari 792 total)
+            </dt>
+            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+              {formatNumberId(f2.fixed_adequate_units)} unit
+            </dd>
+            <p className="mt-1 text-[12px] text-ink-secondary">
+              {formatAreaHa(f2.fixed_adequate_area_ha)} · berbeda dari 756 baseline karena 23 unit tidak selalu lolos syarat.
+            </p>
+          </div>
+
+          <div className="border-l-2 border-[#2D806C] pl-3.5">
+            <dt className="text-[12px] font-semibold text-ink-secondary">
+              Unit Stabil Lintas 243 Skenario
+            </dt>
+            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+              {formatNumberId(f2.invariant_units)} unit ({formatPercentId(f2.invariant_unit_pct, 2)})
+            </dd>
+            <p className="mt-1 text-[12px] text-ink-secondary">
+              Presisi penuh: {formatPercentId(f2.invariant_unit_pct, 6)} dari 733 unit.
+            </p>
+          </div>
+
+          <div className="border-l-2 border-tidal pl-3.5">
+            <dt className="text-[12px] font-semibold text-ink-secondary">
+              Luas Terpotong Tetap Stabil
+            </dt>
+            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+              {formatNumberId(f2.invariant_area_ha, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}{" "}
+              ha ({formatPercentId(f2.invariant_area_pct, 2)})
+            </dd>
+            <p className="mt-1 text-[12px] text-ink-secondary">
+              Eksak {formatNumberId(f2.invariant_area_ha, { minimumFractionDigits: 6, maximumFractionDigits: 6 })} ha dari {formatAreaHa(f2.fixed_adequate_area_ha)}.
+            </p>
+          </div>
+
+          <div className="border-l-2 border-[#A94343] pl-3.5">
+            <dt className="text-[12px] font-semibold text-ink-secondary">
+              Unit Lahan Produktif Invarian
+            </dt>
+            <dd className="mt-1 font-mono text-[22px] font-bold text-[#732424] smr-tabular">
+              {formatNumberId(meta.baselineAssetReviewInvariantCount)} / {formatNumberId(meta.baselineAssetReviewCount)} unit
+            </dd>
+            <p className="mt-1 text-[12px] text-ink-secondary">
+              Seluruh 28 unit prioritas lahan produktif tetap bertahan di kategori yang sama pada semua skenario.
+            </p>
+          </div>
+        </dl>
 
         <div
           role="note"
-          className="mt-4 flex items-start gap-2.5 rounded-md border border-[#C99A43]/55 bg-[#FCF7EC] px-4 py-3 text-support text-[#5C400D]"
+          className="mt-4 flex items-start gap-2.5 rounded-md border border-[#C99A43]/60 bg-[#FCF7EC] px-4 py-3 text-support text-[#5C400D]"
         >
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#8F6414]" aria-hidden="true" />
           <p className="leading-relaxed">
             <strong>Batas Tafsir Ilmiah:</strong> Stabilitas parameter ({formatPercentId(f2.invariant_unit_pct, 2)} unit /{" "}
-            {formatPercentId(f2.invariant_area_pct, 2)} luas) hanya menunjukkan konsistensi aturan di dalam batas data amatan. Angka ini{" "}
-            <strong>bukan validasi lapangan</strong>, bukan akurasi klasifikasi, bukan probabilitas kerusakan, dan bukan interval kepercayaan statistik.
+            {formatPercentId(f2.invariant_area_pct, 2)} luas) hanya mengukur ketahanan aturan terhadap geseran ambang. Angka ini{" "}
+            <strong>bukan validasi lapangan</strong>, bukan akurasi, dan bukan peluang statistik.
           </p>
         </div>
       </section>
 
-      {/* 2. Interactive Discrete 5-Parameter Selector + Lazy Scenario Resolution */}
-      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="space-y-4 rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm lg:col-span-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ocean/12 pb-3">
+      {/* 2. Interactive Controls (col-span-4) + Dominant Visual Comparison (col-span-8) with items-start */}
+      <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        <div className="space-y-4 rounded-lg border border-ocean/[0.12] bg-white p-5 lg:col-span-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ocean/10 pb-3">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="h-4 w-4 text-tidal" aria-hidden="true" />
-              <h3 className="text-panel font-bold text-ink">Kontrol 5 Parameter Diskret</h3>
+              <h3 className="text-panel font-bold text-ink">Atur 5 Ambang</h3>
             </div>
             <Button
               type="button"
@@ -284,20 +306,14 @@ export function SensitivityExplorer({
               disabled={isBaselineSelected}
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Reset ke Baseline ({meta.baselineScenarioId})</span>
+              <span>Reset ({meta.baselineScenarioId})</span>
             </Button>
           </div>
 
-          {/* Factor 1: min_pixels */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-support font-bold text-ink">
-                1. Minimum Piksel Valid 30 m (
-                <span className="font-mono text-[12px]">min_pixels</span>)
-              </span>
-              <span className="font-mono text-[12px] text-tidal-deep">
-                Baseline: 10
-              </span>
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-support">
+              <span className="font-bold text-ink">1. Piksel valid minimum</span>
+              <span className="font-mono text-[11px] text-tidal-deep">min_pixels (base 10)</span>
             </div>
             <SegmentedControl
               label="Ambang minimum piksel valid 30 m"
@@ -309,22 +325,15 @@ export function SensitivityExplorer({
                 mono: true,
               }))}
             />
-            <p className="text-[12px] leading-snug text-ink-secondary">
-              Mengubah syarat jumlah minimum piksel agar unit dinilai cukup data (bukan{" "}
-              <span className="font-semibold">INSUFFICIENT</span>).
+            <p className="text-[12px] text-ink-secondary">
+              Batas minimal piksel 30 m agar kotak tidak ditandai berdata kurang.
             </p>
           </div>
 
-          {/* Factor 2: coverage (explicit inert notice) */}
-          <div className="space-y-1.5 rounded-md border border-ocean/12 bg-cloud/60 p-3">
-            <div className="flex flex-wrap items-center justify-between gap-1">
-              <span className="text-support font-bold text-ink">
-                2. Cakupan Pengamatan (
-                <span className="font-mono text-[12px]">coverage</span>)
-              </span>
-              <span className="rounded-xs bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-ink-secondary">
-                Inert pada data amatan
-              </span>
+          <div className="space-y-1 rounded-md border border-ocean/10 bg-cloud p-3">
+            <div className="flex flex-wrap items-center justify-between gap-1 text-support">
+              <span className="font-bold text-ink">2. Cakupan pengamatan</span>
+              <span className="font-mono text-[11px] text-ink-secondary">coverage (inert)</span>
             </div>
             <SegmentedControl
               label="Ambang cakupan pengamatan valid"
@@ -341,16 +350,10 @@ export function SensitivityExplorer({
             </p>
           </div>
 
-          {/* Factor 3: fraction */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-support font-bold text-ink">
-                3. Fraksi Habitat Mangrove (
-                <span className="font-mono text-[12px]">fraction</span>)
-              </span>
-              <span className="font-mono text-[12px] text-tidal-deep">
-                Baseline: 20%
-              </span>
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-support">
+              <span className="font-bold text-ink">3. Proporsi minimum mangrove</span>
+              <span className="font-mono text-[11px] text-tidal-deep">fraction (base 20%)</span>
             </div>
             <SegmentedControl
               label="Ambang fraksi piksel mangrove minimum"
@@ -362,21 +365,15 @@ export function SensitivityExplorer({
                 mono: true,
               }))}
             />
-            <p className="text-[12px] leading-snug text-ink-secondary">
-              Mengatur proporsi minimal piksel mangrove terhadap piksel valid unit sebelum ditandai perlu pemeriksaan habitat.
+            <p className="text-[12px] text-ink-secondary">
+              Proporsi piksel mangrove minimum sebelum unit masuk pemeriksaan habitat.
             </p>
           </div>
 
-          {/* Factor 4: agreement */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-support font-bold text-ink">
-                4. Ambang Kesepakatan Model (
-                <span className="font-mono text-[12px]">agreement</span>)
-              </span>
-              <span className="font-mono text-[12px] text-tidal-deep">
-                Baseline: 80%
-              </span>
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-support">
+              <span className="font-bold text-ink">4. Kesepakatan dua sumber</span>
+              <span className="font-mono text-[11px] text-tidal-deep">agreement (base 80%)</span>
             </div>
             <SegmentedControl
               label="Ambang kesepakatan antarproduk 2023"
@@ -388,18 +385,15 @@ export function SensitivityExplorer({
                 mono: true,
               }))}
             />
-            <p className="text-[12px] leading-snug text-ink-secondary">
-              Mengatur rasio irisan/gabungan minimum antara GMW 2023 dan CGMD 2023. Faktor paling sensitif terhadap pergeseran Habitat ↔ Bukti Lemah.
+            <p className="text-[12px] text-ink-secondary">
+              Rasio irisan/gabungan minimum GMW dan CGMD 2023 (faktor paling sensitif).
             </p>
           </div>
 
-          {/* Factor 5: temporal */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-support font-bold text-ink">
-                5. Gerbang Temporal GMW 2025 (
-                <span className="font-mono text-[12px]">temporal</span>)
-              </span>
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-support">
+              <span className="font-bold text-ink">5. Dukungan temporal GMW 2025</span>
+              <span className="font-mono text-[11px] text-tidal-deep">temporal</span>
             </div>
             <SegmentedControl
               label="Mode dukungan temporal GMW 2025"
@@ -410,22 +404,22 @@ export function SensitivityExplorer({
                 label: TEMPORAL_LABELS_ID[val],
               }))}
             />
-            <p className="text-[12px] leading-snug text-ink-secondary">
-              Menentukan apakah sinyal GMW 2025 tingkat unit diwajibkan untuk mendukung deteksi mangrove 2023.
+            <p className="text-[12px] text-ink-secondary">
+              Mengatur apakah sinyal GMW 2025 tingkat unit diwajibkan.
             </p>
           </div>
 
-          <div className="rounded-md border border-ocean/16 bg-cloud p-3.5">
+          <div className="rounded-md border border-ocean/15 bg-cloud p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-[12px] text-ink-secondary">ID Skenario Terpecahkan</div>
+                <div className="text-[12px] text-ink-secondary">Skenario Terpilih</div>
                 <div
                   data-testid="resolved-scenario-id"
                   className="font-mono text-panel font-bold text-ink"
                 >
                   {resolvedScenarioId}{" "}
                   <span className="text-support font-normal text-ink-secondary">
-                    ({isBaselineSelected ? "Baseline kanonis" : `${activeRow?.parameters_changed ?? "≥1"} parameter diubah`})
+                    ({isBaselineSelected ? "Baseline kanonis" : `${activeRow?.parameters_changed ?? ">=1"} diubah`})
                   </span>
                 </div>
               </div>
@@ -440,15 +434,15 @@ export function SensitivityExplorer({
           </div>
         </div>
 
-        {/* Right: Baseline vs Selected Scenario Comparison & Denominator Switch */}
-        <div className="space-y-4 rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm lg:col-span-7">
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ocean/12 pb-3">
+        {/* Dominant Result Visualization */}
+        <div className="space-y-5 rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6 lg:col-span-8">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ocean/10 pb-4">
             <div className="space-y-1">
               <h3 className="text-panel font-bold text-ink">
                 Perbandingan Baseline ({meta.baselineScenarioId}) vs Skenario {resolvedScenarioId}
               </h3>
               <p className="text-support text-ink-secondary">
-                Pilih cakupan penyebut agar jumlah unit dan luas hektar dibandingkan secara adil.
+                Pilih penyebut perbandingan agar perbedaan 733 unit cukup tetap dan 756 baseline tetap terpisah jelas.
               </p>
             </div>
             <Button
@@ -461,29 +455,30 @@ export function SensitivityExplorer({
             </Button>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <SegmentedControl
               label="Pilih cakupan penyebut sensitivitas"
               value={scope}
               onValueChange={setScope}
               options={SCOPE_OPTIONS}
             />
-            <div className="flex items-start gap-2 rounded-xs bg-cloud px-3 py-2 text-[12px] text-ink-secondary">
+            <div className="flex items-start gap-2 rounded-md border border-ocean/10 bg-cloud px-3 py-2 text-[12px] text-ink-secondary">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-tidal" aria-hidden="true" />
               <span>
                 <strong>Cakupan aktif ({scope}):</strong>{" "}
                 {activeRow
                   ? `${formatNumberId(activeRow.denominator_units)} unit (${formatAreaHa(activeRow.denominator_ha)})`
                   : `${formatNumberId(baselineRow.denominator_units)} unit (${formatAreaHa(baselineRow.denominator_ha)})`}
-                . Jangan samakan penyebut{" "}
-                <span className="font-mono">FIXED_ADEQUATE (733)</span> dengan baseline{" "}
-                <span className="font-mono">BASE_ADEQUATE (756)</span>.
+                . Pisahkan penyebut{" "}
+                <span className="font-mono">FIXED_ADEQUATE (733)</span>,{" "}
+                <span className="font-mono">BASE_ADEQUATE (756)</span>, dan{" "}
+                <span className="font-mono">ALL (792)</span>.
               </span>
             </div>
           </div>
 
           {loading ? (
-            <div className="rounded-md border border-ocean/12 p-6">
+            <div className="rounded-md border border-ocean/10 p-6">
               <LoadingSkeleton label={`Memuat shard skenario ${resolvedScenarioId}...`} lines={4} />
             </div>
           ) : errorMsg ? (
@@ -493,14 +488,16 @@ export function SensitivityExplorer({
               onRetry={() => setRetryTick((t) => t + 1)}
             />
           ) : activeRow ? (
-            <div className="space-y-4">
-              {/* Summary Change Cards */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-md border border-ocean/12 bg-cloud/70 p-3">
-                  <div className="text-[12px] text-ink-secondary">Unit SMR Berubah vs Baseline</div>
+            <div className="space-y-5">
+              {/* Hairline 3-column summary */}
+              <div className="grid grid-cols-1 gap-4 border-y border-ocean/10 py-4 sm:grid-cols-3">
+                <div className="border-l-2 border-tidal pl-3">
+                  <div className="text-[12px] font-semibold text-ink-secondary">
+                    Unit SMR Berubah vs Baseline
+                  </div>
                   <div
                     data-testid="scenario-smr-changed-units"
-                    className="mt-1 font-mono text-panel font-bold text-ink smr-tabular"
+                    className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular"
                   >
                     {formatNumberId(activeRow.SMR23_changed_vs_base_units)} unit
                   </div>
@@ -508,127 +505,136 @@ export function SensitivityExplorer({
                     {formatAreaHa(activeRow.SMR23_changed_vs_base_ha)} (luas terpotong)
                   </div>
                 </div>
-                <div className="rounded-md border border-ocean/12 bg-cloud/70 p-3">
-                  <div className="text-[12px] text-ink-secondary">Selisih GMW23 vs SMR23</div>
-                  <div className="mt-1 font-mono text-panel font-bold text-ink smr-tabular">
+                <div className="border-l-2 border-[#3C6E7C] pl-3">
+                  <div className="text-[12px] font-semibold text-ink-secondary">
+                    Selisih GMW23 vs SMR23
+                  </div>
+                  <div className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
                     {formatNumberId(activeRow.GMW23_vs_SMR23_units)} /{" "}
                     {formatNumberId(activeRow.denominator_units)}
                   </div>
                   <div className="font-mono text-[12px] text-ink-secondary">
-                    {formatAreaHa(activeRow.GMW23_vs_SMR23_ha)} ({formatPercentId(activeRow.GMW23_vs_SMR23_pct, 2)} unit)
+                    {formatAreaHa(activeRow.GMW23_vs_SMR23_ha)} ({formatPercentId(activeRow.GMW23_vs_SMR23_pct, 2)})
                   </div>
                 </div>
-                <div className="rounded-md border border-ocean/12 bg-cloud/70 p-3">
-                  <div className="text-[12px] text-ink-secondary">Selisih CGMD23 vs SMR23</div>
-                  <div className="mt-1 font-mono text-panel font-bold text-ink smr-tabular">
+                <div className="border-l-2 border-[#58A68C] pl-3">
+                  <div className="text-[12px] font-semibold text-ink-secondary">
+                    Selisih CGMD23 vs SMR23
+                  </div>
+                  <div className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
                     {formatNumberId(activeRow.CGMD23_vs_SMR23_units)} /{" "}
                     {formatNumberId(activeRow.denominator_units)}
                   </div>
                   <div className="font-mono text-[12px] text-ink-secondary">
-                    {formatAreaHa(activeRow.CGMD23_vs_SMR23_ha)} ({formatPercentId(activeRow.CGMD23_vs_SMR23_pct, 2)} unit)
+                    {formatAreaHa(activeRow.CGMD23_vs_SMR23_ha)} ({formatPercentId(activeRow.CGMD23_vs_SMR23_pct, 2)})
                   </div>
                 </div>
               </div>
 
               {viewMode === "chart" ? (
-                <div className="space-y-3 rounded-md border border-ocean/12 p-4">
+                <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-support">
                     <span className="font-bold text-ink">
-                      Perbandingan Distribusi 5 Kategori ({formatNumberId(activeRow.denominator_units)} unit · {formatAreaHa(activeRow.denominator_ha)})
+                      Pergeseran 5 Kategori ({formatNumberId(activeRow.denominator_units)} unit · {formatAreaHa(activeRow.denominator_ha)})
                     </span>
-                    <span className="text-[12px] text-ink-secondary">
-                      Baseline ({meta.baselineScenarioId}) → {resolvedScenarioId}
+                    <span className="font-mono text-[12px] text-ink-secondary">
+                      {meta.baselineScenarioId} (atas) vs {resolvedScenarioId} (bawah)
                     </span>
                   </div>
-                  {CATEGORY_ORDER.map((cat) => {
-                    const catMeta = SCREENING_CATEGORIES[cat];
-                    const baseVal = baselineRow[cat];
-                    const activeVal = activeRow[cat];
-                    const delta = activeVal - baseVal;
-                    const basePct = (baseVal / Math.max(1, baselineRow.denominator_units)) * 100;
-                    const activePct = (activeVal / Math.max(1, activeRow.denominator_units)) * 100;
 
-                    return (
-                      <div key={cat} className="space-y-1">
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-support">
-                          <span className="inline-flex items-center gap-2 font-semibold text-ink">
-                            <span
-                              aria-hidden="true"
-                              className="h-3 w-3 rounded-[3px]"
-                              style={{
-                                backgroundColor: catMeta.swatchHex,
-                                border: catMeta.borderHex
-                                  ? `1px solid ${catMeta.borderHex}`
-                                  : "1px solid rgba(16,47,58,0.22)",
-                              }}
-                            />
-                            <span>{catMeta.labelId}</span>
-                          </span>
-                          <span className="font-mono text-[13px] text-ink smr-tabular">
-                            {formatNumberId(baseVal)} →{" "}
-                            <strong className="text-tidal-deep">{formatNumberId(activeVal)}</strong>{" "}
-                            unit{" "}
-                            <span
-                              className={cn(
-                                "ml-1 rounded-xs px-1.5 py-0.5 text-[11px] font-bold",
-                                delta === 0
-                                  ? "bg-cloud text-ink-secondary"
-                                  : delta > 0
-                                  ? "bg-[#EEF7F4] text-[#195446]"
-                                  : "bg-[#FCF7EC] text-[#6E4E12]"
-                              )}
-                            >
-                              {formatSignedInt(delta)}
-                            </span>
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-                          <div className="flex items-center gap-2">
-                            <span className="w-16 shrink-0 font-mono text-[11px] text-ink-secondary">
-                              {meta.baselineScenarioId}
-                            </span>
-                            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-ocean/10">
-                              <div
-                                className="h-full rounded-full opacity-60"
+                  <div className="divide-y divide-ocean/10">
+                    {CATEGORY_ORDER.map((cat) => {
+                      const catMeta = SCREENING_CATEGORIES[cat];
+                      const humanLabel = MAP_CATEGORY_LABELS_ID[cat].label;
+                      const baseVal = baselineRow[cat];
+                      const activeVal = activeRow[cat];
+                      const delta = activeVal - baseVal;
+                      const basePct = (baseVal / Math.max(1, baselineRow.denominator_units)) * 100;
+                      const activePct = (activeVal / Math.max(1, activeRow.denominator_units)) * 100;
+
+                      return (
+                        <div key={cat} className="space-y-2 py-3 first:pt-1 last:pb-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-support">
+                            <span className="inline-flex items-center gap-2 font-semibold text-ink">
+                              <span
+                                aria-hidden="true"
+                                className="h-3 w-3 rounded-[3px]"
                                 style={{
-                                  width: `${Math.max(baseVal > 0 ? 1.5 : 0, basePct)}%`,
                                   backgroundColor: catMeta.swatchHex,
+                                  border: catMeta.borderHex
+                                    ? `1px solid ${catMeta.borderHex}`
+                                    : "1px solid rgba(16,47,58,0.22)",
                                 }}
                               />
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <span className="w-16 shrink-0 font-mono text-[11px] font-bold text-ink">
-                              {resolvedScenarioId}
+                              <span>{humanLabel}</span>
                             </span>
-                            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-ocean/10">
-                              <div
-                                className="h-full rounded-full"
-                                style={{
-                                  width: `${Math.max(activeVal > 0 ? 1.5 : 0, activePct)}%`,
-                                  backgroundColor: catMeta.swatchHex,
-                                }}
-                              />
+                            <span className="font-mono text-[13px] text-ink smr-tabular">
+                              {formatNumberId(baseVal)} →{" "}
+                              <strong className="text-tidal-deep">{formatNumberId(activeVal)}</strong>{" "}
+                              unit{" "}
+                              <span
+                                className={cn(
+                                  "ml-1 rounded-xs px-1.5 py-0.5 text-[11px] font-bold",
+                                  delta === 0
+                                    ? "bg-cloud text-ink-secondary"
+                                    : delta > 0
+                                    ? "bg-[#EEF7F4] text-[#195446]"
+                                    : "bg-[#FCF7EC] text-[#6E4E12]"
+                                )}
+                              >
+                                {formatSignedInt(delta)}
+                              </span>
+                            </span>
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <div className="flex items-center gap-2.5">
+                              <span className="w-12 shrink-0 font-mono text-[11px] text-ink-secondary">
+                                {meta.baselineScenarioId}
+                              </span>
+                              <div className="h-2 flex-1 overflow-hidden rounded-full bg-ocean/10">
+                                <div
+                                  className="h-full rounded-full opacity-55"
+                                  style={{
+                                    width: `${Math.max(baseVal > 0 ? 1.5 : 0, basePct)}%`,
+                                    backgroundColor: catMeta.swatchHex,
+                                  }}
+                                />
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2.5">
+                              <span className="w-12 shrink-0 font-mono text-[11px] font-bold text-ink">
+                                {resolvedScenarioId}
+                              </span>
+                              <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-ocean/10">
+                                <div
+                                  className="h-full rounded-full"
+                                  style={{
+                                    width: `${Math.max(activeVal > 0 ? 1.5 : 0, activePct)}%`,
+                                    backgroundColor: catMeta.swatchHex,
+                                  }}
+                                />
+                              </div>
                             </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
               ) : (
                 <div
                   tabIndex={0}
                   role="region"
                   aria-label="Tabel perbandingan kategori baseline vs skenario terpilih"
-                  className="overflow-x-auto rounded-md border border-ocean/12 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
+                  className="overflow-x-auto rounded-md border border-ocean/10 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
                 >
                   <table className="w-full min-w-[520px] border-collapse text-left text-support">
                     <caption className="sr-only">
                       Tabel perbandingan kategori baseline {meta.baselineScenarioId} vs skenario {resolvedScenarioId}
                     </caption>
                     <thead>
-                      <tr className="border-b border-ocean/14 bg-cloud text-[12px] font-semibold text-ink">
+                      <tr className="border-b border-ocean/15 bg-cloud text-[12px] font-semibold text-ink">
                         <th className="px-3 py-2">Kategori Skrining</th>
                         <th className="px-3 py-2 text-right font-mono">{meta.baselineScenarioId} (unit)</th>
                         <th className="px-3 py-2 text-right font-mono">{resolvedScenarioId} (unit)</th>
@@ -642,7 +648,7 @@ export function SensitivityExplorer({
                         return (
                           <tr key={cat} className="border-b border-ocean/10 last:border-none">
                             <td className="px-3 py-2 font-medium text-ink">
-                              {SCREENING_CATEGORIES[cat].labelId}
+                              {MAP_CATEGORY_LABELS_ID[cat].label}
                             </td>
                             <td className="px-3 py-2 text-right font-mono smr-tabular">
                               {formatNumberId(baseVal)}
@@ -665,15 +671,15 @@ export function SensitivityExplorer({
         </div>
       </section>
 
-      {/* 3. One-at-a-Time (OAT) Sensitivity Analysis & Temporal Ranges */}
-      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="space-y-3 rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm lg:col-span-8">
-          <div className="space-y-1">
+      {/* 3. One-at-a-Time (OAT) + Stability Summary with items-start */}
+      <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        <div className="space-y-3 rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6 lg:col-span-8">
+          <div className="space-y-1 border-b border-ocean/10 pb-3">
             <h3 className="text-panel font-bold text-ink">
-              Analisis Sensitivitas Satu-per-Satu (One-at-a-Time · 11 Skenario)
+              Uji Sensitivitas Satu Parameter (One-at-a-Time · 11 Skenario)
             </h3>
             <p className="text-support text-ink-secondary">
-              Mengukur berapa unit SMR yang berubah dibanding baseline ({meta.baselineScenarioId}) pada seluruh wilayah (penyebut <span className="font-mono">ALL = 792</span> unit / <span className="font-mono">6.181,68 ha</span>) ketika tepat satu parameter diubah. Klik baris untuk memuat skenario di atas.
+              Mengukur unit yang berubah dibanding baseline ({meta.baselineScenarioId}) pada seluruh wilayah (<span className="font-mono">792</span> unit / <span className="font-mono">6.181,68 ha</span>) ketika satu aturan diubah. Klik baris untuk memuat ke penjelajah.
             </p>
           </div>
 
@@ -690,7 +696,7 @@ export function SensitivityExplorer({
                     "flex w-full flex-col gap-1.5 rounded-md border px-3 py-2.5 text-left transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal sm:flex-row sm:items-center sm:gap-3",
                     selected
                       ? "border-tidal bg-cloud"
-                      : "border-ocean/10 bg-white hover:border-ocean/25 hover:bg-cloud/40"
+                      : "border-ocean/10 bg-white hover:border-ocean/25 hover:bg-cloud/50"
                   )}
                 >
                   <div className="flex w-full items-center justify-between gap-2 sm:w-64 sm:shrink-0">
@@ -699,7 +705,8 @@ export function SensitivityExplorer({
                       {row.is_baseline ? " (Base)" : ""}
                     </span>
                     <span className="font-mono text-[12px] text-ink-secondary">
-                      mp={row.min_pixels} · f={Math.round(row.fraction * 100)}% · agr={Math.round(row.agreement * 100)}% · {row.temporal === "REQUIRED_2025" ? "2025" : row.temporal === "OPTIONAL_2025_PRESENCE" ? "Ops25" : "2023"}
+                      mp={row.min_pixels} · f={Math.round(row.fraction * 100)}% · agr={Math.round(row.agreement * 100)}% ·{" "}
+                      {row.temporal === "REQUIRED_2025" ? "2025" : row.temporal === "OPTIONAL_2025_PRESENCE" ? "Ops25" : "2023"}
                     </span>
                   </div>
                   <div className="flex flex-1 items-center gap-3">
@@ -721,16 +728,12 @@ export function SensitivityExplorer({
           </div>
         </div>
 
-        {/* Fixed Scope Stability Classes & Temporal Mode Ranges */}
         <div className="space-y-4 lg:col-span-4">
-          <div className="rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm">
-            <h3 className="text-panel font-bold text-ink">Ringkasan Kelas Stabilitas (792 Unit)</h3>
-            <ul className="mt-3 space-y-2 text-support">
+          <div className="rounded-lg border border-ocean/[0.12] bg-white p-5">
+            <h3 className="text-panel font-bold text-ink">Kelas Stabilitas (792 Unit)</h3>
+            <ul className="mt-3 divide-y divide-ocean/10 text-support">
               {meta.stabilitySummary.map((st) => (
-                <li
-                  key={st.stability_class}
-                  className="flex items-center justify-between gap-2 rounded-xs bg-cloud px-3 py-2"
-                >
+                <li key={st.stability_class} className="flex items-center justify-between gap-2 py-2.5">
                   <span className="font-mono text-[12px] font-bold text-ink">
                     {st.stability_class}
                   </span>
@@ -742,27 +745,27 @@ export function SensitivityExplorer({
             </ul>
           </div>
 
-          <div className="rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm">
-            <h3 className="text-panel font-bold text-ink">Rentang Habitat &amp; Pergeseran per Mode Temporal</h3>
+          <div className="rounded-lg border border-ocean/[0.12] bg-white p-5">
+            <h3 className="text-panel font-bold text-ink">Rentang per Mode Temporal</h3>
             <p className="mt-1 text-[12px] text-ink-secondary">
-              Rentang pada cakupan tetap <span className="font-mono">FIXED_ADEQUATE (733)</span>.
+              Cakupan tetap <span className="font-mono">FIXED_ADEQUATE (733)</span>.
             </p>
-            <div className="mt-3 space-y-2.5 text-[12px]">
+            <div className="mt-3 divide-y divide-ocean/10 text-[12px]">
               {meta.fixedScopeRanges.map((fr) => (
-                <div key={fr.temporal} className="rounded-xs border border-ocean/12 p-2.5">
+                <div key={fr.temporal} className="py-2.5 first:pt-1 last:pb-1">
                   <div className="font-mono font-bold text-ink">{fr.temporal}</div>
                   <div className="mt-1 text-ink-secondary">
-                    Unit habitat:{" "}
+                    Habitat:{" "}
                     <span className="font-mono font-semibold text-ink">
-                      {formatNumberId(fr.habitat_min)}–{formatNumberId(fr.habitat_max)}
+                      {formatNumberId(fr.habitat_min)} s.d. {formatNumberId(fr.habitat_max)}
                     </span>{" "}
                     · Beda GMW:{" "}
                     <span className="font-mono font-semibold text-ink">
-                      {formatPercentId(fr.gmw_change_min, 2)}–{formatPercentId(fr.gmw_change_max, 2)}
+                      {formatPercentId(fr.gmw_change_min, 2)} s.d. {formatPercentId(fr.gmw_change_max, 2)}
                     </span>{" "}
                     · Beda CGMD:{" "}
                     <span className="font-mono font-semibold text-ink">
-                      {formatPercentId(fr.cgmd_change_min, 2)}–{formatPercentId(fr.cgmd_change_max, 2)}
+                      {formatPercentId(fr.cgmd_change_min, 2)} s.d. {formatPercentId(fr.cgmd_change_max, 2)}
                     </span>
                   </div>
                 </div>

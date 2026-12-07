@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, SplitSquareHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatAreaHa, formatNumberId, formatPercentId } from "@/lib/formatters";
+import { MAP_CATEGORY_LABELS_ID } from "@/lib/geo/map-labels";
 import {
   MODEL_LABELS_ID,
   SCREENING_CATEGORIES,
@@ -30,6 +31,7 @@ export interface TransitionMatrixGridProps {
   denominatorUnits: number;
   denominatorAreaHa: number;
   transitions: readonly Stage6f1BenchmarkScopeRow[];
+  controlsSlot?: React.ReactNode;
   className?: string;
 }
 
@@ -57,6 +59,7 @@ export function TransitionMatrixGrid({
   denominatorUnits,
   denominatorAreaHa,
   transitions,
+  controlsSlot,
   className,
 }: TransitionMatrixGridProps) {
   const categories = scope === "COMMON_ADEQUATE" ? CATEGORIES_ADEQUATE : CATEGORIES_ALL;
@@ -114,18 +117,18 @@ export function TransitionMatrixGrid({
     <section
       aria-label={`Matriks Kesesuaian dan Perbedaan ${MODEL_LABELS_ID[fromModel].label} ke ${MODEL_LABELS_ID[toModel].label}`}
       className={cn(
-        "min-w-0 w-full overflow-hidden rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm",
+        "min-w-0 w-full overflow-hidden rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6",
         className
       )}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ocean/10 pb-4">
         <div className="space-y-1">
           <h2 className="text-panel font-bold text-ink">
             Matriks Kesesuaian &amp; Pergeseran: {MODEL_LABELS_ID[fromModel].label} →{" "}
             {MODEL_LABELS_ID[toModel].label}
           </h2>
           <p className="text-support text-ink-secondary">
-            Pilih sel matriks untuk membaca jumlah unit dan luas terpotong yang sama (diagonal hijau) atau berpindah kategori (sel kuning-jingga). Kesesuaian antarmodel bukan bukti akurasi independen.
+            Pilih sel matriks untuk membaca jumlah unit dan luas terpotong yang sama (diagonal hijau) atau berpindah kategori (sel kuning). Kesesuaian antarmodel bukan bukti akurasi independen.
           </p>
         </div>
 
@@ -144,6 +147,12 @@ export function TransitionMatrixGrid({
         </div>
       </div>
 
+      {controlsSlot ? (
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-4 border-b border-ocean/10 pb-4">
+          {controlsSlot}
+        </div>
+      ) : null}
+
       <div className="mt-4 w-full max-w-full overflow-x-auto">
         <table className="w-full min-w-[620px] border-collapse text-left">
           <caption className="sr-only">
@@ -152,7 +161,7 @@ export function TransitionMatrixGrid({
             {formatNumberId(denominatorUnits)} unit ({formatAreaHa(denominatorAreaHa, { areaType: "unit" })})
           </caption>
           <thead>
-            <tr className="border-b border-ocean/18">
+            <tr className="border-b border-ocean/20">
               <th scope="col" className="py-2 pr-3 text-support font-semibold text-ink-secondary">
                 Baris: {fromModel} \ Kolom: {toModel}
               </th>
@@ -208,7 +217,7 @@ export function TransitionMatrixGrid({
                   if (units === 0) {
                     return (
                       <td key={colCat} className="p-1.5 text-center">
-                        <span className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xs bg-cloud/50 font-mono text-support text-ink-muted smr-tabular">
+                        <span className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xs bg-cloud/60 font-mono text-support text-ink-muted smr-tabular">
                           0
                         </span>
                       </td>
@@ -237,14 +246,14 @@ export function TransitionMatrixGrid({
                         className={cn(
                           "flex min-h-[48px] w-full flex-col items-center justify-center rounded-xs border px-2 py-1 font-mono transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal smr-tabular",
                           isDiagonal
-                            ? "border-[#2D806C]/35 bg-[#EEF7F4] text-[#195446] hover:border-[#2D806C]"
-                            : "border-[#C99A43]/55 bg-[#FCF7EC] text-[#6E4E12] hover:border-[#C99A43]",
+                            ? "border-[#2D806C]/30 bg-[#EEF7F4] text-[#195446] hover:border-[#2D806C]"
+                            : "border-[#C99A43]/60 bg-[#FCF7EC] text-[#6E4E12] hover:border-[#C99A43]",
                           isSelected && "ring-2 ring-tidal ring-offset-1"
                         )}
                       >
                         <span className="sr-only">
-                          {SCREENING_CATEGORIES[rowCat].labelId} ke{" "}
-                          {SCREENING_CATEGORIES[colCat].labelId}:{" "}
+                          {MAP_CATEGORY_LABELS_ID[rowCat].label} ke{" "}
+                          {MAP_CATEGORY_LABELS_ID[colCat].label}:{" "}
                         </span>
                         <span className="text-support font-bold">{mainText}</span>
                         <span className="text-[11px] font-medium opacity-90">
@@ -263,15 +272,15 @@ export function TransitionMatrixGrid({
       {/* Cell detail readout */}
       <div
         aria-live="polite"
-        className="mt-4 rounded-md border border-ocean/12 bg-cloud px-4 py-3 text-support"
+        className="mt-4 rounded-md border border-ocean/10 bg-cloud px-4 py-3 text-support"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5 font-bold text-ink">
             <span>{fromModel}:</span>
-            <span>{SCREENING_CATEGORIES[selectedPair.from].labelId}</span>
+            <span>{MAP_CATEGORY_LABELS_ID[selectedPair.from].label}</span>
             <ArrowRight className="h-3.5 w-3.5 text-ink-secondary" aria-hidden="true" />
             <span>{toModel}:</span>
-            <span>{SCREENING_CATEGORIES[selectedPair.to].labelId}</span>
+            <span>{MAP_CATEGORY_LABELS_ID[selectedPair.to].label}</span>
           </div>
           <span
             className={cn(
@@ -288,15 +297,15 @@ export function TransitionMatrixGrid({
         </div>
 
         {selectedCell ? (
-          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <div className="rounded-xs border border-ocean/10 bg-white px-3 py-2">
+          <div className="mt-2.5 grid grid-cols-1 gap-3 border-t border-ocean/10 pt-2.5 sm:grid-cols-3">
+            <div>
               <div className="text-ink-secondary">Jumlah Unit</div>
               <div className="font-mono font-bold text-ink smr-tabular">
                 {formatNumberId(selectedCell.units)} / {formatNumberId(denominatorUnits)} unit (
                 {formatPercentId((selectedCell.units / Math.max(1, denominatorUnits)) * 100)})
               </div>
             </div>
-            <div className="rounded-xs border border-ocean/10 bg-white px-3 py-2">
+            <div>
               <div className="text-ink-secondary">Luas Unit Terpotong</div>
               <div className="font-mono font-bold text-ink smr-tabular">
                 {formatAreaHa(selectedCell.unit_area_ha, { areaType: "unit" })} (
@@ -306,7 +315,7 @@ export function TransitionMatrixGrid({
                 )
               </div>
             </div>
-            <div className="rounded-xs border border-ocean/10 bg-white px-3 py-2">
+            <div>
               <div className="text-ink-secondary">Catatan Metode</div>
               <div className="text-ink">
                 {selectedPair.from === selectedPair.to

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowUpRight, Compass, Layers, MapPin, ShieldAlert } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, ChevronDown, Compass, Layers, MapPin, ShieldAlert } from "lucide-react";
 import {
   CategoryDistributionChart,
   type CategoryDistributionRow,
@@ -10,8 +10,6 @@ import {
 import { VillageSplitBar } from "@/components/charts/village-split-bar";
 import { Button } from "@/components/ui/button";
 import { EvidenceStatus } from "@/components/ui/evidence-status";
-import { GlassSurface } from "@/components/ui/glass-surface";
-import { Metric } from "@/components/ui/metric";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SourceMetadata } from "@/components/ui/source-metadata";
 import type { RingkasanPageData, Stage6f1CategoryRow } from "@/lib/data/analytical";
@@ -87,264 +85,291 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
   const insufficientAreaPct = (baseline300m.insufficient_area_ha / pilotScope.total_area_ha) * 100;
 
   return (
-    <div className="min-w-0 w-full space-y-6 py-2">
-      {/* Editorial Hero + Spatial Context Imagery */}
-      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="flex flex-col justify-between rounded-lg border border-ocean/14 bg-white p-6 shadow-glass-sm lg:col-span-7">
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <EvidenceStatus tone="technical_pass" label="QC Teknis Stage 6E: PASS" />
+    <div className="min-w-0 w-full space-y-8">
+      {/* ====================================================================
+          1. MAIN RESEARCH TAKEAWAY (Human-first executive viewport)
+         ==================================================================== */}
+      <section
+        aria-label="Temuan Utama Wilayah Pilot"
+        className="grid grid-cols-1 gap-6 rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-7 lg:grid-cols-12"
+      >
+        <div className="flex flex-col justify-between space-y-5 lg:col-span-7">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-support">
+              <span className="font-bold uppercase tracking-wide text-tidal-deep">
+                Kecamatan {pilotScope.kecamatan} · Kabupaten {pilotScope.kabupaten}, {pilotScope.provinsi}
+              </span>
+              <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
+                |
+              </span>
               <EvidenceStatus tone="hold" label="Validasi Independen: HOLD" />
-              <EvidenceStatus tone="not_authorized" label="Otorisasi Intervensi: NOT_AUTHORIZED" />
             </div>
 
-            <div className="space-y-2">
-              <p className="text-support font-bold uppercase tracking-wide text-tidal-deep">
-                Kecamatan {pilotScope.kecamatan} · Kabupaten {pilotScope.kabupaten} ·{" "}
-                {pilotScope.provinsi}
-              </p>
-              <h1 className="text-page font-bold leading-tight text-ink">
-                Ringkasan Skrining Wilayah Pesisir Dua Desa Pilot
-              </h1>
-              <p className="text-body leading-relaxed text-ink-secondary">
-                Halaman ini menyajikan ringkasan skrining keputusan pesisir pada{" "}
-                <strong className="text-ink">Desa Kuala Karang</strong> dan{" "}
-                <strong className="text-ink">Desa Tanjung Bunga</strong> untuk menyusun urutan pemeriksaan bukti awal. Skrining ini{" "}
-                <strong className="text-ink">bukan</strong> peta risiko bencana, penentu kelayakan restorasi, persetujuan perubahan lahan, maupun pemantauan waktu-nyata.
-              </p>
-            </div>
+            <h1 className="text-page font-bold leading-tight text-ink sm:text-[32px]">
+              Ringkasan Skrining Wilayah Pesisir Dua Desa Pilot
+            </h1>
 
-            <div className="grid grid-cols-1 gap-3 rounded-md border border-ocean/12 bg-cloud p-4 sm:grid-cols-3">
-              <Metric
-                label="Luas Wilayah Kajian"
-                value={formatNumberId(pilotScope.total_area_ha, {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
-                unit="ha"
-                qualifier={`Tepat ${formatNumberId(pilotScope.total_area_ha, {
-                  minimumFractionDigits: 6,
-                  maximumFractionDigits: 6,
-                })} ha (EPSG:32749)`}
-              />
-              <Metric
-                label="Unit Baseline 300 m"
-                value={formatNumberId(baseline300m.total_units)}
-                unit="unit"
-                qualifier="Resolusi pelaporan utama (Stage 6E)"
-              />
-              <Metric
-                label="Tunda & Periksa Bukti"
-                value={formatNumberId(baseline300m.decision_routes.DEFER_VERIFY)}
-                unit="unit"
-                qualifier="792/792 belum diizinkan intervensi"
-              />
-            </div>
+            <p className="max-w-2xl text-body leading-relaxed text-ink-secondary">
+              Dari <strong className="text-ink">792 unit</strong> grid kajian pada{" "}
+              <strong className="text-ink">Desa Kuala Karang</strong> dan{" "}
+              <strong className="text-ink">Desa Tanjung Bunga</strong>, skrining menandai{" "}
+              <strong className="text-[#732424]">28 unit</strong> untuk pemeriksaan tumpang tindih lahan produktif dan{" "}
+              <strong className="text-[#195446]">144 unit</strong> untuk pemeriksaan habitat mangrove. Hasil ini menyusun urutan cek lapangan,{" "}
+              <strong className="text-ink">bukan</strong> bukti kerusakan maupun izin intervensi.
+            </p>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-ocean/10 pt-4">
+          {/* Hairline 4-KPI Strip */}
+          <dl className="grid grid-cols-2 gap-4 border-y border-ocean/10 py-4 sm:grid-cols-4">
+            <div>
+              <dt className="text-[12px] font-semibold text-ink-secondary">Luas Wilayah Kajian</dt>
+              <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+                {formatNumberId(pilotScope.total_area_ha, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}{" "}
+                <span className="text-support font-medium text-ink-secondary">ha</span>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[12px] font-semibold text-ink-secondary">Grid Keputusan 300 m</dt>
+              <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+                {formatNumberId(baseline300m.total_units)}{" "}
+                <span className="text-support font-medium text-ink-secondary">unit</span>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[12px] font-semibold text-ink-secondary">Periksa Lahan Produktif</dt>
+              <dd className="mt-1 font-mono text-[22px] font-bold text-[#732424] smr-tabular">
+                {formatNumberId(baseline300m.categories_smr23.ASSET_REVIEW)}{" "}
+                <span className="text-support font-medium text-ink-secondary">unit</span>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[12px] font-semibold text-ink-secondary">Status Otorisasi</dt>
+              <dd className="mt-1 font-mono text-[18px] font-bold text-ink smr-tabular">
+                {formatNumberId(baseline300m.decision_routes.DEFER_VERIFY)} / 792
+                <span className="block text-[11px] font-sans font-normal text-ink-secondary">
+                  tunda dan cek bukti
+                </span>
+              </dd>
+            </div>
+          </dl>
+
+          <div className="flex flex-wrap items-center gap-2.5">
             <Button variant="primary" size="md" asChild>
               <Link href="/peta">
                 <Compass className="h-4 w-4" aria-hidden="true" />
-                <span>Buka Peta Interaktif (300 m)</span>
+                <span>Buka Peta Interaktif</span>
               </Link>
             </Button>
             <Button variant="outline" size="md" asChild>
               <Link href="/verifikasi">
                 <Layers className="h-4 w-4" aria-hidden="true" />
-                <span>Buka Antrian Verifikasi (28 Unit)</span>
+                <span>Antrian Verifikasi (28 Unit)</span>
               </Link>
             </Button>
             <Button variant="ghost" size="md" asChild>
               <Link href="/analisis">
-                <span>Bandingkan Model Stage 6F.1</span>
+                <span>Bandingkan Model</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </Button>
           </div>
         </div>
 
-        {/* Spatial Context Imagery with selective True Coastal Glass over real raster */}
+        {/* Clean Spatial Sentinel-2 Frame */}
         <aside
           aria-label="Konteks Citra Satelit Wilayah Kajian"
-          className="relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-lg border border-ocean/16 bg-[radial-gradient(ellipse_at_25%_20%,#b7d5cb_0%,transparent_60%),radial-gradient(ellipse_at_80%_80%,#8dbdb2_0%,transparent_65%),#d4e6e2] p-4 shadow-glass-sm lg:col-span-5"
+          className="flex flex-col justify-between overflow-hidden rounded-lg border border-ocean/[0.12] bg-[#DCEBE7] p-4 lg:col-span-5"
         >
-          <div className="relative flex flex-1 items-center justify-center">
+          <div className="flex items-center justify-between gap-2 text-[12px] font-semibold text-ink">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-tidal" aria-hidden="true" />
+              <span>Cakupan Pilot Teluk Pakedai</span>
+            </span>
+            <span className="font-mono text-ink-secondary">Sentinel-2 2026 (10 m)</span>
+          </div>
+
+          <div className="my-3 flex flex-1 items-center justify-center">
             <img
               src={`/datasets/${manifestMeta.datasetVersion}/imagery/s2_2026_rgb.webp`}
               alt="Komposit tahunan Sentinel-2 2026 warna asli 10 m untuk Desa Kuala Karang dan Desa Tanjung Bunga di Teluk Pakedai"
               width={776}
               height={1613}
-              className="max-h-[330px] w-auto select-none object-contain drop-shadow-[0_10px_24px_rgba(16,47,58,0.16)]"
+              className="max-h-[300px] w-auto select-none object-contain drop-shadow-[0_10px_24px_rgba(16,47,58,0.16)]"
             />
-
-            <GlassSurface
-              variant="panel"
-              radius="md"
-              padded
-              className="absolute bottom-2 left-2 right-2 space-y-1.5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-support font-bold text-ink">
-                  <MapPin className="h-4 w-4 text-tidal" aria-hidden="true" />
-                  <span>Cakupan Spasial Teluk Pakedai</span>
-                </span>
-                <span className="font-mono text-support font-semibold text-tidal-deep smr-tabular">
-                  150 m: {formatNumberId(pilotScope.units_by_scale["150"])} · 600 m:{" "}
-                  {formatNumberId(pilotScope.units_by_scale["600"])}
-                </span>
-              </div>
-              <p className="text-support leading-snug text-ink-secondary">
-                Komposit Sentinel-2 2026 (10 m) dipotong pada wilayah pilot. Setiap sel grid 300 m dipotong tepat ke batas daratan wilayah kajian.
-              </p>
-            </GlassSurface>
           </div>
 
-          <p className="mt-2 rounded-xs bg-white/85 px-2.5 py-1 text-[12px] font-medium text-ink-secondary">
-            Citra: Sentinel-2 2026 komposit tahunan 10 m (Stage 6B V2) · Batas indikatif BIG/RBI
+          <p className="border-t border-ocean/10 pt-2.5 text-[12px] leading-snug text-ink-secondary">
+            Komposit tahunan Sentinel-2 2026 dipotong tepat pada batas daratan Kuala Karang (291 unit) dan Tanjung Bunga (501 unit).
           </p>
         </aside>
       </section>
 
-      {/* Unit vs Area Separation + No-Signal Safety Notice */}
-      <section aria-label="Pemisahan Statistik Unit dan Luas Terpotong" className="space-y-3">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="text-panel font-bold text-ink">Statistik Berbasis Unit (Grid 300 m)</h2>
-              <span className="font-mono text-support font-semibold text-tidal-deep smr-tabular">
-                Penyebut: {formatNumberId(baseline300m.total_units)} unit
-              </span>
-            </div>
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <div className="rounded-md bg-cloud p-3">
-                <div className="text-support font-semibold text-ink-secondary">Data Memadai (Adequate)</div>
-                <div className="mt-1 font-mono text-panel font-bold text-ink smr-tabular">
-                  {formatNumberId(baseline300m.adequate_units)} unit
-                </div>
-                <div className="font-mono text-support text-ink-secondary smr-tabular">
-                  {formatPercentId(adequateUnitPct)} dari 792 unit
-                </div>
-              </div>
-              <div className="rounded-md bg-cloud p-3">
-                <div className="text-support font-semibold text-ink-secondary">Data Belum Cukup</div>
-                <div className="mt-1 font-mono text-panel font-bold text-ink smr-tabular">
-                  {formatNumberId(baseline300m.insufficient_units)} unit
-                </div>
-                <div className="font-mono text-support text-ink-secondary smr-tabular">
-                  {formatPercentId(insufficientUnitPct)} dari 792 unit
-                </div>
-              </div>
-            </div>
-            <p className="mt-3 text-support leading-relaxed text-ink-secondary">
-              Proporsi unit menghitung jumlah sel grid 300 m tanpa menimbang ukuran potongan batas. Fragmen kecil di tepi sungai/pesisir dihitung 1 unit penuh dalam basis jumlah unit.
-            </p>
-          </div>
-
-          <div className="rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="text-panel font-bold text-ink">
-                Statistik Berbasis Luas Terpotong (EPSG:32749)
-              </h2>
-              <span className="font-mono text-support font-semibold text-tidal-deep smr-tabular">
-                Penyebut: {formatNumberId(pilotScope.total_area_ha, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ha
-              </span>
-            </div>
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <div className="rounded-md bg-cloud p-3">
-                <div className="text-support font-semibold text-ink-secondary">Luas Data Memadai</div>
-                <div className="mt-1 font-mono text-panel font-bold text-ink smr-tabular">
-                  {formatNumberId(baseline300m.adequate_area_ha, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}{" "}
-                  ha
-                </div>
-                <div className="font-mono text-support text-ink-secondary smr-tabular">
-                  {formatPercentId(adequateAreaPct)} dari total wilayah
-                </div>
-              </div>
-              <div className="rounded-md bg-cloud p-3">
-                <div className="text-support font-semibold text-ink-secondary">Luas Belum Cukup</div>
-                <div className="mt-1 font-mono text-panel font-bold text-ink smr-tabular">
-                  {formatNumberId(baseline300m.insufficient_area_ha, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}{" "}
-                  ha
-                </div>
-                <div className="font-mono text-support text-ink-secondary smr-tabular">
-                  {formatPercentId(insufficientAreaPct)} dari total wilayah
-                </div>
-              </div>
-            </div>
-            <p className="mt-3 text-support leading-relaxed text-ink-secondary">
-              36 unit berdata belum cukup mewakili{" "}
-              <strong className="font-mono text-ink">4,55%</strong> jumlah unit, namun hanya{" "}
-              <strong className="font-mono text-ink">0,15%</strong> dari luas daratan terpotong karena seluruhnya berupa fragmen tepi batas.
-            </p>
-          </div>
-        </div>
-
+      {/* ====================================================================
+          2. SAFETY WARNING + DATA-DRIVEN UNIT VS AREA DENOMINATORS
+         ==================================================================== */}
+      <section aria-label="Peringatan Keamanan dan Pemisahan Penyebut Unit vs Luas" className="space-y-4">
         <div
           role="note"
-          className="flex items-start gap-3 rounded-md border border-[#C99A43]/55 bg-[#FCF7EC] px-4 py-3 text-body text-[#5C400D]"
+          className="flex items-start gap-3 rounded-md border border-[#C99A43]/60 bg-[#FCF7EC] px-4 py-3.5 text-body text-[#5C400D]"
         >
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#8F6414]" aria-hidden="true" />
           <p className="leading-relaxed">
             <strong>Tidak ada indikasi dalam skrining bukan berarti aman.</strong> Sebanyak{" "}
             <strong className="font-mono smr-tabular">
-              {formatNumberId(baseline300m.categories_smr23.NO_SIGNAL)}
+              {formatNumberId(baseline300m.categories_smr23.NO_SIGNAL)} unit
             </strong>{" "}
-            unit (<strong className="font-mono smr-tabular">40,91%</strong> unit) berkategori{" "}
-            <em>Tidak ada indikasi dalam skrining</em> pada cakupan sempit sinyal mangrove 2023, GMW 2025, dan tambak terpetakan — lokasi tanpa sinyal maupun data belum cukup tetap tidak dinyatakan aman dari kendala ekologi, hidrologi, atau tenurial.
+            (<strong className="font-mono smr-tabular">40,91%</strong> unit) berstatus{" "}
+            <em>Belum ditemukan indikasi</em> pada cakupan sumber mangrove 2023, GMW 2025, dan aset terpetakan. Lokasi tersebut tetap belum diuji secara ekologi, hidrologi, atau tenurial.
           </p>
         </div>
-      </section>
 
-      {/* Interactive 5-Category Distribution Section */}
-      <section aria-label="Distribusi Lima Kategori Skrining Interaktif" className="space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-3 rounded-lg border border-ocean/14 bg-white px-5 py-4 shadow-glass-sm">
-          <SegmentedControl
-            label="Saring Wilayah"
-            value={selectedDesa}
-            onValueChange={setSelectedDesa}
-            options={VILLAGE_OPTIONS}
-          />
-          <SegmentedControl
-            label="Basis Pengukuran (Jangan Disamakan)"
-            value={metricMode}
-            onValueChange={setMetricMode}
-            options={METRIC_MODE_OPTIONS}
-          />
+        <div className="grid grid-cols-1 divide-y divide-ocean/10 rounded-lg border border-ocean/[0.12] bg-white md:grid-cols-2 md:divide-x md:divide-y-0">
+          {/* Unit Denominator */}
+          <div className="space-y-3 p-5 sm:p-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-panel font-bold text-ink">Basis Jumlah Kotak Grid</h2>
+              <span className="font-mono text-support font-semibold text-tidal-deep smr-tabular">
+                Penyebut: {formatNumberId(baseline300m.total_units)} unit
+              </span>
+            </div>
+
+            <div
+              aria-hidden="true"
+              className="flex h-3 w-full overflow-hidden rounded-full bg-ocean/10"
+            >
+              <div
+                style={{ width: `${adequateUnitPct}%` }}
+                className="bg-[#2D806C]"
+              />
+              <div
+                style={{ width: `${insufficientUnitPct}%` }}
+                className="bg-[#858C95]"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 text-support">
+              <div>
+                <div className="text-ink-secondary">Data Cukup (Memadai)</div>
+                <div className="mt-0.5 font-mono text-body font-bold text-ink smr-tabular">
+                  {formatNumberId(baseline300m.adequate_units)} unit ({formatPercentId(adequateUnitPct)})
+                </div>
+              </div>
+              <div>
+                <div className="text-ink-secondary">Data Belum Cukup</div>
+                <div className="mt-0.5 font-mono text-body font-bold text-ink smr-tabular">
+                  {formatNumberId(baseline300m.insufficient_units)} unit ({formatPercentId(insufficientUnitPct)})
+                </div>
+              </div>
+            </div>
+
+            <p className="text-support text-ink-secondary">
+              Menghitung jumlah sel grid 300 m apa adanya; potongan kecil di tepi sungai tetap dihitung 1 unit penuh.
+            </p>
+          </div>
+
+          {/* Area Denominator */}
+          <div className="space-y-3 p-5 sm:p-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-panel font-bold text-ink">Basis Luas Daratan Terpotong</h2>
+              <span className="font-mono text-support font-semibold text-tidal-deep smr-tabular">
+                Penyebut: {formatNumberId(pilotScope.total_area_ha, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ha
+              </span>
+            </div>
+
+            <div
+              aria-hidden="true"
+              className="flex h-3 w-full overflow-hidden rounded-full bg-ocean/10"
+            >
+              <div
+                style={{ width: `${adequateAreaPct}%` }}
+                className="bg-[#2D806C]"
+              />
+              <div
+                style={{ width: `${Math.max(1.2, insufficientAreaPct)}%` }}
+                className="bg-[#858C95]"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 text-support">
+              <div>
+                <div className="text-ink-secondary">Luas Data Cukup</div>
+                <div className="mt-0.5 font-mono text-body font-bold text-ink smr-tabular">
+                  {formatNumberId(baseline300m.adequate_area_ha, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}{" "}
+                  ha ({formatPercentId(adequateAreaPct)})
+                </div>
+              </div>
+              <div>
+                <div className="text-ink-secondary">Luas Belum Cukup</div>
+                <div className="mt-0.5 font-mono text-body font-bold text-ink smr-tabular">
+                  {formatNumberId(baseline300m.insufficient_area_ha, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}{" "}
+                  ha ({formatPercentId(insufficientAreaPct)})
+                </div>
+              </div>
+            </div>
+
+            <p className="text-support text-ink-secondary">
+              36 unit kurang menyumbang <strong className="font-mono text-ink">4,55%</strong> jumlah kotak namun hanya{" "}
+              <strong className="font-mono text-ink">0,15%</strong> luas daratan karena berupa fragmen batas pesisir.
+            </p>
+          </div>
         </div>
-
-        <CategoryDistributionChart
-          title={
-            selectedDesa === "ALL"
-              ? "Distribusi Lima Kategori Skrining Baseline 300 m (Gabungan Dua Desa)"
-              : `Distribusi Lima Kategori Skrining 300 m · Desa ${selectedDesa}`
-          }
-          questionCaption="Pertanyaan yang dijawab: Berapa banyak unit dan berapa hektar luas terpotong yang masuk ke masing-masing kategori prioritas skrining SMR?"
-          rows={activeRows}
-          metricMode={metricMode}
-          denominatorUnits={activeDenominatorUnits}
-          denominatorAreaHa={activeDenominatorAreaHa}
-          desaFilter={selectedDesa}
-          model="SMR23"
-        />
       </section>
 
-      {/* Village-Level Summaries */}
-      <section aria-label="Ringkasan Tingkat Desa Pilot" className="space-y-3">
+      {/* ====================================================================
+          3. FIVE-CATEGORY SCREENING DISTRIBUTION
+         ==================================================================== */}
+      <CategoryDistributionChart
+        title={
+          selectedDesa === "ALL"
+            ? "Distribusi Lima Kategori Skrining Baseline 300 m (Gabungan Dua Desa)"
+            : `Distribusi Lima Kategori Skrining 300 m · Desa ${selectedDesa}`
+        }
+        questionCaption="Berapa banyak unit dan berapa hektar luas terpotong pada tiap prioritas pemeriksaan lapangan?"
+        rows={activeRows}
+        metricMode={metricMode}
+        denominatorUnits={activeDenominatorUnits}
+        denominatorAreaHa={activeDenominatorAreaHa}
+        desaFilter={selectedDesa}
+        model="SMR23"
+        controlsSlot={
+          <>
+            <SegmentedControl
+              label="Saring Wilayah"
+              value={selectedDesa}
+              onValueChange={setSelectedDesa}
+              options={VILLAGE_OPTIONS}
+            />
+            <SegmentedControl
+              label="Basis Pengukuran (Jangan Disamakan)"
+              value={metricMode}
+              onValueChange={setMetricMode}
+              options={METRIC_MODE_OPTIONS}
+            />
+          </>
+        }
+      />
+
+      {/* ====================================================================
+          4. GEOGRAPHIC DISTRIBUTION ACROSS BOTH PILOT VILLAGES
+         ==================================================================== */}
+      <section aria-label="Ringkasan Tingkat Desa Pilot" className="space-y-4">
         <div className="space-y-1">
-          <h2 className="text-panel font-bold text-ink">Perbandingan Dua Desa Pilot</h2>
+          <h2 className="text-panel font-bold text-ink">Sebaran pada Dua Desa Pilot</h2>
           <p className="text-support text-ink-secondary">
-            Setiap desa menampilkan statistik unit (grid 300 m) dan luas terpotong (EPSG:32749) secara terpisah beserta tautan langsung ke peta tersaring.
+            Statistik jumlah kotak dan luas terpotong dilaporkan terpisah untuk Desa Kuala Karang dan Desa Tanjung Bunga.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {pilotScope.villages.map((village) => {
             const vRows = toDistributionRows(villageCategoryRows, village.desa);
             const vInsufficient = vRows.find((r) => r.category === "INSUFFICIENT")?.units ?? 0;
@@ -355,41 +380,46 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
             return (
               <article
                 key={village.desa_id}
-                className="flex flex-col justify-between space-y-4 rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm"
+                className="flex flex-col justify-between space-y-4 rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6"
               >
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ocean/10 pb-3">
                     <h3 className="text-panel font-bold text-ink">Desa {village.desa}</h3>
-                    <span className="font-mono text-support font-medium text-ink-secondary">
+                    <span className="font-mono text-[12px] text-ink-secondary">
                       Kode Kemendagri {village.desa_id}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    <Metric
-                      label="Luas Terpotong"
-                      value={formatNumberId(village.area_ha, {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
-                      unit="ha"
-                    />
-                    <Metric
-                      label="Total Unit 300 m"
-                      value={formatNumberId(village.units_by_scale["300"])}
-                      unit="unit"
-                    />
-                    <Metric
-                      label="Data Cukup / Kurang"
-                      value={`${formatNumberId(vAdequate)} / ${formatNumberId(vInsufficient)}`}
-                      unit="unit"
-                    />
-                    <Metric
-                      label="Aset / Habitat"
-                      value={`${formatNumberId(vAsset)} / ${formatNumberId(vHabitat)}`}
-                      unit="unit"
-                    />
-                  </div>
+                  <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                    <div>
+                      <dt className="text-[12px] text-ink-secondary">Luas Terpotong</dt>
+                      <dd className="mt-0.5 font-mono text-body font-bold text-ink smr-tabular">
+                        {formatNumberId(village.area_ha, {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}{" "}
+                        ha
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[12px] text-ink-secondary">Total Unit 300 m</dt>
+                      <dd className="mt-0.5 font-mono text-body font-bold text-ink smr-tabular">
+                        {formatNumberId(village.units_by_scale["300"])} unit
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[12px] text-ink-secondary">Cukup / Kurang</dt>
+                      <dd className="mt-0.5 font-mono text-body font-bold text-ink smr-tabular">
+                        {formatNumberId(vAdequate)} / {formatNumberId(vInsufficient)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[12px] text-ink-secondary">Lahan / Habitat</dt>
+                      <dd className="mt-0.5 font-mono text-body font-bold text-ink smr-tabular">
+                        {formatNumberId(vAsset)} / {formatNumberId(vHabitat)}
+                      </dd>
+                    </div>
+                  </dl>
 
                   <VillageSplitBar
                     label={`Desa ${village.desa}`}
@@ -397,12 +427,6 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
                     totalUnits={village.units_by_scale["300"]}
                     totalAreaHa={village.area_ha}
                   />
-
-                  <p className="font-mono text-support text-ink-secondary smr-tabular">
-                    Skala lain sebagai pembanding: 150 m ={" "}
-                    {formatNumberId(village.units_by_scale["150"])} unit · 600 m ={" "}
-                    {formatNumberId(village.units_by_scale["600"])} unit
-                  </p>
                 </div>
 
                 <div className="flex flex-wrap gap-2 border-t border-ocean/10 pt-3">
@@ -418,7 +442,7 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
                   </Button>
                   <Button variant="ghost" size="sm" asChild>
                     <Link href={`/verifikasi?desa=${encodeURIComponent(village.desa)}`}>
-                      <span>Prioritas Verifikasi ({formatNumberId(vAsset)} aset)</span>
+                      <span>Prioritas Verifikasi ({formatNumberId(vAsset)} unit)</span>
                     </Link>
                   </Button>
                 </div>
@@ -428,113 +452,187 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
         </div>
       </section>
 
-      {/* Data Sufficiency, Limitations & Provenance */}
-      <section aria-label="Kecukupan Data dan Batasan Riset" className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="min-w-0 space-y-4 overflow-hidden rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm lg:col-span-7">
-          <div className="space-y-1">
-            <h2 className="text-panel font-bold text-ink">
-              Kecukupan Pengamatan Satelit &amp; Lapisan Tidak Tersedia
-            </h2>
-            <p className="text-support text-ink-secondary">
-              Ringkasan kontrol mutu komposit Sentinel-2 &amp; Dynamic World (Stage 6B V2) serta komponen riset yang sengaja ditahan hingga data primer tersedia.
+      {/* ====================================================================
+          5. PRIORITY VERIFICATION NEEDS & ACTION LINKS
+         ==================================================================== */}
+      <section
+        aria-label="Prioritas Verifikasi dan Tautan Lanjutan"
+        className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6"
+      >
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="space-y-2 lg:col-span-5">
+            <h2 className="text-panel font-bold text-ink">Prioritas Pemeriksaan Lapangan</h2>
+            <p className="text-support leading-relaxed text-ink-secondary">
+              Unit berprioritas tinggi bukan lokasi kerusakan terkonfirmasi ataupun lokasi yang sudah disetujui untuk intervensi fisik. Keduanya membutuhkan peninjauan bukti visual dan survei lapangan terlebih dahulu.
             </p>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-body">
-              <caption className="sr-only">
-                Kontrol mutu observasi Sentinel-2 dan Dynamic World tingkat desa tahun 2025 dan 2026
-              </caption>
-              <thead>
-                <tr className="border-b border-ocean/16 text-support font-semibold text-ink-secondary">
-                  <th scope="col" className="py-2 pr-3">
-                    Desa &amp; Tahun
-                  </th>
-                  <th scope="col" className="px-3 py-2 text-right">
-                    Sentinel-2 Valid
-                  </th>
-                  <th scope="col" className="px-3 py-2 text-right">
-                    Hari Kandidat S2
-                  </th>
-                  <th scope="col" className="py-2 pl-3 text-right">
-                    Cakupan Dynamic World Lolos Gate
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-ocean/10">
-                {stage6bQc.map((qc) => (
-                  <tr key={`${qc.desa}-${qc.year}`}>
-                    <th scope="row" className="py-2 pr-3 font-semibold text-ink">
-                      {qc.desa} · <span className="font-mono">{qc.year}</span>
-                    </th>
-                    <td className="px-3 py-2 text-right font-mono smr-tabular">
-                      {formatPercentId(qc.s2_valid_pct, 1)}
-                    </td>
-                    <td className="px-3 py-2 text-right font-mono smr-tabular">
-                      {formatNumberId(qc.s2_candidate_days)} hari
-                    </td>
-                    <td className="py-2 pl-3 text-right font-mono smr-tabular">
-                      {formatPercentId(qc.dw_screened_pct, 2)} (
-                      {formatAreaHa(qc.dw_screened_ha)})
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+            <div className="flex flex-col justify-between rounded-md border border-[#A94343]/30 bg-[#FCF6F6] p-4">
+              <div>
+                <div className="font-mono text-panel font-bold text-[#732424] smr-tabular">
+                  {formatNumberId(baseline300m.categories_smr23.ASSET_REVIEW)} unit
+                </div>
+                <h3 className="mt-0.5 text-body font-bold text-ink">Periksa lahan produktif</h3>
+                <p className="mt-1 text-support text-ink-secondary">
+                  Sinyal mangrove beririsan dengan referensi sawah, tambak, atau kebun (BIG/RBI). Perlu cek hak guna dan aktivitas aktual sebelum tindakan apa pun.
+                </p>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" asChild>
+                  <Link href="/peta?category=ASSET_REVIEW">
+                    <span>Saring di Peta</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </Button>
+                <Button variant="ghost" size="sm" asChild>
+                  <Link href="/ekonomi">Konteks Ekonomi Sawah</Link>
+                </Button>
+              </div>
+            </div>
 
-          <div className="space-y-2 border-t border-ocean/12 pt-3">
-            <h3 className="text-section font-bold text-ink">
-              Lapisan &amp; Validasi yang Ditahan (Unavailable / HOLD)
-            </h3>
-            <ul className="space-y-2 text-support text-ink-secondary">
-              {manifestMeta.unavailableLayers.map((layer) => (
-                <li
-                  key={layer.id}
-                  className="flex items-start gap-2 rounded-xs bg-cloud px-3 py-2"
-                >
-                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#732424]" aria-hidden="true" />
-                  <div>
-                    <strong className="text-ink">{layer.label_id}:</strong> {layer.reason_id}
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <div className="flex flex-col justify-between rounded-md border border-[#2D806C]/30 bg-[#F2F9F6] p-4">
+              <div>
+                <div className="font-mono text-panel font-bold text-[#195446] smr-tabular">
+                  {formatNumberId(baseline300m.categories_smr23.HABITAT_REVIEW)} unit
+                </div>
+                <h3 className="mt-0.5 text-body font-bold text-ink">Periksa habitat mangrove</h3>
+                <p className="mt-1 text-support text-ink-secondary">
+                  Dua produk 2023 konsisten menangkap sinyal mangrove tanpa tumpang tindih aset terpetakan. Perlu verifikasi kondisi tutupan, pasang surut, dan tenurial.
+                </p>
+              </div>
+              <div className="mt-3">
+                <Button variant="outline" size="sm" asChild>
+                  <Link href="/peta?category=HABITAT_REVIEW">
+                    <span>Saring di Peta</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </Button>
+              </div>
+            </div>
           </div>
-        </div>
-
-        <div className="space-y-4 lg:col-span-5">
-          <div className="rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm">
-            <h2 className="text-panel font-bold text-ink">Batasan Keputusan &amp; Gerbang HOLD</h2>
-            <ul className="mt-3 space-y-2 text-support leading-relaxed text-ink-secondary">
-              <li>
-                • <strong className="text-ink">Dukungan temporal bersama:</strong> Label model 2023 (GMW23, CGMD23, SMR23) berbagi gerbang GMW 2025 tingkat unit.
-              </li>
-              <li>
-                • <strong className="text-ink">Validasi lapangan &amp; akurasi:</strong>{" "}
-                <span className="font-mono font-semibold text-ink">
-                  {manifestMeta.holdGates.independent_accuracy_validation ?? "HOLD"}
-                </span>{" "}
-                — belum ada data rujukan lapangan independen.
-              </li>
-              <li>
-                • <strong className="text-ink">Hidrologi, tenurial &amp; NPV ekonomi:</strong>{" "}
-                <span className="font-mono font-semibold text-ink">HOLD</span> — kategori tidak menggantikan uji biofisik atau hak guna lahan.
-              </li>
-              <li>
-                • <strong className="text-ink">Area nominal vs unit terpotong:</strong> Irisan piksel raster 30 m (kelipatan 0,09 ha) dilaporkan terpisah dari luas unit poligon EPSG:32749.
-              </li>
-            </ul>
-          </div>
-
-          <SourceMetadata
-            datasetVersion={manifestMeta.datasetVersion}
-            releaseDate={manifestMeta.releaseDate}
-            authoritativeCrs={manifestMeta.authoritativeCrs}
-            defaultOpen
-          />
         </div>
       </section>
+
+      {/* ====================================================================
+          6. EXPANDABLE TECHNICAL CONTEXT (Progressive disclosure)
+         ==================================================================== */}
+      <details className="group rounded-lg border border-ocean/[0.12] bg-white">
+        <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-body font-bold text-ink hover:bg-cloud/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal">
+          <span>Konteks Teknis, Kontrol Mutu Satelit &amp; Lapisan Ditahan (HOLD)</span>
+          <ChevronDown
+            className="h-4 w-4 shrink-0 text-ink-secondary transition-transform group-open:rotate-180"
+            aria-hidden="true"
+          />
+        </summary>
+
+        <div className="space-y-6 border-t border-ocean/10 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center gap-2">
+            <EvidenceStatus tone="technical_pass" label="QC Teknis Stage 6E: PASS" />
+            <EvidenceStatus tone="hold" label="Validasi Independen: HOLD" />
+            <EvidenceStatus tone="not_authorized" label="Otorisasi Intervensi: NOT_AUTHORIZED" />
+            <span className="font-mono text-support text-ink-secondary smr-tabular">
+              Luas planar tepat: {formatNumberId(pilotScope.total_area_ha, {
+                minimumFractionDigits: 6,
+                maximumFractionDigits: 6,
+              })}{" "}
+              ha (EPSG:32749) · Resolusi lain: 150 m = {formatNumberId(pilotScope.units_by_scale["150"])} unit, 600 m = {formatNumberId(pilotScope.units_by_scale["600"])} unit
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="min-w-0 space-y-3 lg:col-span-7">
+              <h3 className="text-section font-bold text-ink">
+                Kontrol Mutu Pengamatan Satelit (Stage 6B V2)
+              </h3>
+              <div className="overflow-x-auto rounded-md border border-ocean/10">
+                <table className="w-full border-collapse text-left text-support">
+                  <caption className="sr-only">
+                    Kontrol mutu observasi Sentinel-2 dan Dynamic World tingkat desa tahun 2025 dan 2026
+                  </caption>
+                  <thead>
+                    <tr className="border-b border-ocean/15 bg-cloud font-semibold text-ink-secondary">
+                      <th scope="col" className="px-3 py-2">Desa &amp; Tahun</th>
+                      <th scope="col" className="px-3 py-2 text-right">Sentinel-2 Valid</th>
+                      <th scope="col" className="px-3 py-2 text-right">Hari Kandidat</th>
+                      <th scope="col" className="px-3 py-2 text-right">Dynamic World Lolos Gate</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-ocean/10">
+                    {stage6bQc.map((qc) => (
+                      <tr key={`${qc.desa}-${qc.year}`}>
+                        <th scope="row" className="px-3 py-2 font-semibold text-ink">
+                          {qc.desa} · <span className="font-mono">{qc.year}</span>
+                        </th>
+                        <td className="px-3 py-2 text-right font-mono smr-tabular">
+                          {formatPercentId(qc.s2_valid_pct, 1)}
+                        </td>
+                        <td className="px-3 py-2 text-right font-mono smr-tabular">
+                          {formatNumberId(qc.s2_candidate_days)} hari
+                        </td>
+                        <td className="px-3 py-2 text-right font-mono smr-tabular">
+                          {formatPercentId(qc.dw_screened_pct, 2)} ({formatAreaHa(qc.dw_screened_ha)})
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="space-y-2 pt-2">
+                <h4 className="text-support font-bold text-ink">
+                  Lapisan &amp; Validasi yang Sengaja Ditahan (Unavailable / HOLD)
+                </h4>
+                <ul className="space-y-1.5 text-support text-ink-secondary">
+                  {manifestMeta.unavailableLayers.map((layer) => (
+                    <li
+                      key={layer.id}
+                      className="flex items-start gap-2 rounded-xs bg-cloud px-3 py-2"
+                    >
+                      <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#732424]" aria-hidden="true" />
+                      <div>
+                        <strong className="text-ink">{layer.label_id}:</strong> {layer.reason_id}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="space-y-4 lg:col-span-5">
+              <div className="rounded-md border border-ocean/10 bg-cloud p-4">
+                <h3 className="text-section font-bold text-ink">Batasan Metode &amp; Gerbang HOLD</h3>
+                <ul className="mt-2.5 space-y-2 text-support leading-relaxed text-ink-secondary">
+                  <li>
+                    • <strong className="text-ink">Dukungan temporal bersama:</strong> Label model 2023 (GMW23, CGMD23, SMR23) berbagi gerbang GMW 2025 tingkat unit.
+                  </li>
+                  <li>
+                    • <strong className="text-ink">Validasi lapangan &amp; akurasi:</strong>{" "}
+                    <span className="font-mono font-semibold text-ink">
+                      {manifestMeta.holdGates.independent_accuracy_validation ?? "HOLD"}
+                    </span>{" "}
+                    (belum ada data rujukan lapangan independen).
+                  </li>
+                  <li>
+                    • <strong className="text-ink">Hidrologi, tenurial &amp; NPV ekonomi:</strong>{" "}
+                    <span className="font-mono font-semibold text-ink">HOLD</span> (kategori tidak menggantikan uji biofisik atau hak guna lahan).
+                  </li>
+                  <li>
+                    • <strong className="text-ink">Area nominal vs unit terpotong:</strong> Irisan piksel raster 30 m (kelipatan 0,09 ha) dilaporkan terpisah dari luas unit poligon EPSG:32749.
+                  </li>
+                </ul>
+              </div>
+
+              <SourceMetadata
+                datasetVersion={manifestMeta.datasetVersion}
+                releaseDate={manifestMeta.releaseDate}
+                authoritativeCrs={manifestMeta.authoritativeCrs}
+                defaultOpen
+              />
+            </div>
+          </div>
+        </div>
+      </details>
     </div>
   );
 }

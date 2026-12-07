@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Compass, Layers, ShieldAlert } from "lucide-react";
+import { LandingHeroBackdrop } from "@/components/landing/landing-hero-backdrop";
 import {
   SpatialGridSvg,
   type SpatialGridMode,
@@ -15,10 +16,10 @@ import {
 } from "@/components/ui/accessible-tabs";
 import { Button } from "@/components/ui/button";
 import { EvidenceStatus } from "@/components/ui/evidence-status";
-import { GlassSurface } from "@/components/ui/glass-surface";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { LandingPageData } from "@/lib/data/landing";
 import { formatAreaHa, formatIsoDateId, formatNumberId, formatPercentId } from "@/lib/formatters";
+import { MAP_CATEGORY_LABELS_ID } from "@/lib/geo/map-labels";
 import { useScrollScene } from "@/lib/motion/use-scroll-scene";
 import { SCREENING_CATEGORIES, type ScreeningCategory } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
@@ -44,17 +45,17 @@ const CARA_KERJA_STEPS: readonly CaraKerjaStep[] = [
     caveat: "Raster mentah 30 m Stage 5 tidak dibundel; hasil ditampilkan per unit skrining.",
     visualType: "grid",
     gridMode: "layer_mangrove",
-    visualCaption: "Unit yang memiliki sinyal mangrove pada salah satu atau kedua sumber 2023.",
+    visualCaption: "Unit dengan sinyal mangrove pada salah satu atau kedua sumber 2023.",
   },
   {
     id: "step-vegetation",
     num: "02",
-    title: "Kondisi vegetasi komposit 2025–2026",
+    title: "Kondisi vegetasi komposit 2025 dan 2026",
     summary:
-      "Menampilkan komposit tahunan Sentinel-2 10 m untuk melihat konteks tutupan vegetasi terkini secara visual sebagai pendukung pemeriksaan silang.",
-    caveat: "Komposit tahunan mencerminkan agregasi musiman, bukan pemantauan waktu-nyata.",
+      "Menampilkan komposit tahunan Sentinel-2 10 m untuk melihat tutupan vegetasi terkini secara visual sebagai pendukung pemeriksaan silang.",
+    caveat: "Komposit tahunan mencerminkan agregasi musiman, bukan pemantauan waktu nyata.",
     visualType: "imagery",
-    visualCaption: "Komposit Sentinel-2 2026 warna asli 10 m dipotong tepat pada wilayah kajian.",
+    visualCaption: "Komposit ilmiah Sentinel-2 2026 warna asli 10 m dipotong tepat pada wilayah kajian.",
   },
   {
     id: "step-disagreement",
@@ -65,12 +66,12 @@ const CARA_KERJA_STEPS: readonly CaraKerjaStep[] = [
     caveat: "Perbedaan antarsumber menandai kebutuhan cek ulang, bukan pembuktian kerusakan.",
     visualType: "grid",
     gridMode: "layer_disagreement",
-    visualCaption: "Unit dengan perbedaan antarproduk mangrove 2023 (Stage 6D / 6F.1).",
+    visualCaption: "Unit dengan perbedaan antarproduk mangrove 2023 (Stage 6D dan 6F.1).",
   },
   {
     id: "step-assets",
     num: "04",
-    title: "Aset produktif terpetakan (BIG/RBI)",
+    title: "Aset produktif terpetakan (BIG dan RBI)",
     summary:
       "Menyilangkan grid keputusan dengan poligon referensi lahan baku sawah (LBS), tambak, dan perkebunan agar potensi tumpang tindih lahan masyarakat terdeteksi sejak awal.",
     caveat: "Referensi terpetakan belum membuktikan status aktif, hak guna, atau tenurial di lapangan.",
@@ -108,7 +109,6 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
   const stepRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const sceneRefs = React.useRef<Record<string, HTMLElement | null>>({});
 
-  // Observe Scene 3 narrative steps & section reveals via IntersectionObserver
   React.useEffect(() => {
     if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") {
       return;
@@ -166,42 +166,41 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
   };
 
   return (
-    <div ref={rootRef} className="w-full">
+    <div ref={rootRef} className="w-full overflow-x-clip">
       {/* ====================================================================
-          SCENE 1 — PENGENALAN (Deep Ocean Atmospheric Hero + Sentinel-2 Parallax)
+          SCENE 1: PENGENALAN ("From Coastline to Decision" Full-Bleed Hero)
          ==================================================================== */}
       <section
         id="pengenalan"
         data-scene="1"
         aria-label="Pengenalan SMR"
-        className="relative overflow-hidden bg-[#102F3A] pb-14 pt-28 text-white sm:pb-20 sm:pt-32"
+        className="relative flex min-h-[680px] flex-col justify-between overflow-hidden bg-[#0A2029] pb-16 pt-24 text-white sm:pb-14 sm:pt-28 lg:min-h-[92dvh] lg:pb-14 lg:pt-32"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_75%_30%,rgba(88,166,140,0.18)_0%,transparent_55%),radial-gradient(ellipse_at_15%_80%,rgba(23,107,112,0.32)_0%,transparent_58%)]"
+        <LandingHeroBackdrop
+          imagery2026RgbUrl={data.imagery2026RgbUrl}
+          imagery2026RgbMobileUrl={data.imagery2026RgbMobileUrl}
         />
 
-        <div className="relative mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
-          {/* Left Editorial Foreground */}
-          <div className="space-y-6 lg:col-span-6">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-xs border border-white/25 bg-white/10 px-2.5 py-1 text-support font-semibold tracking-wide text-[#B7D5CB]">
-                TELUK PAKEDAI · KALIMANTAN BARAT
+        <div className="relative z-10 mx-auto my-auto grid w-full max-w-[1440px] grid-cols-1 items-end gap-8 px-4 sm:px-6 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-7">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-semibold tracking-wide text-[#CFE3DC]">
+              <span className="uppercase">Teluk Pakedai · Kubu Raya, Kalimantan Barat</span>
+              <span aria-hidden="true" className="hidden text-white/40 sm:inline">
+                |
               </span>
-              <span className="inline-flex items-center rounded-xs border border-[#C99A43]/60 bg-[#FCF7EC] px-2.5 py-1 text-support font-semibold text-[#6E4E12]">
-                Validasi Independen: HOLD
-              </span>
+              <span className="font-mono text-[#F7DF9C]">Validasi independen: HOLD</span>
             </div>
 
-            <h1 className="font-sans text-display font-bold leading-[1.06] tracking-[-0.03em] text-white">
+            <h1 className="max-w-2xl font-sans text-[clamp(2.25rem,4.6vw,3.85rem)] font-bold leading-[1.05] tracking-[-0.03em] text-white">
               Memahami pesisir. Menjaga masa depan.
             </h1>
 
-            <p className="max-w-xl text-section leading-relaxed text-[#E3EFEA]">
-              SMR (<em>Spatial Mangrove Reconciliation</em>) memetakan kesesuaian sumber data mangrove dan referensi lahan produktif untuk menyusun urutan pemeriksaan lapangan yang jujur di Desa Kuala Karang dan Desa Tanjung Bunga.
+            <p className="max-w-xl text-[16px] leading-[1.6] text-[#E6F1ED] sm:text-[18px]">
+              Spatial Mangrove Reconciliation (SMR) memadukan data mangrove dan peta lahan produktif di{" "}
+              <strong className="font-semibold text-white">Desa Kuala Karang</strong> dan{" "}
+              <strong className="font-semibold text-white">Desa Tanjung Bunga</strong> untuk menyusun urutan pemeriksaan lapangan yang transparan, sebelum keputusan intervensi diambil.
             </p>
 
-            {/* Primary CTA immediately accessible without completing the story */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/peta"
@@ -212,24 +211,23 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               </Link>
               <a
                 href="#permasalahan"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm border border-white/35 bg-white/10 px-5 py-3 text-body font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm border border-white/30 bg-[#0A2029]/60 px-5 py-3 text-body font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <span>Kenali SMR</span>
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
 
-            {/* Verified Baseline Figures */}
-            <dl className="grid grid-cols-3 gap-4 border-t border-white/18 pt-6">
+            <dl className="grid max-w-xl grid-cols-3 gap-3 border-t border-white/20 pt-5 sm:gap-4">
               <div>
-                <dt className="text-support font-medium text-[#B7D5CB]">Wilayah pilot</dt>
-                <dd className="mt-1 font-mono text-panel font-bold text-white smr-tabular">
+                <dt className="text-[12px] font-medium text-[#B7D5CB]">Wilayah pilot</dt>
+                <dd className="mt-1 whitespace-nowrap font-mono text-[15px] font-bold text-white smr-tabular sm:text-[22px]">
                   2 desa
                 </dd>
               </div>
               <div>
-                <dt className="text-support font-medium text-[#B7D5CB]">Luas kajian</dt>
-                <dd className="mt-1 font-mono text-panel font-bold text-white smr-tabular">
+                <dt className="text-[12px] font-medium text-[#B7D5CB]">Luas kajian</dt>
+                <dd className="mt-1 whitespace-nowrap font-mono text-[15px] font-bold text-white smr-tabular sm:text-[22px]">
                   {formatNumberId(data.totalAreaHa, {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
@@ -238,57 +236,29 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                 </dd>
               </div>
               <div>
-                <dt className="text-support font-medium text-[#B7D5CB]">Unit 300 m</dt>
-                <dd className="mt-1 font-mono text-panel font-bold text-white smr-tabular">
+                <dt className="text-[12px] font-medium text-[#B7D5CB]">Grid keputusan</dt>
+                <dd className="mt-1 whitespace-nowrap font-mono text-[15px] font-bold text-white smr-tabular sm:text-[22px]">
                   {formatNumberId(data.totalUnits)} unit
                 </dd>
               </div>
             </dl>
           </div>
+        </div>
 
-          {/* Right Spatial Sentinel-2 2026 Composite + Subtle Depth Parallax */}
-          <div className="relative flex items-center justify-center lg:col-span-6">
-            <div
-              style={{
-                transform: "translate3d(0, var(--smr-hero-bg-y, 0px), 0)",
-                willChange: scroll.isDesktopParallax ? "transform" : undefined,
-              }}
-              className="relative flex w-full max-w-[460px] items-center justify-center"
-            >
-              <img
-                src={data.imagery2026RgbUrl}
-                srcSet={`${data.imagery2026RgbMobileUrl} 360w, ${data.imagery2026RgbUrl} 776w`}
-                sizes="(max-width: 640px) 260px, 340px"
-                alt="Komposit tahunan Sentinel-2 2026 10 m wilayah kajian Desa Kuala Karang dan Tanjung Bunga di Teluk Pakedai"
-                width={776}
-                height={1613}
-                fetchPriority="high"
-                decoding="sync"
-                className="max-h-[540px] w-auto select-none object-contain drop-shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
-              />
-            </div>
-
-            <GlassSurface
-              variant="coachmark"
-              radius="md"
-              padded
-              style={{
-                transform: "translate3d(0, var(--smr-hero-fg-y, 0px), 0)",
-                willChange: scroll.isDesktopParallax ? "transform" : undefined,
-              }}
-              className="absolute bottom-3 left-2 right-2 max-w-sm space-y-1 sm:left-auto sm:right-4"
-            >
-              <div className="text-support font-bold text-ink">Citra Sentinel-2 · 2026 (10 m)</div>
-              <p className="text-[12px] leading-snug text-ink-secondary">
-                Komposit tahunan dipotong pada batas wilayah kajian Kuala Karang dan Tanjung Bunga; bukan citra seluruh pesisir.
-              </p>
-            </GlassSurface>
-          </div>
+        {/* Bottom Scroll Cue */}
+        <div className="relative z-10 mx-auto mb-5 mt-8 flex w-full max-w-[1440px] items-center justify-between px-4 sm:mb-0 sm:px-6">
+          <a
+            href="#permasalahan"
+            className="inline-flex items-center gap-2 text-[13px] font-medium text-[#D5E6E0] transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          >
+            <ArrowDown className="h-4 w-4" aria-hidden="true" />
+            <span>Gulir untuk menelusuri alur bukti skrining</span>
+          </a>
         </div>
       </section>
 
       {/* ====================================================================
-          SCENE 2 — PERMASALAHAN (GMW23 vs CGMD23 Decision-Grid Comparison)
+          SCENE 2: PERMASALAHAN (Editorial Top Header + Full-Width Comparison Stage)
          ==================================================================== */}
       <section
         id="permasalahan"
@@ -298,22 +268,24 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
           sceneRefs.current.scene2 = el;
         }}
         aria-label="Permasalahan perbedaan sumber data"
-        className={cn("bg-cloud py-16 sm:py-24", getRevealClass("scene2"))}
+        className={cn("border-b border-ocean/10 bg-cloud py-16 sm:py-24", getRevealClass("scene2"))}
       >
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-5">
-            <span className="text-support font-bold uppercase tracking-wider text-tidal-deep">
-              01 / Permasalahan
-            </span>
-            <h2 className="text-page font-bold leading-tight text-ink sm:text-[36px]">
-              Satu wilayah. Informasi berbeda.
-            </h2>
-            <p className="text-body leading-relaxed text-ink-secondary">
-              Pemilihan sumber peta mangrove dapat mengubah lokasi yang dianggap prioritas. Karena perbedaan metode pemetaan antarproduk, mengandalkan satu sumber saja berisiko melewatkan tumpang tindih lahan masyarakat maupun area yang memerlukan pengecekan ulang.
-            </p>
+        <div className="mx-auto max-w-[1440px] space-y-10 px-4 sm:px-6">
+          <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12">
+            <div className="space-y-3 lg:col-span-7">
+              <span className="text-support font-bold uppercase tracking-wider text-tidal-deep">
+                01 / Permasalahan
+              </span>
+              <h2 className="text-page font-bold leading-tight text-ink sm:text-[36px]">
+                Satu wilayah. Informasi berbeda.
+              </h2>
+              <p className="max-w-2xl text-body leading-relaxed text-ink-secondary">
+                Pemilihan sumber peta mangrove dapat mengubah lokasi yang dianggap prioritas. Mengandalkan satu sumber saja berisiko melewatkan tumpang tindih lahan masyarakat maupun area yang memerlukan pengecekan ulang.
+              </p>
+            </div>
 
-            <div className="rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm">
-              <div className="font-mono text-[30px] font-bold leading-none text-ink smr-tabular">
+            <div className="border-l-2 border-tidal pl-5 lg:col-span-5">
+              <div className="font-mono text-[32px] font-bold leading-none text-ink smr-tabular">
                 {formatNumberId(data.gmwVsCgmdDiffUnits)} dari 756
               </div>
               <p className="mt-2 text-body font-medium text-ink">
@@ -323,29 +295,20 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                 </span>
                 ) berbeda kategori antara Model GMW 2023 dan Model CGMD 2023.
               </p>
-              <p className="mt-3 border-t border-ocean/12 pt-3 text-support leading-relaxed text-ink-secondary">
-                Tampilan grid adalah perbandingan kategori keputusan pada dukungan temporal bersama{" "}
-                <strong className="text-ink">GMW 2025</strong> (bukan raster luasan mangrove mentah). Perbedaan antarmodel tidak membuktikan kerusakan lingkungan maupun akurasi lapangan.
+              <p className="mt-2 text-support leading-relaxed text-ink-secondary">
+                Keduanya memakai dukungan temporal bersama{" "}
+                <strong className="text-ink">GMW 2025</strong>; perbedaan antarmodel bukan bukti kerusakan atau akurasi lapangan.
               </p>
-            </div>
-
-            <div>
-              <Button variant="outline" size="md" asChild>
-                <Link href="/analisis">
-                  <span>Lihat Matriks Perbandingan Lengkap</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </Button>
             </div>
           </div>
 
-          <div className="space-y-4 lg:col-span-7">
-            {/* Desktop side-by-side identical-scale comparison */}
-            <div className="hidden grid-cols-2 gap-4 md:grid">
-              <div className="rounded-lg border border-ocean/14 bg-white p-4 shadow-glass-sm">
-                <div className="mb-2 flex items-center justify-between">
+          {/* Full-width identical-scale grid comparison */}
+          <div className="space-y-4">
+            <div className="hidden grid-cols-2 gap-6 md:grid">
+              <div className="rounded-lg border border-ocean/[0.12] bg-white p-5">
+                <div className="mb-3 flex items-baseline justify-between border-b border-ocean/10 pb-2.5">
                   <h3 className="text-section font-bold text-ink">Model GMW 2023</h3>
-                  <span className="font-mono text-[12px] text-ink-secondary">Grid 300 m</span>
+                  <span className="font-mono text-[12px] text-ink-secondary">Grid 300 m · GMW v4</span>
                 </div>
                 <SpatialGridSvg
                   viewBox={data.svgViewBox}
@@ -357,10 +320,10 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                 />
               </div>
 
-              <div className="rounded-lg border border-ocean/14 bg-white p-4 shadow-glass-sm">
-                <div className="mb-2 flex items-center justify-between">
+              <div className="rounded-lg border border-ocean/[0.12] bg-white p-5">
+                <div className="mb-3 flex items-baseline justify-between border-b border-ocean/10 pb-2.5">
                   <h3 className="text-section font-bold text-ink">Model CGMD 2023</h3>
-                  <span className="font-mono text-[12px] text-ink-secondary">Grid 300 m</span>
+                  <span className="font-mono text-[12px] text-ink-secondary">Grid 300 m · CGMD</span>
                 </div>
                 <SpatialGridSvg
                   viewBox={data.svgViewBox}
@@ -373,7 +336,6 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               </div>
             </div>
 
-            {/* Mobile accessible tabs for GMW23 vs CGMD23 */}
             <div className="md:hidden">
               <AccessibleTabs defaultValue="gmw">
                 <AccessibleTabsList className="w-full justify-center">
@@ -381,7 +343,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                   <AccessibleTabsTrigger value="cgmd">Model CGMD 2023</AccessibleTabsTrigger>
                 </AccessibleTabsList>
                 <AccessibleTabsContent value="gmw">
-                  <div className="rounded-lg border border-ocean/14 bg-white p-4 shadow-glass-sm">
+                  <div className="rounded-lg border border-ocean/[0.12] bg-white p-4">
                     <SpatialGridSvg
                       viewBox={data.svgViewBox}
                       cells={data.cells}
@@ -393,7 +355,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                   </div>
                 </AccessibleTabsContent>
                 <AccessibleTabsContent value="cgmd">
-                  <div className="rounded-lg border border-ocean/14 bg-white p-4 shadow-glass-sm">
+                  <div className="rounded-lg border border-ocean/[0.12] bg-white p-4">
                     <SpatialGridSvg
                       viewBox={data.svgViewBox}
                       cells={data.cells}
@@ -407,34 +369,42 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               </AccessibleTabs>
             </div>
 
-            {/* Shared Category Legend */}
-            <div className="flex flex-wrap items-center gap-3 rounded-md border border-ocean/12 bg-white px-4 py-2.5 text-support text-ink-secondary">
-              <span className="font-semibold text-ink">Kategori skrining:</span>
-              {(Object.keys(SCREENING_CATEGORIES) as ScreeningCategory[]).map((cat) => {
-                const meta = SCREENING_CATEGORIES[cat];
-                return (
-                  <span key={cat} className="inline-flex items-center gap-1.5">
-                    <span
-                      aria-hidden="true"
-                      className="h-3 w-3 rounded-[3px]"
-                      style={{
-                        backgroundColor: meta.swatchHex,
-                        border: meta.borderHex
-                          ? `1px solid ${meta.borderHex}`
-                          : "1px solid rgba(16,47,58,0.22)",
-                      }}
-                    />
-                    <span>{meta.shortLabelId}</span>
-                  </span>
-                );
-              })}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ocean/10 pt-4">
+              <div className="flex flex-wrap items-center gap-3 text-support text-ink-secondary">
+                <span className="font-semibold text-ink">Kategori skrining:</span>
+                {(Object.keys(SCREENING_CATEGORIES) as ScreeningCategory[]).map((cat) => {
+                  const meta = SCREENING_CATEGORIES[cat];
+                  return (
+                    <span key={cat} className="inline-flex items-center gap-1.5">
+                      <span
+                        aria-hidden="true"
+                        className="h-3 w-3 rounded-[3px]"
+                        style={{
+                          backgroundColor: meta.swatchHex,
+                          border: meta.borderHex
+                            ? `1px solid ${meta.borderHex}`
+                            : "1px solid rgba(16,47,58,0.22)",
+                        }}
+                      />
+                      <span>{MAP_CATEGORY_LABELS_ID[cat].label}</span>
+                    </span>
+                  );
+                })}
+              </div>
+
+              <Button variant="outline" size="md" asChild>
+                <Link href="/analisis">
+                  <span>Lihat Matriks Perbandingan Lengkap</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
             </div>
           </div>
         </div>
       </section>
 
       {/* ====================================================================
-          SCENE 3 — CARA KERJA (Sticky Progressive Evidence Layer Reveal)
+          SCENE 3: CARA KERJA (Reversed Sticky Layer Reveal: Canvas Left, Steps Right)
          ==================================================================== */}
       <section
         id="cara-kerja"
@@ -444,7 +414,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
           sceneRefs.current.scene3 = el;
         }}
         aria-label="Cara kerja penggabungan bukti"
-        className={cn("bg-white py-16 sm:py-24", getRevealClass("scene3"))}
+        className={cn("border-b border-ocean/10 bg-white py-16 sm:py-24", getRevealClass("scene3"))}
       >
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
           <div className="max-w-2xl space-y-2">
@@ -459,11 +429,11 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-            {/* Sticky Visual Frame */}
-            <div className="lg:sticky lg:top-24 lg:col-span-6">
-              <div className="rounded-lg border border-ocean/14 bg-cloud p-5 shadow-glass-sm">
-                <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+            {/* Sticky Visual Frame on Left */}
+            <div className="lg:sticky lg:top-20 lg:col-span-6">
+              <div className="rounded-lg border border-ocean/[0.12] bg-cloud p-5">
+                <div className="mb-3 flex items-center justify-between gap-2 border-b border-ocean/10 pb-2.5">
                   <span className="font-mono text-support font-bold text-tidal-deep">
                     Lapisan {activeStep.num} / 05
                   </span>
@@ -472,7 +442,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                   </span>
                 </div>
 
-                <div className="flex min-h-[340px] items-center justify-center rounded-md border border-ocean/10 bg-white p-4 sm:min-h-[420px]">
+                <div className="flex min-h-[340px] items-center justify-center rounded-md border border-ocean/10 bg-white p-4 sm:min-h-[430px]">
                   {activeStep.visualType === "imagery" ? (
                     <img
                       src={data.imagery2026RgbUrl}
@@ -480,7 +450,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                       width={776}
                       height={1613}
                       loading="lazy"
-                      className="max-h-[380px] w-auto object-contain transition-opacity duration-200"
+                      className="max-h-[390px] w-auto object-contain transition-opacity duration-200"
                     />
                   ) : (
                     <SpatialGridSvg
@@ -488,7 +458,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                       cells={data.cells}
                       mode={activeStep.gridMode ?? "smr23"}
                       ariaLabel={`${activeStep.title}: ${activeStep.visualCaption}`}
-                      className="max-h-[380px] transition-opacity duration-200"
+                      className="max-h-[390px] transition-opacity duration-200"
                       deferUntilMounted
                     />
                   )}
@@ -500,8 +470,8 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               </div>
             </div>
 
-            {/* Five Scroll-Tracked & Clickable Narrative Steps */}
-            <div className="space-y-4 lg:col-span-6">
+            {/* Five Scroll-Tracked & Clickable Narrative Steps on Right */}
+            <div className="divide-y divide-ocean/10 border-y border-ocean/10 lg:col-span-6">
               {CARA_KERJA_STEPS.map((step, idx) => {
                 const isActive = idx === activeCaraKerjaIdx;
                 return (
@@ -515,16 +485,16 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                     aria-pressed={isActive}
                     onClick={() => setActiveCaraKerjaIdx(idx)}
                     className={cn(
-                      "w-full rounded-lg border p-5 text-left transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal",
+                      "w-full border-l-[3px] px-5 py-5 text-left transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-[-2px] focus-visible:outline-tidal",
                       isActive
-                        ? "border-tidal bg-cloud shadow-glass-sm"
-                        : "border-ocean/12 bg-white hover:border-ocean/30"
+                        ? "border-l-tidal bg-cloud"
+                        : "border-l-transparent bg-white hover:bg-cloud/60"
                     )}
                   >
                     <div className="flex items-center gap-3">
                       <span
                         className={cn(
-                          "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xs font-mono text-support font-bold",
+                          "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-xs font-mono text-[12px] font-bold",
                           isActive
                             ? "bg-tidal text-white"
                             : "bg-cloud text-tidal-deep"
@@ -537,8 +507,8 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                     <p className="mt-2.5 text-body leading-relaxed text-ink-secondary">
                       {step.summary}
                     </p>
-                    <p className="mt-2 rounded-xs bg-white/80 px-3 py-1.5 text-support text-ink-secondary">
-                      <strong className="text-ink">Batasan:</strong> {step.caveat}
+                    <p className="mt-2 text-support text-ink-secondary">
+                      <strong className="font-semibold text-ink">Batasan:</strong> {step.caveat}
                     </p>
                   </button>
                 );
@@ -549,7 +519,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
       </section>
 
       {/* ====================================================================
-          SCENE 4 — TEMUAN UTAMA (792 units, 6,181.68 ha, 28/144/260/36/324)
+          SCENE 4: TEMUAN UTAMA (792 units, 6,181.68 ha, 28/144/260/36/324)
          ==================================================================== */}
       <section
         id="temuan"
@@ -561,7 +531,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
         aria-label="Temuan utama skrining baseline"
         className={cn("bg-cloud py-16 sm:py-24", getRevealClass("scene4"))}
       >
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-start gap-10 px-4 sm:px-6 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-6">
             <span className="text-support font-bold uppercase tracking-wider text-tidal-deep">
               03 / Temuan Utama
@@ -570,15 +540,15 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               Dari data menjadi prioritas pemeriksaan.
             </h2>
 
-            <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
+            <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2 border-b border-ocean/10 pb-4">
               <div>
-                <span className="font-mono text-[32px] font-bold text-ink smr-tabular">
+                <span className="font-mono text-[30px] font-bold text-ink smr-tabular">
                   {formatNumberId(data.totalUnits)}
                 </span>{" "}
                 <span className="text-body font-medium text-ink-secondary">unit spasial (300 m)</span>
               </div>
               <div>
-                <span className="font-mono text-[32px] font-bold text-ink smr-tabular">
+                <span className="font-mono text-[30px] font-bold text-ink smr-tabular">
                   {formatNumberId(data.totalAreaHa, {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
@@ -597,10 +567,10 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               options={METRIC_TOGGLE_OPTIONS}
             />
 
-            {/* Exact 5-Category Distribution List */}
-            <div className="space-y-2.5 rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm">
+            <div className="space-y-3 rounded-lg border border-ocean/[0.12] bg-white p-5">
               {data.categoryStatsAll.map((row) => {
                 const meta = SCREENING_CATEGORIES[row.category];
+                const humanLabel = MAP_CATEGORY_LABELS_ID[row.category].label;
                 const sharePct =
                   (temuanBasis === "units" ? row.unitShare : row.areaShare) * 100;
                 const valueDisplay =
@@ -612,7 +582,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                       })} ha (${formatPercentId(sharePct)})`;
 
                 return (
-                  <div key={row.category} className="space-y-1">
+                  <div key={row.category} className="space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-body">
                       <span className="inline-flex items-center gap-2 font-semibold text-ink">
                         <span
@@ -625,13 +595,13 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                               : "1px solid rgba(16,47,58,0.22)",
                           }}
                         />
-                        <span>{meta.labelId}</span>
+                        <span>{humanLabel}</span>
                       </span>
                       <span className="font-mono text-support font-bold text-ink smr-tabular">
                         {valueDisplay}
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-ocean/8">
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-ocean/10">
                       <div
                         className="h-full rounded-full transition-[width] duration-200"
                         style={{
@@ -648,7 +618,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
 
             <div
               role="note"
-              className="flex items-start gap-2.5 rounded-md border border-[#C99A43]/55 bg-[#FCF7EC] px-4 py-3 text-support text-[#5C400D]"
+              className="flex items-start gap-2.5 rounded-md border border-[#C99A43]/60 bg-[#FCF7EC] px-4 py-3 text-support text-[#5C400D]"
             >
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#8F6414]" aria-hidden="true" />
               <p className="leading-relaxed">
@@ -673,11 +643,16 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="relative rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm">
-              <div className="mb-3 flex items-center justify-between">
+            <div className="rounded-lg border border-ocean/[0.12] bg-white p-5">
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-ocean/10 pb-2.5">
                 <span className="text-section font-bold text-ink">Hasil Skrining SMR (300 m)</span>
-                <span className="font-mono text-[12px] text-ink-secondary">
-                  {formatNumberId(data.totalUnits)} unit · {formatNumberId(data.totalAreaHa, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ha
+                <span className="font-mono text-[12px] text-ink-secondary smr-tabular">
+                  {formatNumberId(data.totalUnits)} unit ·{" "}
+                  {formatNumberId(data.totalAreaHa, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}{" "}
+                  ha
                 </span>
               </div>
 
@@ -686,32 +661,34 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                 cells={data.cells}
                 mode="smr23"
                 ariaLabel="Peta hasil skrining SMR 300 m untuk 792 unit kajian Teluk Pakedai"
-                className="mx-auto max-h-[440px]"
+                className="mx-auto max-h-[450px]"
                 deferUntilMounted
               />
 
-              <GlassSurface
-                variant="inspector"
-                radius="md"
-                padded
-                className="mt-3 flex flex-wrap items-center justify-between gap-2 sm:absolute sm:bottom-5 sm:right-5 sm:mt-0 sm:max-w-[240px]"
-              >
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ocean/10 pt-3">
                 <div>
-                  <div className="font-mono text-panel font-bold text-[#732424]">
+                  <span className="font-mono text-panel font-bold text-[#732424]">
                     28 unit aset
-                  </div>
-                  <p className="text-[12px] leading-snug text-ink-secondary">
+                  </span>
+                  <p className="text-support text-ink-secondary">
                     Prioritas pemeriksaan awal; bukan luas konflik aktual atau izin intervensi.
                   </p>
                 </div>
-              </GlassSurface>
+                <Link
+                  href="/verifikasi"
+                  className="inline-flex items-center gap-1 text-support font-semibold text-tidal-deep underline-offset-4 hover:underline"
+                >
+                  <span>Buka antrian verifikasi</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* ====================================================================
-          SCENE 5 — NILAI DAN MANFAAT (Stakeholder Support & Final CTAs, NO Footer)
+          SCENE 5: NILAI DAN MANFAAT (Dark Closing Callout, NO Footer)
          ==================================================================== */}
       <section
         id="nilai"
@@ -720,7 +697,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
           closingRef.current = el;
         }}
         aria-label="Nilai dan manfaat bagi masyarakat serta pemangku kepentingan"
-        className="relative overflow-hidden bg-[#102F3A] py-16 text-white sm:py-24"
+        className="relative overflow-hidden bg-[#0E2730] py-16 text-white sm:py-24"
       >
         <div
           aria-hidden="true"
@@ -739,26 +716,26 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               Skrining berbasis bukti membantu berbagai pihak menyepakati titik mulai pemeriksaan lapangan sebelum keputusan tata ruang atau intervensi fisik diambil.
             </p>
 
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <div className="rounded-md border border-white/15 bg-white/8 p-4">
+            <div className="grid grid-cols-1 gap-x-8 gap-y-5 border-y border-white/15 py-6 sm:grid-cols-2">
+              <div>
                 <h3 className="text-body font-bold text-white">Pemahaman Masyarakat</h3>
                 <p className="mt-1 text-support leading-relaxed text-[#CFE3DC]">
                   Menjelaskan posisi potensi tumpang tindih lahan produktif secara terbuka tanpa label risiko sepihak.
                 </p>
               </div>
-              <div className="rounded-md border border-white/15 bg-white/8 p-4">
+              <div>
                 <h3 className="text-body font-bold text-white">Perencanaan Verifikasi</h3>
                 <p className="mt-1 text-support leading-relaxed text-[#CFE3DC]">
                   Memfokuskan survei awal pada 28 unit prioritas aset dan bukti citra bertanggal sebelum penilaian lanjutan.
                 </p>
               </div>
-              <div className="rounded-md border border-white/15 bg-white/8 p-4">
+              <div>
                 <h3 className="text-body font-bold text-white">Koordinasi Pemangku Kepentingan</h3>
                 <p className="mt-1 text-support leading-relaxed text-[#CFE3DC]">
                   Menyediakan rujukan spasial bersama bagi pengelola pesisir, peneliti, dan pendamping lokal.
                 </p>
               </div>
-              <div className="rounded-md border border-white/15 bg-white/8 p-4">
+              <div>
                 <h3 className="text-body font-bold text-white">Dukungan Keputusan Pemerintah</h3>
                 <p className="mt-1 text-support leading-relaxed text-[#CFE3DC]">
                   Menjaga kehati-hatian perencanaan dengan memisahkan skrining awal dari persetujuan intervensi.
@@ -766,7 +743,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/peta"
                 className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm bg-white px-5 py-3 text-body font-bold text-[#102F3A] shadow-glass-md transition-colors hover:bg-[#E8F2EE] focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white"
@@ -776,14 +753,14 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               </Link>
               <Link
                 href="/peta?tour=1"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm border border-white/40 bg-white/12 px-5 py-3 text-body font-semibold text-white transition-colors hover:bg-white/22 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm border border-white/40 bg-white/10 px-5 py-3 text-body font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <Compass className="h-4 w-4" aria-hidden="true" />
                 <span>Ikuti panduan interaktif</span>
               </Link>
             </div>
 
-            <div className="space-y-1 border-t border-white/15 pt-4 text-support text-[#B7D5CB]">
+            <div className="space-y-1 text-support text-[#B7D5CB]">
               <p>
                 Belum ada intervensi yang disetujui, dilaksanakan, atau terbukti efektif (792/792 unit{" "}
                 <span className="font-mono text-white">NOT_AUTHORIZED</span>). Tidak ada klaim manfaat ekonomi maupun kerugian yang dihindari pada ringkasan ini.
@@ -794,7 +771,6 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
             </div>
           </div>
 
-          {/* Closing Visual Context */}
           <div className="relative flex flex-col items-center justify-center lg:col-span-5">
             <div
               style={{

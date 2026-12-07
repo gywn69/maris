@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, BarChart3, Table2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatAreaHa, formatNumberId, formatPercentId } from "@/lib/formatters";
+import { MAP_CATEGORY_LABELS_ID } from "@/lib/geo/map-labels";
 import {
   MODEL_LABELS_ID,
   SCREENING_CATEGORIES,
@@ -18,8 +19,8 @@ export interface CategoryDistributionRow {
   category: ScreeningCategory;
   units: number;
   unitAreaHa: number;
-  unitShare: number; // 0..1
-  areaShare: number; // 0..1
+  unitShare: number;
+  areaShare: number;
   mappedProductiveHa?: number;
 }
 
@@ -32,6 +33,7 @@ export interface CategoryDistributionChartProps {
   denominatorAreaHa: number;
   desaFilter: VillageFilter;
   model?: ScreeningModel;
+  controlsSlot?: React.ReactNode;
   className?: string;
 }
 
@@ -58,6 +60,7 @@ export function CategoryDistributionChart({
   denominatorAreaHa,
   desaFilter,
   model = "SMR23",
+  controlsSlot,
   className,
 }: CategoryDistributionChartProps) {
   const [viewMode, setViewMode] = React.useState<"chart" | "table">("chart");
@@ -80,13 +83,13 @@ export function CategoryDistributionChart({
     <section
       aria-label={title}
       className={cn(
-        "min-w-0 w-full overflow-hidden rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm",
+        "min-w-0 w-full overflow-hidden rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6",
         className
       )}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-ocean/10 pb-4">
         <div className="space-y-1">
-          <h3 className="text-panel font-bold text-ink">{title}</h3>
+          <h2 className="text-panel font-bold text-ink">{title}</h2>
           <p className="text-support text-ink-secondary">{questionCaption}</p>
           <p className="font-mono text-support font-medium text-tidal-deep smr-tabular">
             {MODEL_LABELS_ID[model].label} · {basisDenominatorText}
@@ -114,11 +117,18 @@ export function CategoryDistributionChart({
         </Button>
       </div>
 
+      {controlsSlot ? (
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-b border-ocean/10 pb-4">
+          {controlsSlot}
+        </div>
+      ) : null}
+
       {viewMode === "chart" ? (
-        <div className="mt-4 space-y-3">
-          <div role="list" aria-label={title} className="space-y-2.5">
+        <div className="mt-4 space-y-4">
+          <div role="list" aria-label={title} className="divide-y divide-ocean/10">
             {rows.map((row) => {
               const meta = SCREENING_CATEGORIES[row.category];
+              const humanMeta = MAP_CATEGORY_LABELS_ID[row.category];
               const pct = (metricMode === "units" ? row.unitShare : row.areaShare) * 100;
               const widthPct = Math.max(pct > 0 ? 2.5 : 0, (pct / maxPct) * 100);
               const isSelected = activeRow?.category === row.category;
@@ -137,10 +147,8 @@ export function CategoryDistributionChart({
                   key={row.category}
                   role="listitem"
                   className={cn(
-                    "rounded-md border p-3 transition-colors",
-                    isSelected
-                      ? "border-tidal/45 bg-cloud"
-                      : "border-ocean/10 bg-white hover:border-ocean/25"
+                    "px-2 py-3.5 transition-colors first:pt-1 last:pb-1",
+                    isSelected ? "bg-cloud/80" : "bg-white hover:bg-cloud/40"
                   )}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -149,7 +157,7 @@ export function CategoryDistributionChart({
                       onClick={() => setActiveCategory(row.category)}
                       onFocus={() => setActiveCategory(row.category)}
                       aria-pressed={isSelected}
-                      aria-label={`${meta.labelId}: ${primaryMetricLabel}`}
+                      aria-label={`${humanMeta.label}: ${primaryMetricLabel}`}
                       className="flex min-h-[36px] flex-1 items-center gap-2.5 text-left focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
                     >
                       <span
@@ -162,7 +170,7 @@ export function CategoryDistributionChart({
                             : "1px solid rgba(16,47,58,0.22)",
                         }}
                       />
-                      <span className="text-body font-semibold text-ink">{meta.labelId}</span>
+                      <span className="text-body font-semibold text-ink">{humanMeta.label}</span>
                     </button>
 
                     <div className="flex items-center gap-3">
@@ -171,8 +179,8 @@ export function CategoryDistributionChart({
                       </span>
                       <Link
                         href={mapHref}
-                        aria-label={`Buka di Peta — ${meta.labelId}`}
-                        className="inline-flex min-h-[36px] items-center gap-1 rounded-xs border border-ocean/18 bg-white px-2.5 py-1 text-support font-semibold text-tidal-deep hover:border-tidal hover:bg-tidal/5 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
+                        aria-label={`Buka di Peta: ${humanMeta.label}`}
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-xs border border-ocean/15 bg-white px-2.5 py-1 text-support font-semibold text-tidal-deep hover:border-tidal hover:bg-tidal/5 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
                       >
                         <span>Buka di Peta</span>
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -180,10 +188,9 @@ export function CategoryDistributionChart({
                     </div>
                   </div>
 
-                  {/* Proportional SVG-free semantic bar with explicit border for NO_SIGNAL */}
                   <div
                     aria-hidden="true"
-                    className="mt-2 h-3 w-full overflow-hidden rounded-full bg-ocean/8"
+                    className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-ocean/10"
                   >
                     <div
                       className="h-full rounded-full transition-[width] duration-200"
@@ -202,11 +209,11 @@ export function CategoryDistributionChart({
           {activeRow ? (
             <div
               aria-live="polite"
-              className="rounded-md border border-ocean/12 bg-cloud px-4 py-3 text-support"
+              className="rounded-md border border-ocean/10 bg-cloud px-4 py-3 text-support"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="font-bold text-ink">
-                  Rincian Terpisah Unit vs Luas · {SCREENING_CATEGORIES[activeRow.category].labelId}
+                  {MAP_CATEGORY_LABELS_ID[activeRow.category].label} ({SCREENING_CATEGORIES[activeRow.category].labelId})
                 </span>
                 <span className="font-mono text-ink smr-tabular">
                   {formatNumberId(activeRow.units)} / {formatNumberId(denominatorUnits)} unit (
@@ -233,7 +240,7 @@ export function CategoryDistributionChart({
               {title} ({basisDenominatorText})
             </caption>
             <thead>
-              <tr className="border-b border-ocean/18 text-support font-semibold text-ink-secondary">
+              <tr className="border-b border-ocean/20 text-support font-semibold text-ink-secondary">
                 <th scope="col" className="py-2.5 pr-3">
                   Kategori Skrining
                 </th>
@@ -257,6 +264,7 @@ export function CategoryDistributionChart({
             <tbody className="divide-y divide-ocean/10">
               {rows.map((row) => {
                 const meta = SCREENING_CATEGORIES[row.category];
+                const humanMeta = MAP_CATEGORY_LABELS_ID[row.category];
                 return (
                   <tr key={row.category} className="hover:bg-cloud/60">
                     <th scope="row" className="py-2.5 pr-3 font-semibold text-ink">
@@ -271,7 +279,7 @@ export function CategoryDistributionChart({
                               : "1px solid rgba(16,47,58,0.22)",
                           }}
                         />
-                        <span>{meta.labelId}</span>
+                        <span>{humanMeta.label}</span>
                       </span>
                     </th>
                     <td className="px-3 py-2.5 text-right font-mono smr-tabular">

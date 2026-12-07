@@ -18,8 +18,9 @@ export interface AppShellProps {
 
 /**
  * Reusable Indonesian responsive shell for SMR.
- * Intentionally omits any global footer or persistent bottom status bar per docs/DESIGN.md;
- * retains compact, legible spatial attribution only when spatial imagery/map is displayed behind glass.
+ * Uses floating Coastal Glass navigation over the full-bleed landing hero
+ * and matte high-legibility header chrome over analytical pages.
+ * Intentionally omits any global footer bar per docs/DESIGN.md.
  */
 export function AppShell({
   children,
@@ -53,6 +54,8 @@ export function AppShell({
       return next;
     });
   }, []);
+
+  const isFloatingHeader = fullWidthContent || fullBleedMap;
 
   return (
     <TooltipProvider>
@@ -95,26 +98,36 @@ export function AppShell({
           </div>
         ) : null}
 
-        <div
-          className={cn(
-            "sticky top-0 z-30 w-full px-3 pt-3 sm:px-4 sm:pt-3.5",
-            fullBleedMap && "pointer-events-none",
-            fullWidthContent && "fixed left-0 right-0 top-0"
-          )}
-        >
-          <div className={cn("mx-auto max-w-[1440px]", fullBleedMap && "pointer-events-auto")}>
+        {isFloatingHeader ? (
+          <div
+            className={cn(
+              "z-30 w-full px-3 pt-3 sm:px-4",
+              fullBleedMap ? "sticky top-0 pointer-events-none" : "fixed left-0 right-0 top-0"
+            )}
+          >
+            <div className={cn("mx-auto max-w-[1440px]", fullBleedMap && "pointer-events-auto")}>
+              <FloatingNavbar
+                opaqueMode={opaqueMode}
+                onToggleOpaqueMode={handleToggleOpaque}
+                surfaceMode="floating-glass"
+              />
+            </div>
+          </div>
+        ) : (
+          <div className="sticky top-0 z-30 w-full">
             <FloatingNavbar
               opaqueMode={opaqueMode}
               onToggleOpaqueMode={handleToggleOpaque}
+              surfaceMode="matte"
             />
           </div>
-        </div>
+        )}
 
         <main
           id="konten-utama"
           className={cn(
             "relative z-10 flex w-full min-w-0 flex-1 flex-col",
-            !fullWidthContent && "mx-auto max-w-[1440px] px-3 pb-3 pt-3 sm:px-4",
+            !fullWidthContent && "mx-auto max-w-[1440px] px-3 pb-8 pt-5 sm:px-5 sm:pt-6",
             fullBleedMap && "pointer-events-none"
           )}
         >

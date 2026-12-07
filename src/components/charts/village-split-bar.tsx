@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { formatNumberId, formatPercentId } from "@/lib/formatters";
+import { MAP_CATEGORY_LABELS_ID } from "@/lib/geo/map-labels";
 import { SCREENING_CATEGORIES, type ScreeningCategory } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import type { CategoryDistributionRow } from "@/components/charts/category-distribution-chart";
@@ -38,13 +39,14 @@ export function VillageSplitBar({
       </div>
       <div
         role="group"
-        aria-label={`${label} - ${mode === "units" ? "Proporsi unit" : "Proporsi luas"}`}
-        className="flex h-4 w-full overflow-hidden rounded-full border border-ocean/18 bg-cloud"
+        aria-label={`${label} : ${mode === "units" ? "Proporsi unit" : "Proporsi luas"}`}
+        className="flex h-4 w-full overflow-hidden rounded-full border border-ocean/20 bg-cloud"
       >
         {rows.map((row) => {
           const pct = (mode === "units" ? row.unitShare : row.areaShare) * 100;
           if (pct <= 0) return null;
           const meta = SCREENING_CATEGORIES[row.category];
+          const humanLabel = MAP_CATEGORY_LABELS_ID[row.category].label;
           return (
             <button
               key={`${mode}-${row.category}`}
@@ -56,7 +58,7 @@ export function VillageSplitBar({
                 width: `${pct}%`,
                 backgroundColor: meta.swatchHex,
               }}
-              aria-label={`${meta.labelId}: ${
+              aria-label={`${humanLabel}: ${
                 mode === "units"
                   ? `${formatNumberId(row.units)} unit (${formatPercentId(pct)})`
                   : `${formatNumberId(row.unitAreaHa, {
@@ -78,7 +80,7 @@ export function VillageSplitBar({
       {renderStrip("area")}
       {activeRow ? (
         <p aria-live="polite" className="rounded-xs bg-cloud px-2.5 py-1.5 text-support text-ink-secondary">
-          <strong className="text-ink">{SCREENING_CATEGORIES[activeRow.category].labelId}:</strong>{" "}
+          <strong className="text-ink">{MAP_CATEGORY_LABELS_ID[activeRow.category].label}:</strong>{" "}
           <span className="font-mono smr-tabular">
             {formatNumberId(activeRow.units)} unit ({formatPercentId(activeRow.unitShare * 100)}) ·{" "}
             {formatNumberId(activeRow.unitAreaHa, {

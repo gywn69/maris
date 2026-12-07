@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/accessible-tabs";
 import { Button } from "@/components/ui/button";
 import { EvidenceStatus } from "@/components/ui/evidence-status";
-import { Metric } from "@/components/ui/metric";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SourceMetadata } from "@/components/ui/source-metadata";
 import type {
@@ -188,8 +187,11 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
     [changeSummary, scope, desa, pairMeta.from, pairMeta.to]
   );
 
-  const denominatorUnits = activeChangeRow?.denominator_units ?? (scope === "COMMON_ADEQUATE" ? 756 : 792);
-  const denominatorAreaHa = activeChangeRow?.denominator_area_ha ?? (scope === "COMMON_ADEQUATE" ? 6172.24848 : 6181.677464);
+  const denominatorUnits =
+    activeChangeRow?.denominator_units ?? (scope === "COMMON_ADEQUATE" ? 756 : 792);
+  const denominatorAreaHa =
+    activeChangeRow?.denominator_area_ha ??
+    (scope === "COMMON_ADEQUATE" ? 6172.24848 : 6181.677464);
 
   const activeTransitions = React.useMemo(
     () =>
@@ -206,23 +208,26 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
   const adequateAgreementPct = (adequateComparisons756.all_three_agree_adequate_units / 756) * 100;
 
   return (
-    <div className="min-w-0 w-full space-y-6 py-2">
+    <div className="min-w-0 w-full space-y-6">
       {/* Editorial Header & Methodological Guardrail */}
-      <section className="rounded-lg border border-ocean/14 bg-white p-6 shadow-glass-sm">
+      <section className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <EvidenceStatus
-                tone="technical_pass"
-                label="Stage 6D & 6F.1 · Penyebut Data Cukup: 756 Unit"
-              />
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-support">
+              <span className="font-bold uppercase tracking-wide text-tidal-deep">
+                Laboratorium Riset · 756 Unit Baseline · 243 Skenario · 3 Skala
+              </span>
+              <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
+                |
+              </span>
               <EvidenceStatus tone="hold" label="Validasi Akurasi Independen: HOLD" />
             </div>
-            <h1 className="text-page font-bold text-ink">
-              Analisis Spasial: Perbandingan Model Skrining (GMW 2023, CGMD 2023, SMR)
+            <h1 className="text-page font-bold text-ink sm:text-[32px]">
+              Analisis Spasial: Perbandingan Model, Sensitivitas &amp; Multiskala
             </h1>
             <p className="max-w-3xl text-body leading-relaxed text-ink-secondary">
-              Evaluasi kesesuaian dan pergeseran kategori antarproduk mangrove 2023 pada grid baseline 300 m. Perbandingan ini mengukur konsistensi relatif antarmodel pada gerbang temporal bersama, bukan menguji kebenaran ekologi di lapangan.
+              Evaluasi konsistensi antarsumber mangrove 2023 (<strong className="text-ink">GMW 2023</strong>,{" "}
+              <strong className="text-ink">CGMD 2023</strong>, dan <strong className="text-ink">SMR</strong>), kepekaan aturan ambang, serta dampak ukuran grid (MAUP). Pengukuran ini menelaah perilaku metode, bukan akurasi lapangan.
             </p>
           </div>
 
@@ -240,357 +245,352 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
 
         <div
           role="note"
-          className="mt-4 flex items-start gap-3 rounded-md border border-ocean/18 bg-cloud px-4 py-3 text-support text-ink-secondary"
+          className="mt-4 flex items-start gap-3 rounded-md border border-ocean/15 bg-cloud px-4 py-3 text-support text-ink-secondary"
         >
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-tidal-deep" aria-hidden="true" />
-          <div className="space-y-1 leading-relaxed">
-            <p>
-              <strong className="text-ink">Dukungan temporal bersama &amp; batas interpretasi:</strong>{" "}
-              Ketiga model (<strong>Model GMW 2023</strong>, <strong>Model CGMD 2023</strong>, dan{" "}
-              <strong>SMR gabungan bukti</strong>) berbagi gerbang keberadaan{" "}
-              <strong className="text-ink">GMW 2025</strong> tingkat unit serta masker piksel valid bersama 30 m.
-            </p>
-            <p>
-              <strong className="text-ink">Kesesuaian antarmodel bukan bukti akurasi independen.</strong>{" "}
-              Tanpa sampel rujukan lapangan yang terverifikasi secara independen, perbandingan ini tidak menetapkan produk mana yang lebih tepat secara ekologis.
-            </p>
-          </div>
+          <p className="leading-relaxed">
+            <strong className="text-ink">Dukungan temporal bersama:</strong> Ketiga model memakai gerbang dukungan temporal bersama{" "}
+            <strong className="text-ink">GMW 2025</strong> tingkat unit dan masker piksel valid bersama 30 m.{" "}
+            <strong className="text-ink">Kesesuaian antarmodel bukan bukti akurasi independen.</strong>
+          </p>
         </div>
       </section>
 
       <AccessibleTabs
         value={activeTab}
         onValueChange={(v) => setActiveTab(v as AnalisisTabKey)}
-        className="space-y-5"
+        className="space-y-6"
       >
         <AccessibleTabsList className="w-full flex-wrap justify-start">
           <AccessibleTabsTrigger value="model">
-            Perbandingan Model (Stage 6F.1 · 756 Unit)
+            Perbandingan Model (756 Unit)
           </AccessibleTabsTrigger>
           <AccessibleTabsTrigger value="sensitivitas">
-            Sensitivitas 243 Skenario (Stage 6F.2)
+            Sensitivitas 243 Skenario
           </AccessibleTabsTrigger>
           <AccessibleTabsTrigger value="multiskala">
-            Ketangguhan Multiskala &amp; MAUP (Stage 6F.3)
+            Multiskala &amp; MAUP (150/300/600 m)
           </AccessibleTabsTrigger>
         </AccessibleTabsList>
 
         <AccessibleTabsContent value="model" className="space-y-6">
-
-      {/* Golden Stage 6F.1 Adequate Scope Strip (756 units) */}
-      <section aria-label="Ringkasan Metrik Patokan Stage 6F.1 (Cakupan Memadai 756 Unit)" className="space-y-2.5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-panel font-bold text-ink">
-            Ringkasan Perbandingan Pada Cakupan Data Cukup Bersama (756 Unit · 6.172,25 ha)
-          </h2>
-          <span className="font-mono text-support text-ink-secondary smr-tabular">
-            36 fragmen batas berdata belum cukup dipisahkan dari penyebut perbandingan model
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
-          <div className="rounded-lg border border-ocean/14 bg-white p-4 shadow-glass-sm">
-            <Metric
-              label="Kesesuaian 3 Model"
-              value={`${formatNumberId(adequateComparisons756.all_three_agree_adequate_units)} / 756`}
-              unit="unit"
-              qualifier={`${formatPercentId(adequateAgreementPct)} unit sama di ketiga model; ${formatNumberId(adequateComparisons756.any_model_differs_adequate_units)} unit berbeda`}
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setSelectedPair("GMW23__SMR23")}
-            aria-pressed={selectedPair === "GMW23__SMR23"}
-            className={cn(
-              "rounded-lg border bg-white p-4 text-left shadow-glass-sm transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal",
-              selectedPair === "GMW23__SMR23"
-                ? "border-tidal ring-1 ring-tidal"
-                : "border-ocean/14 hover:border-ocean/35"
-            )}
+          {/* 5-Metric Disagreement Strip on 756 Adequate Units */}
+          <section
+            aria-label="Ringkasan Metrik Patokan Stage 6F.1 (Cakupan Memadai 756 Unit)"
+            className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6"
           >
-            <Metric
-              label="GMW23 vs SMR23"
-              value={`${formatNumberId(adequateComparisons756.GMW23_vs_SMR23.changed_units)} / 756`}
-              unit="unit berbeda"
-              qualifier={`${formatPercentId(
-                adequateComparisons756.GMW23_vs_SMR23.changed_unit_pct
-              )} unit · ${formatAreaHa(adequateComparisons756.GMW23_vs_SMR23.changed_area_ha, {
-                areaType: "unit",
-              })}`}
-            />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setSelectedPair("CGMD23__SMR23")}
-            aria-pressed={selectedPair === "CGMD23__SMR23"}
-            className={cn(
-              "rounded-lg border bg-white p-4 text-left shadow-glass-sm transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal",
-              selectedPair === "CGMD23__SMR23"
-                ? "border-tidal ring-1 ring-tidal"
-                : "border-ocean/14 hover:border-ocean/35"
-            )}
-          >
-            <Metric
-              label="CGMD23 vs SMR23"
-              value={`${formatNumberId(adequateComparisons756.CGMD23_vs_SMR23.changed_units)} / 756`}
-              unit="unit berbeda"
-              qualifier={`${formatPercentId(
-                adequateComparisons756.CGMD23_vs_SMR23.changed_unit_pct
-              )} unit · ${formatAreaHa(adequateComparisons756.CGMD23_vs_SMR23.changed_area_ha, {
-                areaType: "unit",
-              })}`}
-            />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setSelectedPair("GMW23__CGMD23")}
-            aria-pressed={selectedPair === "GMW23__CGMD23"}
-            className={cn(
-              "rounded-lg border bg-white p-4 text-left shadow-glass-sm transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal",
-              selectedPair === "GMW23__CGMD23"
-                ? "border-tidal ring-1 ring-tidal"
-                : "border-ocean/14 hover:border-ocean/35"
-            )}
-          >
-            <Metric
-              label="GMW23 vs CGMD23"
-              value={`${formatNumberId(adequateComparisons756.GMW23_vs_CGMD23.changed_units)} / 756`}
-              unit="unit berbeda"
-              qualifier={`${formatPercentId(
-                adequateComparisons756.GMW23_vs_CGMD23.changed_unit_pct
-              )} unit · ${formatAreaHa(adequateComparisons756.GMW23_vs_CGMD23.changed_area_ha, {
-                areaType: "unit",
-              })}`}
-            />
-          </button>
-
-          <div className="rounded-lg border border-ocean/14 bg-white p-4 shadow-glass-sm">
-            <Metric
-              label="Gabungan vs Irisan Aset"
-              value={`${formatNumberId(assetReviewUnion.smr_total)} / ${formatNumberId(
-                assetReviewUnion.both_gmw_and_cgmd
-              )}`}
-              unit="unit"
-              qualifier={`${formatNumberId(assetReviewUnion.smr_total)} gabungan SMR; ${formatNumberId(
-                assetReviewUnion.both_gmw_and_cgmd
-              )} irisan GMW∩CGMD; +${formatNumberId(
-                assetReviewUnion.cgmd_only_not_flagged_by_gmw
-              )} CGMD saja; +${formatNumberId(assetReviewUnion.gmw_only_not_flagged_by_cgmd)} GMW saja`}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Interactive Filter Toolbar */}
-      <section
-        aria-label="Pengaturan Cakupan, Wilayah, dan Basis Metrik"
-        className="flex flex-wrap items-end justify-between gap-4 rounded-lg border border-ocean/14 bg-white px-5 py-4 shadow-glass-sm"
-      >
-        <SegmentedControl
-          label="Cakupan Penyebut"
-          value={scope}
-          onValueChange={setScope}
-          options={SCOPE_OPTIONS}
-        />
-        <SegmentedControl
-          label="Wilayah Kajian"
-          value={desa}
-          onValueChange={setDesa}
-          options={VILLAGE_OPTIONS}
-        />
-        <SegmentedControl
-          label="Basis Metrik"
-          value={metricMode}
-          onValueChange={setMetricMode}
-          options={METRIC_OPTIONS}
-        />
-      </section>
-
-      {/* Section A: Category Distribution by Model */}
-      <ModelComparisonChart
-        rows={filteredCategoryRows}
-        scope={scope}
-        desa={desa}
-        metricMode={metricMode}
-        denominatorUnits={denominatorUnits}
-        denominatorAreaHa={denominatorAreaHa}
-      />
-
-      {/* Section B: Pairwise Disagreement & Transition Matrix */}
-      <section aria-label="Pemilihan Pasangan Model dan Matriks Transisi" className="space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-4 rounded-lg border border-ocean/14 bg-white px-5 py-4 shadow-glass-sm">
-          <SegmentedControl
-            label="Pasangan Perbandingan Berpasangan"
-            value={selectedPair}
-            onValueChange={setSelectedPair}
-            options={PAIR_OPTIONS}
-          />
-
-          {activeChangeRow ? (
-            <div className="flex flex-wrap items-center gap-4 text-support">
-              <div>
-                <div className="font-semibold text-ink-secondary">Unit Berbeda Kategori</div>
-                <div className="font-mono font-bold text-ink smr-tabular">
-                  {formatNumberId(activeChangeRow.changed_units)} /{" "}
-                  {formatNumberId(activeChangeRow.denominator_units)} unit (
-                  {formatPercentId(activeChangeRow.changed_unit_share * 100)})
-                </div>
-              </div>
-              <div>
-                <div className="font-semibold text-ink-secondary">Luas Unit Terpotong Berbeda</div>
-                <div className="font-mono font-bold text-ink smr-tabular">
-                  {formatNumberId(activeChangeRow.changed_unit_area_ha, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}{" "}
-                  /{" "}
-                  {formatNumberId(activeChangeRow.denominator_area_ha, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}{" "}
-                  ha ({formatPercentId(activeChangeRow.changed_area_share * 100)})
-                </div>
-              </div>
-            </div>
-          ) : null}
-        </div>
-
-        <TransitionMatrixGrid
-          fromModel={pairMeta.from}
-          toModel={pairMeta.to}
-          scope={scope}
-          desa={desa}
-          metricMode={metricMode}
-          denominatorUnits={denominatorUnits}
-          denominatorAreaHa={denominatorAreaHa}
-          transitions={activeTransitions}
-        />
-      </section>
-
-      {/* Section C: Asset-Review Union vs Overlap + Phase 6 Scope Note */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="space-y-4 rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm lg:col-span-7">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="space-y-1">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-ocean/10 pb-3">
               <h2 className="text-panel font-bold text-ink">
-                Mengapa SMR Menandai 28 Unit Pemeriksaan Aset (Bukan 14)?
+                Cakupan Data Cukup Bersama (756 Unit · 6.172,25 ha)
               </h2>
-              <p className="text-support text-ink-secondary">
-                Gabungan bukti SMR menyatukan temuan tumpang tindih aset dari GMW 2023 dan CGMD 2023 agar sinyal yang hanya tertangkap satu produk tidak terlewat sebelum verifikasi lapangan.
-              </p>
+              <span className="font-mono text-support text-ink-secondary smr-tabular">
+                36 fragmen batas berdata belum cukup dipisahkan dari penyebut
+              </span>
             </div>
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/verifikasi">
-                <Layers className="h-4 w-4" aria-hidden="true" />
-                <span>Tinjau 28 Unit di Verifikasi</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
 
-          <div
-            aria-label="Komposisi 28 unit gabungan pemeriksaan aset"
-            className="flex h-5 w-full overflow-hidden rounded-full border border-ocean/18"
-          >
-            <div
-              style={{ width: `${(assetReviewUnion.both_gmw_and_cgmd / assetReviewUnion.smr_total) * 100}%` }}
-              className="bg-[#A94343]"
-              title={`Irisan bersama GMW23 & CGMD23: ${assetReviewUnion.both_gmw_and_cgmd} unit`}
-            />
-            <div
-              style={{
-                width: `${
-                  (assetReviewUnion.cgmd_only_not_flagged_by_gmw / assetReviewUnion.smr_total) * 100
-                }%`,
-              }}
-              className="bg-[#58A68C]"
-              title={`Hanya ditandai CGMD23 (terlewat GMW23): ${assetReviewUnion.cgmd_only_not_flagged_by_gmw} unit`}
-            />
-            <div
-              style={{
-                width: `${
-                  (assetReviewUnion.gmw_only_not_flagged_by_cgmd / assetReviewUnion.smr_total) * 100
-                }%`,
-              }}
-              className="bg-[#3C6E7C]"
-              title={`Hanya ditandai GMW23 (terlewat CGMD23): ${assetReviewUnion.gmw_only_not_flagged_by_cgmd} unit`}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-md border border-[#A94343]/30 bg-[#FCF1F1] p-3">
-              <div className="text-support font-bold text-[#732424]">Irisan Bersama (Overlap)</div>
-              <div className="mt-1 font-mono text-panel font-bold text-[#732424] smr-tabular">
-                {formatNumberId(assetReviewUnion.both_gmw_and_cgmd)} unit
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
+              <div className="border-l-2 border-[#2D806C] pl-3.5">
+                <div className="text-[12px] font-semibold text-ink-secondary">Kesesuaian 3 Model</div>
+                <div className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+                  {formatNumberId(adequateComparisons756.all_three_agree_adequate_units)} / 756
+                </div>
+                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-ocean/10">
+                  <div
+                    className="h-full rounded-full bg-[#2D806C]"
+                    style={{ width: `${adequateAgreementPct}%` }}
+                  />
+                </div>
+                <p className="mt-1.5 text-[12px] text-ink-secondary">
+                  {formatPercentId(adequateAgreementPct)} unit sama; {formatNumberId(adequateComparisons756.any_model_differs_adequate_units)} berbeda
+                </p>
               </div>
-              <p className="mt-1 text-support text-ink-secondary">
-                Ditandai oleh GMW 2023 dan CGMD 2023 sekaligus.
-              </p>
-            </div>
-            <div className="rounded-md border border-[#2D806C]/30 bg-[#EEF7F4] p-3">
-              <div className="text-support font-bold text-[#195446]">Tertangkap CGMD23 Saja</div>
-              <div className="mt-1 font-mono text-panel font-bold text-[#195446] smr-tabular">
-                {formatNumberId(assetReviewUnion.cgmd_only_not_flagged_by_gmw)} unit
-              </div>
-              <p className="mt-1 text-support text-ink-secondary">
-                Tidak terflag sebagai aset pada model tunggal GMW23.
-              </p>
-            </div>
-            <div className="rounded-md border border-ocean/20 bg-cloud p-3">
-              <div className="text-support font-bold text-ink">Tertangkap GMW23 Saja</div>
-              <div className="mt-1 font-mono text-panel font-bold text-ink smr-tabular">
-                {formatNumberId(assetReviewUnion.gmw_only_not_flagged_by_cgmd)} unit
-              </div>
-              <p className="mt-1 text-support text-ink-secondary">
-                Tidak terflag sebagai aset pada model tunggal CGMD23.
-              </p>
-            </div>
-          </div>
-        </div>
 
-        <div className="space-y-4 lg:col-span-5">
-          <div className="rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm">
-            <h2 className="text-panel font-bold text-ink">Definisi Tiga Model &amp; Batas Tahap</h2>
-            <ul className="mt-3 space-y-2 text-support leading-relaxed text-ink-secondary">
-              {(["SMR23", "GMW23", "CGMD23"] as const).map((m) => (
-                <li key={m}>
-                  <strong className="text-ink">{MODEL_LABELS_ID[m].label}:</strong>{" "}
-                  {MODEL_LABELS_ID[m].note}.
-                </li>
-              ))}
-            </ul>
-            <div className="mt-3 flex flex-wrap gap-2 rounded-xs border border-ocean/12 bg-cloud px-3 py-2.5 text-support text-ink-secondary">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setActiveTab("sensitivitas")}
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Jelajahi 243 Skenario (Stage 6F.2)</span>
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setActiveTab("multiskala")}
-              >
-                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Buka Multiskala 150/300/600 m (Stage 6F.3)</span>
-              </Button>
-            </div>
-          </div>
+              {(
+                [
+                  {
+                    key: "GMW23__SMR23" as const,
+                    label: "GMW23 vs SMR23",
+                    stat: adequateComparisons756.GMW23_vs_SMR23,
+                    barHex: "#3C6E7C",
+                  },
+                  {
+                    key: "CGMD23__SMR23" as const,
+                    label: "CGMD23 vs SMR23",
+                    stat: adequateComparisons756.CGMD23_vs_SMR23,
+                    barHex: "#58A68C",
+                  },
+                  {
+                    key: "GMW23__CGMD23" as const,
+                    label: "GMW23 vs CGMD23",
+                    stat: adequateComparisons756.GMW23_vs_CGMD23,
+                    barHex: "#C99A43",
+                  },
+                ] as const
+              ).map((pair) => {
+                const isSelected = selectedPair === pair.key;
+                return (
+                  <button
+                    key={pair.key}
+                    type="button"
+                    onClick={() => setSelectedPair(pair.key)}
+                    aria-pressed={isSelected}
+                    className={cn(
+                      "rounded-md border p-3 text-left transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal",
+                      isSelected
+                        ? "border-tidal bg-cloud"
+                        : "border-ocean/15 bg-white hover:border-ocean/30"
+                    )}
+                  >
+                    <div className="text-[12px] font-semibold text-ink-secondary">{pair.label}</div>
+                    <div className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+                      {formatNumberId(pair.stat.changed_units)} / 756
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-ocean/10">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${pair.stat.changed_unit_pct}%`,
+                          backgroundColor: pair.barHex,
+                        }}
+                      />
+                    </div>
+                    <p className="mt-1.5 text-[12px] text-ink-secondary">
+                      {formatPercentId(pair.stat.changed_unit_pct)} beda ·{" "}
+                      {formatAreaHa(pair.stat.changed_area_ha, { areaType: "unit" })}
+                    </p>
+                  </button>
+                );
+              })}
 
-          <SourceMetadata
-            datasetVersion={manifestMeta.datasetVersion}
-            releaseDate={manifestMeta.releaseDate}
-            authoritativeCrs={manifestMeta.authoritativeCrs}
+              <div className="border-l-2 border-[#A94343] pl-3.5">
+                <div className="text-[12px] font-semibold text-ink-secondary">
+                  Gabungan vs Irisan Lahan
+                </div>
+                <div className="mt-1 font-mono text-[22px] font-bold text-[#732424] smr-tabular">
+                  {formatNumberId(assetReviewUnion.smr_total)} /{" "}
+                  {formatNumberId(assetReviewUnion.both_gmw_and_cgmd)}
+                </div>
+                <p className="mt-2 text-[12px] leading-snug text-ink-secondary">
+                  {formatNumberId(assetReviewUnion.smr_total)} gabungan SMR ·{" "}
+                  {formatNumberId(assetReviewUnion.both_gmw_and_cgmd)} irisan GMW∩CGMD · +
+                  {formatNumberId(assetReviewUnion.cgmd_only_not_flagged_by_gmw)} CGMD saja · +
+                  {formatNumberId(assetReviewUnion.gmw_only_not_flagged_by_cgmd)} GMW saja
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* Section A: Model Category Distribution with integrated filter controls */}
+          <ModelComparisonChart
+            rows={filteredCategoryRows}
+            scope={scope}
+            desa={desa}
+            metricMode={metricMode}
+            denominatorUnits={denominatorUnits}
+            denominatorAreaHa={denominatorAreaHa}
+            controlsSlot={
+              <>
+                <SegmentedControl
+                  label="Cakupan Penyebut"
+                  value={scope}
+                  onValueChange={setScope}
+                  options={SCOPE_OPTIONS}
+                />
+                <SegmentedControl
+                  label="Wilayah Kajian"
+                  value={desa}
+                  onValueChange={setDesa}
+                  options={VILLAGE_OPTIONS}
+                />
+                <SegmentedControl
+                  label="Basis Metrik"
+                  value={metricMode}
+                  onValueChange={setMetricMode}
+                  options={METRIC_OPTIONS}
+                />
+              </>
+            }
           />
-        </div>
-      </section>
+
+          {/* Section B: Pairwise Transition Matrix with integrated pair & summary header */}
+          <TransitionMatrixGrid
+            fromModel={pairMeta.from}
+            toModel={pairMeta.to}
+            scope={scope}
+            desa={desa}
+            metricMode={metricMode}
+            denominatorUnits={denominatorUnits}
+            denominatorAreaHa={denominatorAreaHa}
+            transitions={activeTransitions}
+            controlsSlot={
+              <>
+                <SegmentedControl
+                  label="Pasangan Perbandingan Berpasangan"
+                  value={selectedPair}
+                  onValueChange={setSelectedPair}
+                  options={PAIR_OPTIONS}
+                />
+
+                {activeChangeRow ? (
+                  <div className="flex flex-wrap items-center gap-6 text-support">
+                    <div>
+                      <div className="text-[12px] font-semibold text-ink-secondary">
+                        Unit Berbeda Kategori
+                      </div>
+                      <div className="font-mono font-bold text-ink smr-tabular">
+                        {formatNumberId(activeChangeRow.changed_units)} /{" "}
+                        {formatNumberId(activeChangeRow.denominator_units)} unit (
+                        {formatPercentId(activeChangeRow.changed_unit_share * 100)})
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[12px] font-semibold text-ink-secondary">
+                        Luas Unit Terpotong Berbeda
+                      </div>
+                      <div className="font-mono font-bold text-ink smr-tabular">
+                        {formatNumberId(activeChangeRow.changed_unit_area_ha, {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}{" "}
+                        /{" "}
+                        {formatNumberId(activeChangeRow.denominator_area_ha, {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}{" "}
+                        ha ({formatPercentId(activeChangeRow.changed_area_share * 100)})
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+              </>
+            }
+          />
+
+          {/* Section C: Asset-Review Union vs Overlap + Model Definitions */}
+          <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+            <div className="space-y-4 rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6 lg:col-span-7">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <h2 className="text-panel font-bold text-ink">
+                    Mengapa SMR Menandai 28 Unit Pemeriksaan Lahan (Bukan 14)?
+                  </h2>
+                  <p className="text-support text-ink-secondary">
+                    Gabungan bukti SMR menyatukan temuan tumpang tindih lahan dari GMW 2023 dan CGMD 2023 agar sinyal yang hanya tertangkap satu produk tidak terlewat sebelum cek lapangan.
+                  </p>
+                </div>
+                <Button variant="outline" size="sm" asChild>
+                  <Link href="/verifikasi">
+                    <Layers className="h-4 w-4" aria-hidden="true" />
+                    <span>Tinjau 28 Unit di Verifikasi</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </Button>
+              </div>
+
+              <div
+                aria-label="Komposisi 28 unit gabungan pemeriksaan lahan produktif"
+                className="flex h-5 w-full overflow-hidden rounded-full border border-ocean/20"
+              >
+                <div
+                  style={{
+                    width: `${(assetReviewUnion.both_gmw_and_cgmd / assetReviewUnion.smr_total) * 100}%`,
+                  }}
+                  className="bg-[#A94343]"
+                  title={`Irisan bersama GMW23 & CGMD23: ${assetReviewUnion.both_gmw_and_cgmd} unit`}
+                />
+                <div
+                  style={{
+                    width: `${
+                      (assetReviewUnion.cgmd_only_not_flagged_by_gmw / assetReviewUnion.smr_total) *
+                      100
+                    }%`,
+                  }}
+                  className="bg-[#58A68C]"
+                  title={`Hanya ditandai CGMD23: ${assetReviewUnion.cgmd_only_not_flagged_by_gmw} unit`}
+                />
+                <div
+                  style={{
+                    width: `${
+                      (assetReviewUnion.gmw_only_not_flagged_by_cgmd / assetReviewUnion.smr_total) *
+                      100
+                    }%`,
+                  }}
+                  className="bg-[#3C6E7C]"
+                  title={`Hanya ditandai GMW23: ${assetReviewUnion.gmw_only_not_flagged_by_cgmd} unit`}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 border-t border-ocean/10 pt-3 sm:grid-cols-3">
+                <div className="border-l-[3px] border-[#A94343] pl-3">
+                  <div className="text-[12px] font-bold text-[#732424]">Irisan Bersama</div>
+                  <div className="font-mono text-panel font-bold text-[#732424] smr-tabular">
+                    {formatNumberId(assetReviewUnion.both_gmw_and_cgmd)} unit
+                  </div>
+                  <p className="mt-0.5 text-[12px] text-ink-secondary">
+                    Ditandai oleh GMW 2023 dan CGMD 2023 sekaligus.
+                  </p>
+                </div>
+                <div className="border-l-[3px] border-[#58A68C] pl-3">
+                  <div className="text-[12px] font-bold text-[#195446]">CGMD 2023 Saja</div>
+                  <div className="font-mono text-panel font-bold text-[#195446] smr-tabular">
+                    {formatNumberId(assetReviewUnion.cgmd_only_not_flagged_by_gmw)} unit
+                  </div>
+                  <p className="mt-0.5 text-[12px] text-ink-secondary">
+                    Tidak tertandai pada model tunggal GMW 2023.
+                  </p>
+                </div>
+                <div className="border-l-[3px] border-[#3C6E7C] pl-3">
+                  <div className="text-[12px] font-bold text-ink">GMW 2023 Saja</div>
+                  <div className="font-mono text-panel font-bold text-ink smr-tabular">
+                    {formatNumberId(assetReviewUnion.gmw_only_not_flagged_by_cgmd)} unit
+                  </div>
+                  <p className="mt-0.5 text-[12px] text-ink-secondary">
+                    Tidak tertandai pada model tunggal CGMD 2023.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-4 lg:col-span-5">
+              <div className="rounded-lg border border-ocean/[0.12] bg-white p-5">
+                <h2 className="text-panel font-bold text-ink">Definisi Model &amp; Modul Lanjutan</h2>
+                <ul className="mt-3 space-y-2 text-support leading-relaxed text-ink-secondary">
+                  {(["SMR23", "GMW23", "CGMD23"] as const).map((m) => (
+                    <li key={m}>
+                      <strong className="text-ink">{MODEL_LABELS_ID[m].label}:</strong>{" "}
+                      {MODEL_LABELS_ID[m].note}.
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-ocean/10 pt-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setActiveTab("sensitivitas")}
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Jelajahi 243 Skenario (Stage 6F.2)</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setActiveTab("multiskala")}
+                  >
+                    <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Buka Multiskala 150/300/600 m (Stage 6F.3)</span>
+                  </Button>
+                </div>
+              </div>
+
+              <SourceMetadata
+                datasetVersion={manifestMeta.datasetVersion}
+                releaseDate={manifestMeta.releaseDate}
+                authoritativeCrs={manifestMeta.authoritativeCrs}
+              />
+            </div>
+          </section>
         </AccessibleTabsContent>
 
         <AccessibleTabsContent value="sensitivitas" className="space-y-6">

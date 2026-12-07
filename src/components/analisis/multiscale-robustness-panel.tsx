@@ -5,10 +5,10 @@ import Link from "next/link";
 import { ArrowUpRight, Layers, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EvidenceStatus } from "@/components/ui/evidence-status";
-import { Metric } from "@/components/ui/metric";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { MultiscalePageData, Stage6f3Protocol } from "@/lib/data/analytical";
 import { formatAreaHa, formatNumberId, formatPercentId } from "@/lib/formatters";
+import { MAP_CATEGORY_LABELS_ID } from "@/lib/geo/map-labels";
 import {
   MODEL_LABELS_ID,
   SCREENING_CATEGORIES,
@@ -112,27 +112,29 @@ export function MultiscaleRobustnessPanel({
 
   return (
     <div className="space-y-6">
-      {/* 1. Headline Golden Multiscale Metrics & Protocol Toggle */}
-      <section className="rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+      {/* 1. Headline Golden Multiscale Metrics & Plain Indonesian MAUP Explanation */}
+      <section className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-ocean/10 pb-4">
           <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <EvidenceStatus
-                tone="technical_pass"
-                label="Stage 6F.3 · Multiskala 150 m / 300 m / 600 m"
-              />
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-support">
+              <span className="font-mono font-semibold text-tidal-deep">
+                Stage 6F.3 · Resolusi 150 m / 300 m / 600 m
+              </span>
+              <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
+                |
+              </span>
               <EvidenceStatus
                 tone="hold"
                 label="Efek Agregasi Spasial (MAUP) Teramati"
               />
             </div>
-            <h2 className="text-section font-bold text-ink">
-              Ketangguhan Lintas Skala &amp; Dampak Unit Area (MAUP)
+            <h2 className="text-panel font-bold text-ink">
+              Ketangguhan Lintas Skala &amp; Efek Ukuran Grid (MAUP)
             </h2>
             <p className="max-w-3xl text-body leading-relaxed text-ink-secondary">
-              Membandingkan hasil skrining pada tiga resolusi grid ({formatNumberId(data.unitsByScale["150"])} /{" "}
-              {formatNumberId(data.unitsByScale["300"])} / {formatNumberId(data.unitsByScale["600"])} unit) menggunakan{" "}
-              <strong>perbandingan berbasis luas planar (ha, EPSG:32749)</strong> dan dukungan data cukup bersama lintas skala.
+              Ketika peta yang sama dibagi ke dalam kotak kecil (150 m) atau kotak besar (600 m), jumlah unit berubah drastis ({formatNumberId(data.unitsByScale["150"])} /{" "}
+              {formatNumberId(data.unitsByScale["300"])} / {formatNumberId(data.unitsByScale["600"])} unit). Oleh karena itu, perbandingan lintas skala memakai{" "}
+              <strong>luas planar terpotong (ha, EPSG:32749)</strong> dan cakupan data cukup bersama lintas skala.
             </p>
           </div>
 
@@ -144,64 +146,90 @@ export function MultiscaleRobustnessPanel({
           />
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          <Metric
-            label="Jumlah Grid Total (150 / 300 / 600 m)"
-            value={`${formatNumberId(data.unitsByScale["150"])} / ${formatNumberId(data.unitsByScale["300"])} / ${formatNumberId(data.unitsByScale["600"])}`}
-            unit="unit"
-            qualifier="1 sel 600 m (36 ha) mencakup 4 sel 300 m (9 ha) atau 16 sel 150 m (2,25 ha); jumlah sel tidak sebanding langsung."
-          />
-          <Metric
-            label="Unit Perlu Pemeriksaan Aset (Absolut 150/300/600)"
-            value={`${formatNumberId(asset150?.flagged_units ?? 47)} / ${formatNumberId(asset300?.flagged_units ?? 28)} / ${formatNumberId(asset600?.flagged_units ?? 20)}`}
-            unit="unit"
-            qualifier={`Jejak luas terpotong justru membengkak ${formatAreaHa(asset150?.flagged_unit_area_ha ?? 0)} → ${formatAreaHa(asset300?.flagged_unit_area_ha ?? 0)} → ${formatAreaHa(asset600?.flagged_unit_area_ha ?? 0)}.`}
-          />
-          <Metric
-            label={`Luas Cukup Bersama (${protocol === "ABSOLUTE" ? "Absolut" : "Relatif"})`}
-            value={formatNumberId(commonSummary.denominator_ha, {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
-            unit="ha"
-            qualifier={`Penyebut bersama ketiga resolusi (${formatNumberId(commonSummary.denominator_ha, { minimumFractionDigits: 6, maximumFractionDigits: 6 })} ha eksak).`}
-          />
-          <Metric
-            label={`Stabilitas 3 Skala SMR23 (${protocol === "ABSOLUTE" ? "Absolut" : "Relatif"})`}
-            value={formatPercentId(commonSummary.smr23_stable_pct, 2)}
-            unit={`(${formatAreaHa(commonSummary.smr23_stable_ha)})`}
-            qualifier={`Sekitar ${formatAreaHa(commonSummary.smr23_changed_ha)} berpindah kategori saat resolusi grid berubah (${formatPercentId(commonSummary.smr23_stable_pct, 6)}).`}
-          />
-        </div>
+        <dl className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="border-l-2 border-ocean/25 pl-3.5">
+            <dt className="text-[12px] font-semibold text-ink-secondary">
+              Jumlah Kotak (150 / 300 / 600 m)
+            </dt>
+            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+              {formatNumberId(data.unitsByScale["150"])} / {formatNumberId(data.unitsByScale["300"])} /{" "}
+              {formatNumberId(data.unitsByScale["600"])}
+            </dd>
+            <p className="mt-1 text-[12px] text-ink-secondary">
+              1 sel 600 m (36 ha) sama dengan 4 sel 300 m (9 ha) atau 16 sel 150 m (2,25 ha).
+            </p>
+          </div>
 
-        {/* Golden Dual-Protocol Comparison Note + Do Not Claim 300m Optimal */}
+          <div className="border-l-2 border-[#A94343] pl-3.5">
+            <dt className="text-[12px] font-semibold text-ink-secondary">
+              Unit Lahan Produktif (Absolut)
+            </dt>
+            <dd className="mt-1 font-mono text-[22px] font-bold text-[#732424] smr-tabular">
+              {formatNumberId(asset150?.flagged_units ?? 47)} /{" "}
+              {formatNumberId(asset300?.flagged_units ?? 28)} /{" "}
+              {formatNumberId(asset600?.flagged_units ?? 20)}
+            </dd>
+            <p className="mt-1 text-[12px] text-ink-secondary">
+              Jejak luas terflag membesar: {formatAreaHa(asset150?.flagged_unit_area_ha ?? 0)} →{" "}
+              {formatAreaHa(asset300?.flagged_unit_area_ha ?? 0)} →{" "}
+              {formatAreaHa(asset600?.flagged_unit_area_ha ?? 0)}.
+            </p>
+          </div>
+
+          <div className="border-l-2 border-tidal pl-3.5">
+            <dt className="text-[12px] font-semibold text-ink-secondary">
+              Luas Cukup Bersama ({protocol === "ABSOLUTE" ? "Absolut" : "Relatif"})
+            </dt>
+            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+              {formatNumberId(commonSummary.denominator_ha, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}{" "}
+              ha
+            </dd>
+            <p className="mt-1 text-[12px] text-ink-secondary">
+              Eksak {formatNumberId(commonSummary.denominator_ha, { minimumFractionDigits: 6, maximumFractionDigits: 6 })} ha pada ketiga skala.
+            </p>
+          </div>
+
+          <div className="border-l-2 border-[#2D806C] pl-3.5">
+            <dt className="text-[12px] font-semibold text-ink-secondary">
+              Stabilitas 3 Skala SMR23
+            </dt>
+            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+              {formatPercentId(commonSummary.smr23_stable_pct, 2)}
+            </dd>
+            <p className="mt-1 text-[12px] text-ink-secondary">
+              {formatAreaHa(commonSummary.smr23_stable_ha)} tetap sama; sekitar {formatAreaHa(commonSummary.smr23_changed_ha)} bergeser ({formatPercentId(commonSummary.smr23_stable_pct, 6)}).
+            </p>
+          </div>
+        </dl>
+
         <div
           role="note"
-          className="mt-4 flex items-start gap-2.5 rounded-md border border-[#C99A43]/55 bg-[#FCF7EC] px-4 py-3 text-support text-[#5C400D]"
+          className="mt-4 flex items-start gap-2.5 rounded-md border border-[#C99A43]/60 bg-[#FCF7EC] px-4 py-3 text-support text-[#5C400D]"
         >
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#8F6414]" aria-hidden="true" />
           <p className="leading-relaxed">
-            <strong>Mengapa Resolusi Memengaruhi Keputusan (MAUP):</strong> Pada protokol Absolut stabilitas lintas skala{" "}
+            <strong>Apa itu MAUP dalam bahasa sehari-hari?</strong> Bayangkan menandai seluruh kotak peta hanya karena sebagian kecil di dalamnya berisi sawah. Jika kotaknya diperbesar ke 600 m, wilayah bertanda merah ikut membengkak meskipun data satelit 30 m aslinya tidak berubah ({formatAreaHa(data.totalDisagreementNominalHa)} nominal / {formatNumberId(data.totalDisagreementPixels30m)} piksel). Pada protokol Absolut stabilitas mencapai{" "}
             <span className="font-mono font-semibold">{formatPercentId(data.absoluteCommonAdequate.smr23_stable_pct, 2)}</span>{" "}
-            pada <span className="font-mono">{formatAreaHa(data.absoluteCommonAdequate.denominator_ha)}</span>{" "}
-            ({formatAreaHa(data.absoluteCommonAdequate.smr23_stable_ha)} stabil), sedangkan protokol Relatif{" "}
+            (<span className="font-mono">{formatAreaHa(data.absoluteCommonAdequate.denominator_ha)}</span>) dan protokol Relatif{" "}
             <span className="font-mono font-semibold">{formatPercentId(data.relativeCommonAdequate.smr23_stable_pct, 2)}</span>{" "}
-            pada <span className="font-mono">{formatAreaHa(data.relativeCommonAdequate.denominator_ha)}</span>. Ketika grid diperbesar ke 600 m, luas satu kotak yang terflag ikut menggelembung walaupun total ketidaksepakatan piksel mangrove 30 m tetap{" "}
-            <strong>{formatAreaHa(data.totalDisagreementNominalHa)} nominal</strong> ({formatNumberId(data.totalDisagreementPixels30m)} piksel). Hasil ini{" "}
-            <strong>tidak mengklaim ukuran 300 m paling optimal secara objektif</strong> karena penentuan skala operasional membutuhkan bukti lapangan serta kriteria biaya-manfaat tersendiri.
+            (<span className="font-mono">{formatAreaHa(data.relativeCommonAdequate.denominator_ha)}</span>). Hasil ini{" "}
+            <strong>tidak mengklaim ukuran 300 m paling optimal secara objektif</strong> karena pemilihan skala kerja memerlukan uji lapangan serta pertimbangan biaya survei.
           </p>
         </div>
       </section>
 
-      {/* 2. Area-Weighted Cross-Scale Category Distribution & Map Deep Links */}
-      <section className="rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ocean/12 pb-3">
+      {/* 2. Aligned Visual Cross-Scale Comparison Bars */}
+      <section className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ocean/10 pb-4">
           <div className="space-y-1">
             <h3 className="text-panel font-bold text-ink">
-              Distribusi Kategori Berbobot Luas Lintas Resolusi ({MODEL_LABELS_ID[model].label})
+              Perbandingan Sebaran Luas 150 / 300 / 600 m ({MODEL_LABELS_ID[model].label})
             </h3>
             <p className="text-support text-ink-secondary">
-              Panjang batang mencerminkan persentase luas hektar (<span className="font-mono">EPSG:32749</span>), bukan persentase jumlah kotak grid.
+              Batang sejajar di bawah memakai persentase luas terpotong (<span className="font-mono">EPSG:32749</span>) agar ketiga resolusi langsung dapat diperbandingkan.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -228,9 +256,9 @@ export function MultiscaleRobustnessPanel({
           </div>
         </div>
 
-        <div className="mt-4 space-y-4">
+        <div className="mt-4">
           {viewMode === "chart" ? (
-            <div className="space-y-4">
+            <div className="divide-y divide-ocean/10">
               {SCALES.map((sc) => {
                 const rows = data.categorySummary.filter(
                   (r) =>
@@ -243,14 +271,14 @@ export function MultiscaleRobustnessPanel({
                 const denUnits = rows[0]?.denominator_units ?? 0;
 
                 return (
-                  <div key={sc} className="space-y-1.5 rounded-md border border-ocean/10 bg-cloud/40 p-3.5">
+                  <div key={sc} className="space-y-2 py-4 first:pt-1 last:pb-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-body font-bold text-ink">
-                        Grid {sc} m{" "}
-                        <span className="text-support font-normal text-ink-secondary">
-                          ({formatNumberId(denUnits)} unit · {formatAreaHa(denHa)})
+                      <div className="flex flex-wrap items-baseline gap-2">
+                        <span className="font-mono text-body font-bold text-ink">Grid {sc} m</span>
+                        <span className="font-mono text-support text-ink-secondary">
+                          {formatNumberId(denUnits)} unit · {formatAreaHa(denHa)}
                         </span>
-                      </span>
+                      </div>
                       <Button variant="outline" size="sm" asChild>
                         <Link href={`/peta?scale=${sc}&protocol=${protocolQuery}&overlay=1`}>
                           <Layers className="h-3.5 w-3.5" aria-hidden="true" />
@@ -262,7 +290,7 @@ export function MultiscaleRobustnessPanel({
 
                     <div
                       aria-label={`Komposisi luas kategori grid ${sc} m (${protocol})`}
-                      className="flex h-6 w-full overflow-hidden rounded-sm border border-ocean/18"
+                      className="flex h-6 w-full overflow-hidden rounded-sm border border-ocean/20"
                     >
                       {CATEGORY_ORDER.map((cat) => {
                         const row = rows.find((r) => r.category === cat);
@@ -275,13 +303,13 @@ export function MultiscaleRobustnessPanel({
                               width: `${row.area_pct}%`,
                               backgroundColor: meta.swatchHex,
                             }}
-                            title={`${meta.labelId}: ${formatAreaHa(row.area_ha)} (${formatPercentId(row.area_pct, 2)} luas · ${formatNumberId(row.units)} unit)`}
+                            title={`${MAP_CATEGORY_LABELS_ID[cat].label}: ${formatAreaHa(row.area_ha)} (${formatPercentId(row.area_pct, 2)} luas · ${formatNumberId(row.units)} unit)`}
                           />
                         );
                       })}
                     </div>
 
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-ink-secondary">
+                    <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-ink-secondary">
                       {CATEGORY_ORDER.map((cat) => {
                         const row = rows.find((r) => r.category === cat);
                         if (!row) return null;
@@ -293,7 +321,7 @@ export function MultiscaleRobustnessPanel({
                               className="h-2.5 w-2.5 rounded-[2px]"
                               style={{ backgroundColor: meta.swatchHex }}
                             />
-                            <span>{meta.shortLabelId}:</span>
+                            <span>{MAP_CATEGORY_LABELS_ID[cat].label}:</span>
                             <span className="font-mono font-semibold text-ink">
                               {formatPercentId(row.area_pct, 1)}
                             </span>
@@ -313,14 +341,14 @@ export function MultiscaleRobustnessPanel({
               tabIndex={0}
               role="region"
               aria-label="Tabel distribusi kategori berbobot luas lintas resolusi"
-              className="overflow-x-auto rounded-md border border-ocean/12 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
+              className="overflow-x-auto rounded-md border border-ocean/10 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
             >
               <table className="w-full min-w-[680px] border-collapse text-left text-support">
                 <caption className="sr-only">
                   Tabel distribusi kategori berbobot luas untuk resolusi 150 m, 300 m, dan 600 m
                 </caption>
                 <thead>
-                  <tr className="border-b border-ocean/14 bg-cloud text-[12px] font-semibold text-ink">
+                  <tr className="border-b border-ocean/15 bg-cloud text-[12px] font-semibold text-ink">
                     <th className="px-3 py-2">Skala</th>
                     <th className="px-3 py-2">Kategori</th>
                     <th className="px-3 py-2 text-right font-mono">Luas (ha)</th>
@@ -343,7 +371,7 @@ export function MultiscaleRobustnessPanel({
                       return (
                         <tr key={`${sc}-${cat}`} className="border-b border-ocean/10">
                           <td className="px-3 py-2 font-mono font-bold text-ink">{sc} m</td>
-                          <td className="px-3 py-2 text-ink">{SCREENING_CATEGORIES[cat].labelId}</td>
+                          <td className="px-3 py-2 text-ink">{MAP_CATEGORY_LABELS_ID[cat].label}</td>
                           <td className="px-3 py-2 text-right font-mono smr-tabular">
                             {formatAreaHa(row.area_ha)}
                           </td>
@@ -364,42 +392,50 @@ export function MultiscaleRobustnessPanel({
         </div>
       </section>
 
-      {/* 3. Pairwise Agreement, Footprint Aggregation & 150m Atom Overlay Links */}
-      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="space-y-3 rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm lg:col-span-6">
-          <h3 className="text-panel font-bold text-ink">
-            Kesesuaian Berpasangan Antarresolusi ({MODEL_LABELS_ID[model].label})
-          </h3>
-          <p className="text-support text-ink-secondary">
-            Proporsi luas planar yang tetap masuk kategori sama ketika resolusi dipasangkan, plus stabilitas penuh 3 resolusi{stabilityRow ? ` (${formatPercentId(stabilityRow.stable_pct, 2)})` : ""}.
-          </p>
-          <div className="space-y-2.5">
+      {/* 3. Pairwise Agreement & Footprint Inflation with items-start */}
+      <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        <div className="space-y-4 rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6 lg:col-span-6">
+          <div className="space-y-1">
+            <h3 className="text-panel font-bold text-ink">
+              Kesesuaian Antarresolusi ({MODEL_LABELS_ID[model].label})
+            </h3>
+            <p className="text-support text-ink-secondary">
+              Proporsi luas daratan yang tetap masuk kategori sama ketika skala dipasangkan{stabilityRow ? `, dengan stabilitas penuh 3 resolusi ${formatPercentId(stabilityRow.stable_pct, 2)}` : ""}.
+            </p>
+          </div>
+          <div className="space-y-3">
             {pairwiseAllDesa.map((pw) => (
               <div
                 key={`${pw.scale_a}-${pw.scale_b}`}
-                className="flex items-center justify-between gap-3 rounded-md border border-ocean/12 bg-cloud/50 px-3.5 py-2.5"
+                className="space-y-1.5 rounded-md border border-ocean/10 bg-cloud p-3.5"
               >
-                <div>
-                  <div className="font-mono text-body font-bold text-ink">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-mono text-body font-bold text-ink">
                     {pw.scale_a} m ↔ {pw.scale_b} m
-                  </div>
-                  <div className="text-[12px] text-ink-secondary">
-                    Sama: <span className="font-mono">{formatAreaHa(pw.agreement_ha)}</span> · Berubah:{" "}
-                    <span className="font-mono">{formatAreaHa(pw.changed_ha)}</span>
-                  </div>
+                  </span>
+                  <span className="font-mono text-panel font-bold text-tidal-deep smr-tabular">
+                    {formatPercentId(pw.agreement_pct, 2)}
+                  </span>
                 </div>
-                <div className="font-mono text-panel font-bold text-tidal-deep smr-tabular">
-                  {formatPercentId(pw.agreement_pct, 2)}
+                <div className="h-2 w-full overflow-hidden rounded-full bg-ocean/10">
+                  <div
+                    className="h-full rounded-full bg-tidal"
+                    style={{ width: `${pw.agreement_pct}%` }}
+                  />
+                </div>
+                <div className="text-[12px] text-ink-secondary">
+                  Sama: <span className="font-mono">{formatAreaHa(pw.agreement_ha)}</span> · Berubah:{" "}
+                  <span className="font-mono">{formatAreaHa(pw.changed_ha)}</span>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="space-y-3 rounded-lg border border-ocean/14 bg-white p-5 shadow-glass-sm lg:col-span-6">
+        <div className="space-y-4 rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6 lg:col-span-6">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <h3 className="text-panel font-bold text-ink">
-              Efek Pembengkakan Jejak Aset &amp; Dukungan Data ({protocol})
+              Pembengkakan Jejak Lahan &amp; Dukungan Data ({protocol})
             </h3>
             <Button variant="primary" size="sm" asChild>
               <Link href={`/peta?scale=150&protocol=${protocolQuery}&overlay=1`}>
@@ -410,22 +446,22 @@ export function MultiscaleRobustnessPanel({
             </Button>
           </div>
           <p className="text-support text-ink-secondary">
-            Mengamati perubahan luas kotak terflag aset dan jumlah piksel cukup data saat protokol{" "}
-            <span className="font-mono font-semibold">{protocol}</span> diterapkan.
+            Perubahan jumlah kotak berdata cukup serta total luas unit yang ditandai untuk pemeriksaan lahan saat ukuran grid diubah pada protokol{" "}
+            <span className="font-mono font-semibold">{protocol}</span>.
           </p>
           <div
             tabIndex={0}
             role="region"
             aria-label="Tabel dukungan data dan jejak luas unit aset lintas skala"
-            className="overflow-x-auto rounded-md border border-ocean/12 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
+            className="overflow-x-auto rounded-md border border-ocean/10 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
           >
             <table className="w-full min-w-[460px] border-collapse text-left text-[13px]">
               <thead>
-                <tr className="border-b border-ocean/14 bg-cloud text-[12px] font-semibold text-ink">
+                <tr className="border-b border-ocean/15 bg-cloud text-[12px] font-semibold text-ink">
                   <th className="px-3 py-2">Skala</th>
                   <th className="px-3 py-2 text-right">Cukup Data</th>
-                  <th className="px-3 py-2 text-right">Unit Aset</th>
-                  <th className="px-3 py-2 text-right">Jejak Unit Aset (ha)</th>
+                  <th className="px-3 py-2 text-right">Unit Lahan</th>
+                  <th className="px-3 py-2 text-right">Jejak Unit (ha)</th>
                 </tr>
               </thead>
               <tbody>
