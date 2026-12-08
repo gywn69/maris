@@ -6,6 +6,7 @@ import {
   BASEMAP_MAP,
   BASEMAP_OPTIONS,
   getBasemapAuthSummary,
+  isOnlineEsriEnabled,
   type BasemapId,
 } from "@/components/map/basemap-config";
 import { cn } from "@/lib/utils";
@@ -111,8 +112,9 @@ export function BasemapGallery({
 
   const activeOption = BASEMAP_MAP[activeBasemap];
   const authSummary = getBasemapAuthSummary();
+  const onlineEsriEnabled = isOnlineEsriEnabled();
   const suppressRemoteThumbs =
-    activeBasemap === "luring" || tileStatus === "error";
+    !onlineEsriEnabled || activeBasemap === "luring" || tileStatus === "error";
 
   if (variant === "mobile") {
     return (
@@ -139,18 +141,25 @@ export function BasemapGallery({
         >
           {BASEMAP_OPTIONS.map((opt) => {
             const selected = opt.id === activeBasemap;
+            const onlineDisabled = opt.availability === "online" && !onlineEsriEnabled;
             return (
               <button
                 key={opt.id}
                 type="button"
                 role="radio"
                 aria-checked={selected}
-                onClick={() => onSelectBasemap(opt.id)}
+                aria-disabled={onlineDisabled}
+                disabled={onlineDisabled}
+                onClick={() => {
+                  if (!onlineDisabled) onSelectBasemap(opt.id);
+                }}
                 className={cn(
                   "group relative flex min-h-[108px] flex-col overflow-hidden rounded-sm border text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
-                  selected
-                    ? "border-tidal bg-tidal/5 ring-2 ring-tidal/40"
-                    : "border-ocean/15 bg-white hover:border-ocean/35"
+                  onlineDisabled
+                    ? "cursor-not-allowed border-ocean/10 bg-cloud/70 opacity-65"
+                    : selected
+                      ? "border-tidal bg-tidal/5 ring-2 ring-tidal/40"
+                      : "border-ocean/15 bg-white hover:border-ocean/35"
                 )}
               >
                 <div className="relative h-14 w-full">
@@ -163,15 +172,17 @@ export function BasemapGallery({
                       "absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-xs px-1.5 py-0.5 text-[10px] font-semibold shadow-xs",
                       opt.availability === "offline"
                         ? "bg-[#EEF7F4] text-[#195446]"
-                        : "bg-white/95 text-ink"
+                        : onlineDisabled
+                          ? "bg-[#FCF7EC] text-[#6E4E12]"
+                          : "bg-white/95 text-ink"
                     )}
                   >
-                    {opt.availability === "offline" ? (
+                    {opt.availability === "offline" || onlineDisabled ? (
                       <WifiOff className="h-2.5 w-2.5" aria-hidden="true" />
                     ) : (
                       <Wifi className="h-2.5 w-2.5 text-tidal" aria-hidden="true" />
                     )}
-                    {opt.availabilityLabel}
+                    {onlineDisabled ? "Izin tertunda" : opt.availabilityLabel}
                   </span>
                   {selected ? (
                     <span className="absolute right-1.5 top-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-tidal text-white shadow-sm">
@@ -245,18 +256,25 @@ export function BasemapGallery({
           >
             {BASEMAP_OPTIONS.map((opt) => {
               const selected = opt.id === activeBasemap;
+              const onlineDisabled = opt.availability === "online" && !onlineEsriEnabled;
               return (
                 <button
                   key={opt.id}
                   type="button"
                   role="radio"
                   aria-checked={selected}
-                  onClick={() => onSelectBasemap(opt.id)}
+                  aria-disabled={onlineDisabled}
+                  disabled={onlineDisabled}
+                  onClick={() => {
+                    if (!onlineDisabled) onSelectBasemap(opt.id);
+                  }}
                   className={cn(
                     "group flex flex-col overflow-hidden rounded-sm border text-left transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
-                    selected
-                      ? "border-tidal bg-white ring-2 ring-tidal/35"
-                      : "border-ocean/15 bg-white/90 hover:border-ocean/35"
+                    onlineDisabled
+                      ? "cursor-not-allowed border-ocean/10 bg-cloud/70 opacity-65"
+                      : selected
+                        ? "border-tidal bg-white ring-2 ring-tidal/35"
+                        : "border-ocean/15 bg-white/90 hover:border-ocean/35"
                   )}
                 >
                   <div className="relative h-14 w-full">
@@ -269,10 +287,12 @@ export function BasemapGallery({
                         "absolute left-1 top-1 rounded-xs px-1 py-0.5 text-[9.5px] font-semibold leading-none",
                         opt.availability === "offline"
                           ? "bg-[#EEF7F4] text-[#195446]"
-                          : "bg-white/90 text-ink"
+                          : onlineDisabled
+                            ? "bg-[#FCF7EC] text-[#6E4E12]"
+                            : "bg-white/90 text-ink"
                       )}
                     >
-                      {opt.availabilityLabel}
+                      {onlineDisabled ? "Izin tertunda" : opt.availabilityLabel}
                     </span>
                     {selected ? (
                       <span className="absolute right-1 top-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-tidal text-white shadow-sm">

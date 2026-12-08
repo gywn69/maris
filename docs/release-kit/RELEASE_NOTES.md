@@ -1,20 +1,22 @@
-# Release Notes — `SMR-GEOSAC2027-v1.0.0-rc.1-local`
+# Release Notes — `SMR-GEOSAC2027-v1.0.0-rc.2-local`
 
-- **Tanggal Rilis**: 7 Desember 2026
-- **Nama Rilis**: `SMR-GEOSAC2027-v1.0.0-rc.1-local`
-- **Basis Git**: Dibangun dari checkpoint Phase 7.1 `0340327` + penyempurnaan portabilitas Phase 8A & 8B
+- **Tanggal Rilis**: 8 Desember 2026
+- **Nama Rilis**: `SMR-GEOSAC2027-v1.0.0-rc.2-local` (mempertahankan RC1 `SMR-GEOSAC2027-v1.0.0-rc.1-local` dan `main` `2a4ad65` secara utuh)
+- **Basis Branch**: `feat/ui-ux-v2` (UX.4 -> UX.7 Gate B RC2)
 - **Snapshot Data Aktif**: `research-snapshot-2026-11-27-r2` (`284` berkas tervalidasi SHA-256 + manifest)
 
-## Ringkasan Kemampuan Rilis
-1. **Aplikasi WebGIS & Analitik Offline Penuh (`output: "standalone"`)**:
-   - Berjalan mandiri dari direktori portabel dengan peluncur Windows satu-klik (`START_SMR.bat` / `STOP_SMR.bat`) pada `127.0.0.1` tanpa perlu Antigravity, Python, `pnpm`, atau koneksi internet.
-   - Seluruh 7 rute UI Bahasa Indonesia (`/`, `/peta`, `/ringkasan`, `/analisis`, `/verifikasi`, `/ekonomi`, `/tentang`), 8 API *read-only*, MapLibre worker, aset logo resmi, komposit Sentinel-2 (termasuk turunan hero seluler `360×748` WebP), dan 6 font WOFF2 lokal dibundel penuh.
-2. **Integritas & Pengujian Lintas Fase**:
-   - **Stage 6D–6G Tervalidasi**: `TB_300_980_33197` direkonsiliasi lintas artefak (`P1_ASSET_DISAGREEMENT`, `R22`, `atlas_06.png`); seluruh `243` skenario (`S001–S243`) tervalidasi; kalkulator bruto padi (`Rp204.453.140,92`) serta status `null`/`HOLD` diverifikasi.
-   - **Perbaikan Kinerja & Tata Letak Phase 7.1**: CLS cold desktop `/ekonomi` diturunkan dari `0,3` menjadi **`0,0000`**; seluruh 7 rute desktop mencatat **`CLS <= 0,0025`**; pemuatan `/analisis` skenario menggunakan endpoint ringkas `?summary_only=1` (`14,8 ms` DOM+paint); paralelisme scroll landing bebas re-render React.
-3. **Paket Demonstrasi Phase 8B**:
-   - Disertai `DEMO_RUNBOOK.md` (format `60 detik`, `3 menit`, `5 menit`), `SCIENTIFIC_EVIDENCE_MATRIX.md`, `TECHNICAL_ARCHITECTURE.md`, `KNOWN_LIMITATIONS.md`, `TROUBLESHOOTING.md`, `THIRD_PARTY_NOTICES.md`, dan folder cadangan visual offline `release-review/`.
+## Ringkasan Pembaruan V2 pada RC2
+1. **Pengalaman Spasial WebGIS V2 (`/peta`, UX.4 + UX.7)**:
+   - Tata letak peta-penuh (*Coastal Glass*), rel kiri ringkas yang dapat dilipat, inspektor kanan *on-demand*, bilah perbandingan sinkron (`136 / 756` SMR vs CGMD, `148 / 756` GMW vs CGMD, *swipe* & berdampingan), serta *mobile snap sheet* aksesibel dengan tampilan ID unit utuh (`V-03`).
+   - **Peta Dasar Luring Regional PMTiles (`teluk-pakedai.pmtiles`, `z0–14`)**: Aktif sebagai bawaan terkontrol pada RC2 (`Luring lokal`), melayani ubin vektor via HTTP Range lokal tanpa permintaan internet eksternal. Layanan ubin Esri daring dinonaktifkan sementara pada RC2 hingga izin layanan spesifik & autentikasi terkonfirmasi (`FC-2` & pengamanan rilis).
+   - **Konsistensi Model-Skenario (`FC-1`)**: Spanduk skenario (`S118`, dll.) melaporkan perubahan unit khusus untuk model aktif sekaligus membandingkan SMR tanpa mencampuradukkan hasil model, dan ekspor CSV skenario menyertakan label kategori Bahasa Indonesia.
+2. **Beranda Editorial & Rute Analitik V2 (`/`, `/ringkasan`, `/analisis`, `/ekonomi`, `/tentang`, UX.5 + V-01/V-02)**:
+   - Navigasi terpadu di seluruh 7 rute (`V-01`), narasi pesisir 5 adegan di `/`, header Bahasa Indonesia alami bebas kode tahap mentah (`V-02`), kalkulator bruto bersyarat Stage 6G (`Rp204.453.140,92`, `k=0 -> null`), dan pemisahan tegas statistik unit vs luas.
+3. **Ruang Investigasi Bukti 4-Citra & Tur Panduan V2 (`/verifikasi` & Guided Tour V2, UX.6 + V-04)**:
+   - Pemisahan tegas `28` prioritas aset vs `44` audit visual vs `11` lembar atlas PNG asli, pemotongan CSS non-destruktif terverifikasi untuk seluruh `176` panel (`44 × 4` Sentinel-2 2025/2026 RGB & NIR-R-G) dengan lightbox zoom `1×–3×`, kontrol mobile `>=44px` (`V-04`), pemisahan median Stage 6E.5 vs mean Stage 6D, serta kontinuitas mode luring lintas rute.
+4. **Pengamanan Rilis, CLS Seluler, & Dokumentasi**:
+   - Rute prototipe UX.3 dinonaktifkan (`404`) pada build produksi RC2; pemeriksaan CLS beranda seluler (`390×844`) pada build produksi RC2 mencatat **`CLS = 0,0000`** (`0` permintaan eksternal); berkas lisensi basemap ODbL 1.0 & BSD-3-Clause (`LICENSE-BASEMAP.md`) serta kit demonstrasi mutakhir dibundel lengkap.
 
 ## Catatan Pengawasan & Blokir Publikasi
-- Paket ini ditujukan **eksklusif untuk demonstrasi lokal / penjurian GEOSAC 2027** dan **TIDAK boleh dipublikasikan secara daring** sebelum izin redistribusi vektor BIG/RBI dan kliring orisinalitas GEOSAC 2027 diterbitkan.
-- Validasi lapangan serta otorisasi intervensi tetap **`HOLD`** (`792 / 792 NOT_AUTHORIZED`).
+- Paket ini ditujukan **eksklusif untuk demonstrasi lokal / penjurian GEOSAC 2027** dan **TIDAK boleh dipublikasikan secara daring** sebelum izin redistribusi vektor BIG/RBI, izin penyedia peta terkait, dan kliring orisinalitas GEOSAC 2027 diterbitkan.
+- Validasi lapangan serta otorisasi intervensi tetap **`HOLD`** (`792 / 792 NOT_AUTHORIZED`). Portabilitas fisik di perangkat Windows kedua berstatus **BELUM DIUJI (`UNTESTED`)**.

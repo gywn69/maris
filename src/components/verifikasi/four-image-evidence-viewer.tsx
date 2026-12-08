@@ -4,7 +4,6 @@ import * as React from "react";
 import { Eye, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import {
   ATLAS_PANEL_META,
   computeCssCropStyle,
@@ -107,7 +106,7 @@ export function FourImageEvidenceViewer({
       data-testid="four-image-evidence-viewer"
       className="space-y-3 rounded-md border border-ocean/[0.12] bg-cloud p-3.5 sm:p-4"
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-support font-bold text-ink">
             Perbandingan 4 Citra Sentinel-2 10 m ({reviewId} · Atlas #{atlasPage})
@@ -117,18 +116,52 @@ export function FourImageEvidenceViewer({
           </p>
         </div>
 
-        <Button type="button" variant="outline" size="sm" onClick={onOpenFullAtlas}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={onOpenFullAtlas}
+          className="min-h-[44px] w-full sm:w-auto"
+        >
           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Buka Lembar Atlas Penuh</span>
         </Button>
       </div>
 
-      <SegmentedControl
-        label="Pilih kombinasi band dan tahun citra"
-        value={bandFilter}
-        onValueChange={setBandFilter}
-        options={VIEW_MODE_OPTIONS}
-      />
+      <div className="space-y-1.5">
+        <span
+          id="band-mode-group-label"
+          className="block text-[12px] font-semibold text-ink-secondary"
+        >
+          Pilih kombinasi band dan tahun citra
+        </span>
+        <div
+          role="radiogroup"
+          aria-labelledby="band-mode-group-label"
+          className="grid grid-cols-1 gap-1.5 rounded-md border border-ocean/14 bg-white/75 p-1.5 sm:inline-flex sm:flex-wrap sm:items-center sm:gap-1"
+        >
+          {VIEW_MODE_OPTIONS.map((opt) => {
+            const active = opt.value === bandFilter;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => setBandFilter(opt.value)}
+                className={cn(
+                  "flex min-h-[44px] w-full items-center justify-center rounded-sm px-3.5 py-2 text-support font-semibold transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal sm:w-auto",
+                  active
+                    ? "bg-tidal text-white shadow-sm"
+                    : "text-ink-secondary hover:bg-ocean/10 hover:text-ink"
+                )}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Paired 2-column responsive comparison grid */}
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
@@ -162,9 +195,9 @@ export function FourImageEvidenceViewer({
                   type="button"
                   onClick={() => openPanelZoom(panelKey)}
                   aria-label={`Perbesar citra ${meta.labelId} untuk ${unitId}`}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-xs text-tidal-deep hover:bg-cloud focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
+                  className="inline-flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-xs text-tidal-deep hover:bg-cloud focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
                 >
-                  <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Maximize2 className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 

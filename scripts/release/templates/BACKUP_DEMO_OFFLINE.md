@@ -1,16 +1,10 @@
-# Backup Offline Demonstration (Zero-Server Fallback)
+# Backup Offline Demonstration (Zero-Server Fallback — RC2)
 
-Gunakan berkas dalam folder **`release-review/`** ini jika perangkat presentasi tidak memiliki Node.js `>= 22` atau terjadi kendala grafis di lokasi demonstrasi. Seluruh bukti berasal langsung dari verifikasi resmi Phase 7.1 (`0340327`).
+Gunakan berkas dalam folder **`release-review/`** ini jika perangkat presentasi tidak memiliki Node.js `>= 22` atau terjadi kendala grafis di lokasi demonstrasi. Seluruh bukti berasal dari verifikasi rilis lokal **`SMR-GEOSAC2027-v1.0.0-rc.2-local`**.
 
-1. **Video Demonstrasi Alur Lengkap (`914.983` B)**:
-   - Buka **`phase7_1_demo_hardened.webm`** menggunakan Chrome, Edge, atau pemutar media VLC untuk menampilkan alur nyala asli: Beranda -> Ringkasan -> Analisis Spasial -> Sensitivitas `S118` -> Peta Interaktif + `TB_300_980_33197` -> Panduan -> Register Verifikasi & Atlas.
-2. **Ringkasan Visual & Perbandingan Sebelum/Sesudah (`13` ubin)**:
-   - Tampilkan **`phase7_1_contact_sheet.png`** sebagai peta visual seluruh antarmuka (Desktop `1440×900` dan Seluler `390×844`).
-   - Tunjukkan **`phase7_1_ekonomi_before_after.png`** untuk bukti audit kualitas visual (`/ekonomi` cold CLS `0,0000`).
-3. **Tangkapan LayarResolusi Penuh Utama**:
-   - `phase7_1_landing_1440x900.png` & `phase7_1_landing_390x844.png`
-   - `phase7_1_peta_1440x900.png` & `phase7_1_peta_390x844.png`
-   - `phase7_1_scenario_s118_1440x900.png` & `phase7_1_tour_1440x900.png`
-   - `phase7_1_ekonomi_after_1440x900.png` & `phase7_1_ekonomi_390x844.png`
-4. **Panduan Narasi & Angka Kanonis**:
+1. **Video Demonstrasi Terpadu RC2**:
+   - Buka **`ux7_rc2_walkthrough.webm`** menggunakan Chrome, Edge, atau pemutar media VLC untuk menampilkan alur produksi terverifikasi tanpa jaringan eksternal: Beranda (`/`) -> Peta PMTiles Lokal (`/peta`) + `TB_300_980_33197` -> Perbandingan Model -> Analisis Sensitivitas `S118` -> Ekonomi Stage 6G -> Ruang Verifikasi 4-Citra (`/verifikasi`).
+2. **Ringkasan Visual Contact Sheet RC2**:
+   - Tampilkan **`ux7_rc2_contact_sheet.png`** bersama **`09_contact_sheet_ux4.png`**, **`12-ux5-contact-sheet.png`**, dan **`09-ux6-contact-sheet.png`** sebagai peta visual lengkap antarmuka V2 desktop (`1440×900`) dan seluler (`390×844`).
+3. **Panduan Narasi & Angka Kanonis**:
    - Ikuti urutan A–F pada **`DEMO_RUNBOOK.md`** serta rujuk angka terverifikasi pada **`SCIENTIFIC_EVIDENCE_MATRIX.md`**.

@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Compass, Eye, List, Map as MapIcon } from "lucide-react";
+import { UNIFIED_NAV_ITEMS } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
 export interface MapTopBarProps {
@@ -16,16 +17,6 @@ export interface MapTopBarProps {
   onStartTour: () => void;
   tourTriggerRef?: React.RefObject<HTMLButtonElement | null>;
 }
-
-const TOP_NAV_LINKS = [
-  { href: "/", label: "Beranda", active: false },
-  { href: "/peta", label: "Peta", active: true },
-  { href: "/ringkasan", label: "Ringkasan", active: false },
-  { href: "/analisis", label: "Analisis", active: false },
-  { href: "/ekonomi", label: "Ekonomi", active: false },
-  { href: "/verifikasi", label: "Verifikasi", active: false },
-  { href: "/tentang", label: "Tentang", active: false },
-] as const;
 
 export function MapTopBar({
   datasetVersion,
@@ -54,11 +45,11 @@ export function MapTopBar({
             height={30}
             className="h-[30px] w-[25px] shrink-0 object-contain"
           />
-          <div className="leading-tight">
-            <span className="text-[14px] font-bold tracking-tight text-ink">
+          <div className="flex items-baseline gap-1.5 leading-tight">
+            <span className="font-sans text-[14px] font-bold tracking-tight text-ink">
               SMR
             </span>
-            <span className="ml-1.5 hidden text-[12px] font-medium text-ink-secondary xl:inline">
+            <span className="hidden text-[12px] font-medium text-ink-secondary xl:inline">
               Teluk Pakedai
             </span>
           </div>
@@ -67,27 +58,30 @@ export function MapTopBar({
         <span className="h-4 w-px shrink-0 bg-ocean/15" aria-hidden="true" />
 
         <nav aria-label="Navigasi utama SMR" className="flex items-center gap-0.5">
-          {TOP_NAV_LINKS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              prefetch={false}
-              aria-current={item.active ? "page" : undefined}
-              className={cn(
-                "inline-flex min-h-[36px] items-center rounded-sm px-2.5 py-1 text-[13px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
-                item.active
-                  ? "bg-tidal text-white"
-                  : "text-ink-secondary hover:bg-ocean/10 hover:text-ink"
-              )}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {UNIFIED_NAV_ITEMS.map((item) => {
+            const isActive = item.href === "/peta";
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                prefetch={false}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "relative inline-flex min-h-[36px] items-center rounded-sm px-2.5 py-1 text-[13px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                  isActive
+                    ? "bg-tidal/10 text-tidal-deep after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-[2px] after:rounded-full after:bg-tidal"
+                    : "text-ink-secondary hover:bg-ocean/10 hover:text-ink"
+                )}
+              >
+                {item.shortLabel ?? item.label}
+              </Link>
+            );
+          })}
         </nav>
       </div>
 
       <div className="relative flex shrink-0 items-center gap-2">
-        <span className="hidden text-[12px] font-medium text-ink-secondary xl:inline-block">
+        <span className="hidden text-[12px] font-medium text-ink-secondary 2xl:inline-block">
           Validasi independen: Tunda (HOLD)
         </span>
 

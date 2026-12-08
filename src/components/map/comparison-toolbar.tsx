@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Columns2, Sparkles, X } from "lucide-react";
-import type { BasemapId } from "@/components/map/basemap-config";
+import { isOnlineEsriEnabled, type BasemapId } from "@/components/map/basemap-config";
 import { Select } from "@/components/ui/select";
 import { formatNumberId } from "@/lib/formatters";
 import {
@@ -43,7 +43,9 @@ export function ComparisonToolbar({
   isMobile,
 }: ComparisonToolbarProps) {
   const showLightGrayHint =
-    activeBasemap !== "terang" && activeBasemap !== "luring";
+    isOnlineEsriEnabled() &&
+    activeBasemap !== "terang" &&
+    activeBasemap !== "luring";
 
   return (
     <div

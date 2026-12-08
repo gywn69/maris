@@ -27,7 +27,7 @@ sys.path.insert(0, str(ETL_DIR))
 from generate_mobile_hero_derivative import verify_derivative  # noqa: E402
 from prepare_active_snapshot_dist import stage_active_snapshot  # noqa: E402
 
-DEFAULT_RELEASE_NAME = "SMR-GEOSAC2027-v1.0.0-rc.1-local"
+DEFAULT_RELEASE_NAME = "SMR-GEOSAC2027-v1.0.0-rc.2-local"
 
 
 def win_long(path: Path) -> str:
@@ -146,6 +146,24 @@ def verify_release_hygiene(release_dir: Path, active_version: str) -> dict[str, 
     if not worker_body.is_file():
         raise FileNotFoundError(f"Missing prerendered MapLibre worker body: {worker_body}")
 
+    pmtiles_pkg = app_dir / "node_modules" / "pmtiles" / "package.json"
+    if not pmtiles_pkg.is_file():
+        raise FileNotFoundError(f"Missing production runtime pmtiles package: {pmtiles_pkg}")
+
+    basemap_dir = app_dir / "public" / "basemap"
+    pmtiles_file = basemap_dir / "teluk-pakedai.pmtiles"
+    basemap_manifest_file = basemap_dir / "manifest.json"
+    basemap_license_file = basemap_dir / "LICENSE-BASEMAP.md"
+    for req_file in (pmtiles_file, basemap_manifest_file, basemap_license_file):
+        if not req_file.is_file():
+            raise FileNotFoundError(f"Missing local basemap asset: {req_file}")
+    basemap_manifest = json.loads(basemap_manifest_file.read_text(encoding="utf-8"))
+    pmtiles_sha = sha256_file(pmtiles_file)
+    if pmtiles_sha != basemap_manifest.get("sha256"):
+        raise AssertionError(
+            f"Basemap PMTiles SHA-256 mismatch: expected {basemap_manifest.get('sha256')}, got {pmtiles_sha}"
+        )
+
     snap_dir = app_dir / "public" / "datasets" / active_version
     snap_manifest = json.loads((snap_dir / "dataset_manifest.json").read_text(encoding="utf-8"))
     gen_files = snap_manifest["generated_files"]
@@ -169,6 +187,8 @@ def verify_release_hygiene(release_dir: Path, active_version: str) -> dict[str, 
         "file_entries": file_entries,
         "dataset_files_verified": len(gen_files),
         "maplibre_worker_bytes": worker_body.stat().st_size,
+        "basemap_pmtiles_bytes": pmtiles_file.stat().st_size,
+        "basemap_pmtiles_sha256": pmtiles_sha,
         "symlinks_count": 0,
     }
 
@@ -202,6 +222,7 @@ def build_release(output_dir: Path, release_name: str) -> dict[str, object]:
     prod_pkg_count = stage_prod_node_modules(app_dir)
 
     pub_dir = app_dir / "public"
+    shutil.copytree(ROOT / "public" / "basemap", pub_dir / "basemap")
     shutil.copytree(ROOT / "public" / "brand", pub_dir / "brand")
     shutil.copytree(ROOT / "public" / "fonts", pub_dir / "fonts")
     shutil.copytree(ROOT / "public" / "imagery", pub_dir / "imagery")
@@ -222,24 +243,30 @@ def build_release(output_dir: Path, release_name: str) -> dict[str, object]:
 
     rev_out = output_dir / "release-review"
     rev_out.mkdir(parents=True, exist_ok=True)
-    p71_dir = ROOT / "review-screenshots" / "phase7.1"
-    review_assets = (
-        "phase7_1_contact_sheet.png",
-        "phase7_1_ekonomi_before_after.png",
-        "phase7_1_demo_hardened.webm",
-        "phase7_1_landing_1440x900.png",
-        "phase7_1_landing_390x844.png",
-        "phase7_1_peta_1440x900.png",
-        "phase7_1_peta_390x844.png",
-        "phase7_1_scenario_s118_1440x900.png",
-        "phase7_1_tour_1440x900.png",
-        "phase7_1_ekonomi_after_1440x900.png",
+    ux7_dir = ROOT / "review-screenshots" / "ux7"
+    ux7_assets = (
+        "ux7_rc2_contact_sheet.png",
+        "ux7_rc2_walkthrough.webm",
+        "01-rc2-landing-mobile-390.png",
+        "02-rc2-peta-pmtiles-1440.png",
+        "03-rc2-peta-mobile-390.png",
+        "04-rc2-verifikasi-1440.png",
+        "05-rc2-verifikasi-mobile-390.png",
+        "06-rc2-landing-1440.png",
     )
-    for fname in review_assets:
-        src_asset = p71_dir / fname
+    for fname in ux7_assets:
+        src_asset = ux7_dir / fname
         if not src_asset.is_file():
-            raise FileNotFoundError(f"Missing Phase 7.1 visual artifact: {src_asset}")
+            raise FileNotFoundError(f"Missing UX.7 RC2 visual artifact: {src_asset}")
         shutil.copy2(src_asset, rev_out / fname)
+    reused_sheets = (
+        ROOT / "review-screenshots" / "ux4" / "09_contact_sheet_ux4.png",
+        ROOT / "review-screenshots" / "ux5" / "12-ux5-contact-sheet.png",
+        ROOT / "review-screenshots" / "ux6" / "09-ux6-contact-sheet.png",
+    )
+    for sheet in reused_sheets:
+        if sheet.is_file():
+            shutil.copy2(sheet, rev_out / sheet.name)
     shutil.copy2(docs_out / "SCIENTIFIC_EVIDENCE_MATRIX.md", rev_out / "SCIENTIFIC_EVIDENCE_MATRIX.md")
     shutil.copy2(docs_out / "DEMO_RUNBOOK.md", rev_out / "DEMO_RUNBOOK.md")
     shutil.copy2(tmpl_dir / "BACKUP_DEMO_OFFLINE.md", rev_out / "BACKUP_DEMO_OFFLINE.md")
@@ -271,6 +298,14 @@ def build_release(output_dir: Path, release_name: str) -> dict[str, object]:
             "dimensions": hero_check["dimensions"],
             "sha256": hero_check["output_sha256"],
         },
+        "basemap_pmtiles": {
+            "path": "app/public/basemap/teluk-pakedai.pmtiles",
+            "bytes": hygiene["basemap_pmtiles_bytes"],
+            "sha256": hygiene["basemap_pmtiles_sha256"],
+            "license": "OpenStreetMap ODbL 1.0 + Protomaps BSD-3-Clause",
+        },
+        "esri_online_basemaps": "DISABLED_IN_RC2_CONTROLLED_RELEASE",
+        "prototype_routes": "DISABLED_404_IN_RC2",
         "maplibre_worker_bytes": hygiene["maplibre_worker_bytes"],
         "symlinks_count": hygiene["symlinks_count"],
         "cross_device_physical_test": "UNTESTED_SINGLE_HOST_ONLY",

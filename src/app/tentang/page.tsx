@@ -63,13 +63,13 @@ export default async function TentangPage() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-support">
-                <span className="font-mono font-semibold text-tidal-deep">
-                  Aturan 6E-v0.1-screening · Kecamatan Teluk Pakedai
+                <span className="font-bold uppercase tracking-wide text-tidal-deep">
+                  Metodologi &amp; Keterbukaan Ilmiah · Kecamatan Teluk Pakedai
                 </span>
                 <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
                   |
                 </span>
-                <EvidenceStatus tone="hold" label="Validasi Tematik Lapangan: HOLD" />
+                <EvidenceStatus tone="hold" label="Validasi lapangan independen: Tunda" />
               </div>
               <h1 className="text-page font-bold text-ink sm:text-[32px]">
                 Tentang SMR, Metodologi &amp; Batasan Ilmiah
@@ -123,7 +123,7 @@ export default async function TentangPage() {
                 <div className="pt-3.5">
                   <h3 className="font-bold text-ink">3. Pemisahan ukuran &amp; alur verifikasi</h3>
                   <p className="mt-1">
-                    Luas unit daratan dihitung planar pada <span className="font-mono text-ink">EPSG:32749</span>, sementara irisan piksel 30 m dicatat sebagai hektar nominal. Ketiadaan data atau nilai moneter disimpan sebagai <span className="font-mono text-ink">null</span> (bukan nol). Unit prioritas berlanjut ke tinjauan bukti visual sebelum survei lapangan dilakukan.
+                    Luas unit daratan dihitung planar pada <span className="font-mono text-ink">EPSG:32749</span> menggunakan aturan skrining <span className="font-mono text-ink">6E-v0.1-screening</span>, sementara irisan piksel 30 m dicatat sebagai hektar nominal. Ketiadaan data atau nilai moneter disimpan sebagai <span className="font-mono text-ink">null</span> (bukan nol). Unit prioritas berlanjut ke tinjauan bukti visual sebelum survei lapangan dilakukan.
                   </p>
                 </div>
               </div>

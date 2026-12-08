@@ -16,6 +16,7 @@ interface MobileSnapSheetProps {
   snap: SheetSnap;
   onSnapChange: (snap: SheetSnap) => void;
   title: string;
+  unitId?: string | null;
   subtitle?: string;
   onCloseAction?: () => void;
   children: React.ReactNode;
@@ -25,6 +26,7 @@ export function MobileSnapSheet({
   snap,
   onSnapChange,
   title,
+  unitId,
   subtitle,
   onCloseAction,
   children,
@@ -124,8 +126,13 @@ export function MobileSnapSheet({
             <div className="truncate text-[14px] font-bold leading-tight text-ink">
               {title}
             </div>
+            {unitId ? (
+              <div className="mt-0.5 break-all font-mono text-[12px] font-semibold leading-snug text-tidal-deep">
+                {unitId}
+              </div>
+            ) : null}
             {subtitle ? (
-              <div className="truncate text-[12px] text-ink-secondary">{subtitle}</div>
+              <div className="mt-0.5 truncate text-[12px] text-ink-secondary">{subtitle}</div>
             ) : null}
           </div>
 

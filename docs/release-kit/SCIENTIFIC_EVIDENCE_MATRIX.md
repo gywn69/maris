@@ -25,14 +25,14 @@ Seluruh angka di bawah diverifikasi langsung terhadap `public/datasets/research-
 ## 3. Sensitivitas Ambang & Ketahanan Multiskala (Stage 6F.2 & 6F.3)
 - **Eksperimen 243 Skenario (`S001–S243`)**: `81` kombinasi efektif (`coverage` 70%/80%/90% inert pada data teramati); `972` baris ringkasan lintas 4 cakupan (`ALL`, `BASE_ADEQUATE 756`, `FIXED_ADEQUATE 733`, `SCENARIO_ADEQUATE`).
 - **Stabilitas Parameter (`FIXED_ADEQUATE: 733` unit, `6.145,942836 ha`)**: **`637` unit (`86,903138%`)** invarians lintas 243 skenario (**`5.373,227432 ha` / `87,427228%`**); **`28 / 28`** unit aset baseline tetap invarians.
-- **Skenario Uji Kunci**: `S121` = baseline (`0` berubah); `S118` (`agreement=60%`) = **`47` unit `SMR23` berubah** (`372,78 ha`).
+- **Skenario Uji Kunci**: `S121` = baseline (`0` berubah); `S118` (`agreement=60%`) = **`47` unit `SMR23` berubah** (`372,78 ha`), sementara `GMW23 = 0` dan `CGMD23 = 0` unit berubah karena parameter kesepakatan antarmodel hanya memengaruhi `SMR`.
 - **Ketahanan Multiskala (`150 / 300 / 600 m`)**: Stabilitas luas absolut bersama = **`69,830321%`** (`4.278,911729 ha` stabil dari `6.127,584222 ha`); relatif bersama = **`69,641198%`** (`4.285,013207 ha` dari `6.152,986105 ha`).
 
 ## 4. Unit Demonstrasi Kanonis & Audit Visual (Stage 6E.5)
 - **Unit Kanonis**: `TB_300_980_33197` (`Tanjung Bunga`, `9,0 ha` terpotong, Review **`R22`**, Atlas hal. **`6`**).
 - **Kelas Model**: `GMW23 = ASSET_REVIEW`, `CGMD23 = WEAK_REVIEW`, `SMR23 = ASSET_REVIEW`, Prioritas = `P1_ASSET_DISAGREEMENT`.
 - **Bukti Lapisan**: `mang_gmw23_ha = 0,09` (nominal), `mang_cgmd23_ha = 0,00`, `perkebunan_rbi_ha = 8,967285 ha`, `perkebunan_rbi_mang_conflict23_ha = 0,09`, `mangrove_valid30_px = 100 / 100`.
-- **Perbedaan Definisi NDVI**: Audit visual Stage 6E.5 memakai **median** komposit (`0,820323 -> 0,553324`, selisih `-0,267000`); Stage 6D memakai **rata-rata** tingkat unit (`ndvi_mean26 = 0,568341`, `ndvi_delta_mean = -0,152810`).
+- **Perbedaan Definisi NDVI & Pemetaan 176 Panel Atlas**: Audit visual Stage 6E.5 memakai **median** komposit (`0,820323 -> 0,553324`, selisih `-0,267000`); Stage 6D memakai **rata-rata** tingkat unit (`ndvi_mean26 = 0,568341`, `ndvi_delta_mean = -0,152810`). Seluruh `44` catatan `R01–R44` pada `11` lembar PNG (`1375×1175`) lolos verifikasi programatik `176 / 176` panel potong non-destruktif (2025 RGB, 2026 RGB, 2025 NIR-R-G, 2026 NIR-R-G).
 
 ## 5. Konteks Ekonomi Bersyarat (Stage 6G)
 - **LBS Terpetakan (`BIG`)**: `231,218842 ha` total (`100%` di Tanjung Bunga; Kuala Karang = `0 ha` -> **`null`**).

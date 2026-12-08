@@ -496,11 +496,16 @@ export function VerifikasiView({
       <section className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2 text-support">
-              <EvidenceStatus tone="pending" label="Verifikasi Independen: PENDING" />
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-support">
+              <span className="font-bold uppercase tracking-wide text-tidal-deep">
+                Prioritas Verifikasi Lapangan · Dua Desa Pilot
+              </span>
+              <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
+                |
+              </span>
               <EvidenceStatus
-                tone="not_authorized"
-                label="Otorisasi Intervensi: NOT_AUTHORIZED (792/792)"
+                tone="pending"
+                label="Validasi lapangan: Tunda (0/792 disetujui)"
               />
             </div>
             <h1 className="text-page font-bold text-ink sm:text-[32px]">
@@ -569,7 +574,9 @@ export function VerifikasiView({
               0 / 792 unit
             </dd>
             <p className="mt-0.5 text-[12px] text-ink-secondary">
-              Seluruh lokasi berstatus independen PENDING dan HOLD.
+              Status teknis: verifikasi independen{" "}
+              <span className="font-mono text-ink">PENDING</span> &amp; otorisasi{" "}
+              <span className="font-mono text-ink">NOT_AUTHORIZED</span> (tunda intervensi).
             </p>
           </div>
         </dl>

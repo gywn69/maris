@@ -206,14 +206,14 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-support">
               <span className="font-bold uppercase tracking-wide text-tidal-deep">
-                Konteks Ekonomi Sawah (Stage 6G) · Tanjung Bunga &amp; Kuala Karang
+                Konteks Ekonomi Sawah Pesisir · Tanjung Bunga &amp; Kuala Karang
               </span>
               <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
                 |
               </span>
               <EvidenceStatus
                 tone="hold"
-                label="Pendapatan Bersih, NPV, BCR & Kerugian Dihindari: HOLD (null)"
+                label="Pendapatan bersih, NPV, BCR & kerugian dihindari: Tunda (data belum tersedia)"
               />
             </div>
             <h1 className="text-page font-bold text-ink sm:text-[32px]">

@@ -197,3 +197,8 @@ export const MAIN_NAV_ITEMS: readonly NavItemConfig[] = [
   { href: "/verifikasi", label: "Prioritas Verifikasi", shortLabel: "Verifikasi", priority: "P0" },
   { href: "/tentang", label: "Tentang SMR", shortLabel: "Tentang", priority: "P0" },
 ] as const;
+
+export const UNIFIED_NAV_ITEMS: readonly NavItemConfig[] = [
+  { href: "/", label: "Beranda", shortLabel: "Beranda", priority: "P0" },
+  ...MAIN_NAV_ITEMS,
+] as const;

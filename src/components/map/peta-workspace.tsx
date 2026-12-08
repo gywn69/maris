@@ -60,7 +60,7 @@ import {
   type MapWorkspaceState,
 } from "@/lib/geo/workspace-state";
 import {
-  MAIN_NAV_ITEMS,
+  UNIFIED_NAV_ITEMS,
   MODEL_LABELS_ID,
   type ProtocolType,
   type ScaleMeters,
@@ -1171,8 +1171,8 @@ export function PetaWorkspace({
   const mobileSheetTitle =
     mobileSheetMode === "location" && state.unit
       ? unitDetail
-        ? `Desa ${String(unitDetail.desa ?? "")} · ${state.unit}`
-        : `Detail ${state.unit}`
+        ? `Desa ${String(unitDetail.desa ?? "")}`
+        : "Detail Lokasi Terpilih"
       : mobileSheetMode === "layers"
         ? "Lapisan & legenda"
         : mobileSheetMode === "basemap"
@@ -1181,9 +1181,12 @@ export function PetaWorkspace({
             ? "Model, skala & unduhan"
             : `Teluk Pakedai · Skala ${state.scale} m`;
 
+  const mobileSheetUnitId =
+    mobileSheetMode === "location" && state.unit ? state.unit : null;
+
   const mobileSheetSubtitle =
     mobileSheetMode === "location" && unitDetail
-      ? `${MAP_CATEGORY_LABELS_ID[String(unitDetail[state.model] ?? "NO_SIGNAL") as ScreeningCategory]?.label ?? ""} · ${formatAreaHa(Number(unitDetail.area_ha ?? 0))}`
+      ? `${MAP_CATEGORY_LABELS_ID[String(unitDetail[state.model] ?? "NO_SIGNAL") as ScreeningCategory]?.label ?? ""} · ${formatAreaHa(Number(unitDetail.area_ha ?? 0))} · Skala ${state.scale} m`
       : unitsLoading
         ? `Memuat unit skala ${state.scale} m...`
         : `${SHORT_MODEL_LABELS[state.model]} · ${formatNumberId(derivedStats.villageUnitCount)} unit`;
@@ -1782,29 +1785,26 @@ export function PetaWorkspace({
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
-              <nav aria-label="Navigasi seluler SMR" className="grid grid-cols-2 gap-1.5">
-                <Link
-                  href="/"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex min-h-[44px] items-center rounded-sm bg-cloud/90 px-3 text-[13px] font-semibold text-ink"
-                >
-                  Beranda
-                </Link>
-                {MAIN_NAV_ITEMS.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={cn(
-                      "flex min-h-[44px] items-center rounded-sm px-3 text-[13px] font-semibold",
-                      item.href === "/peta"
-                        ? "bg-tidal text-white"
-                        : "bg-cloud/90 text-ink"
-                    )}
-                  >
-                    {item.shortLabel ?? item.label}
-                  </Link>
-                ))}
+              <nav aria-label="Navigasi seluler SMR" className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                {UNIFIED_NAV_ITEMS.map((item) => {
+                  const isActive = item.href === "/peta";
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={isActive ? "page" : undefined}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={cn(
+                        "flex min-h-[44px] items-center rounded-sm px-3.5 py-2 text-[13px] font-semibold transition-colors",
+                        isActive
+                          ? "bg-tidal text-white"
+                          : "bg-cloud text-ink hover:bg-mist/40"
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
               </nav>
               <div className="flex flex-wrap gap-2 border-t border-ocean/10 pt-2.5">
                 <button
@@ -1891,6 +1891,7 @@ export function PetaWorkspace({
               snap={sheetSnap}
               onSnapChange={setSheetSnap}
               title={mobileSheetTitle}
+              unitId={mobileSheetUnitId}
               subtitle={mobileSheetSubtitle}
               onCloseAction={
                 mobileSheetMode === "location" && state.unit

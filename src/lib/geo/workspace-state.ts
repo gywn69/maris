@@ -182,11 +182,16 @@ export function parseWorkspaceSearchParams(
 
   const rawBasemap = getParam("basemap");
   const rawOffline = getParam("offline");
-  const basemap: BasemapId = isValidBasemapId(rawBasemap)
-    ? rawBasemap
-    : rawOffline === "1"
+  const onlineBasemapsLocked =
+    process.env.NEXT_PUBLIC_SMR_DISABLE_ONLINE_BASEMAPS === "1";
+  const basemap: BasemapId =
+    onlineBasemapsLocked
       ? "luring"
-      : getDefaultBasemapId();
+      : isValidBasemapId(rawBasemap)
+        ? rawBasemap
+        : rawOffline === "1"
+          ? "luring"
+          : getDefaultBasemapId();
 
   const rawImagery = getParam("imagery");
   const imagery: ImageryLayerKey = isValidImageryKey(rawImagery)

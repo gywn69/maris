@@ -33,15 +33,30 @@ export function getArcGisApiKey(): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
+/**
+ * Online Esri basemaps are disabled unless BOTH an ArcGIS token AND explicit
+ * service-permission confirmation (`NEXT_PUBLIC_SMR_ENABLE_ESRI_ONLINE=1`) are set,
+ * and neither offline-default nor release-lockdown flags disable online providers.
+ */
+export function isOnlineEsriEnabled(): boolean {
+  if (
+    process.env.NEXT_PUBLIC_SMR_DISABLE_ONLINE_BASEMAPS === "1" ||
+    process.env.NEXT_PUBLIC_SMR_OFFLINE_DEFAULT === "1"
+  ) {
+    return false;
+  }
+  return (
+    Boolean(getArcGisApiKey()) &&
+    process.env.NEXT_PUBLIC_SMR_ENABLE_ESRI_ONLINE === "1"
+  );
+}
+
 export function hasAuthorizedEsriBasemap(): boolean {
-  return Boolean(getArcGisApiKey());
+  return isOnlineEsriEnabled();
 }
 
 export function getDefaultBasemapId(): BasemapId {
-  if (process.env.NEXT_PUBLIC_SMR_OFFLINE_DEFAULT === "1") {
-    return "luring";
-  }
-  return hasAuthorizedEsriBasemap() ? "satelit" : "luring";
+  return isOnlineEsriEnabled() ? "satelit" : "luring";
 }
 
 export function withArcGisToken(url: string): string {
@@ -207,16 +222,19 @@ export function isValidBasemapId(value: string | null | undefined): value is Bas
 
 export function getBasemapAuthSummary(): {
   hasArcGisApiKey: boolean;
+  onlineEsriEnabled: boolean;
   badgeLabel: string;
   noteId: string;
 } {
   const hasKey = Boolean(getArcGisApiKey());
+  const onlineEnabled = isOnlineEsriEnabled();
   return {
     hasArcGisApiKey: hasKey,
-    badgeLabel: hasKey ? "ArcGIS API aktif" : "Daring provisional",
-    noteId: hasKey
-      ? "Kunci ArcGIS berbatas domain aktif untuk layanan ubin Esri daring. Mode luring memakai arsip PMTiles lokal tanpa permintaan jaringan eksternal."
-      : "Endpoint Esri daring tanpa autentikasi bersifat provisional hingga izin layanan dikonfirmasi (atau gunakan NEXT_PUBLIC_ARCGIS_API_KEY). Ubin tidak pernah diunduh massal; mode Luring lokal memakai arsip Protomaps/OSM terverifikasi di perangkat.",
+    onlineEsriEnabled: onlineEnabled,
+    badgeLabel: onlineEnabled ? "ArcGIS API aktif" : "Luring terkontrol (RC2)",
+    noteId: onlineEnabled
+      ? "Kunci ArcGIS berbatas domain & izin layanan aktif untuk ubin Esri daring. Mode luring tetap tersedia memakai arsip PMTiles lokal."
+      : "Peta dasar Esri daring dinonaktifkan pada rilis lokal terkontrol hingga izin layanan & autentikasi terkonfirmasi (kunci API saja bukan bukti hak redistribusi; 0 ubin Esri diunduh massal). Peta memakai arsip Protomaps/OSM lokal (ODbL 1.0).",
   };
 }
 
@@ -228,18 +246,21 @@ export function getLocalPmtilesUrl(): string {
 }
 
 export function buildUnifiedMapStyle(
-  initialBasemap: BasemapId = "satelit",
+  initialBasemap: BasemapId = getDefaultBasemapId(),
   options?: {
     hasLocalPmtiles?: boolean;
   }
 ): StyleSpecification {
-  const initialOpt = BASEMAP_MAP[initialBasemap];
+  const onlineEnabled = isOnlineEsriEnabled();
+  const effectiveBasemap: BasemapId = onlineEnabled ? initialBasemap : "luring";
+  const initialOpt = BASEMAP_MAP[effectiveBasemap];
   const vis = (id: BasemapId): "visible" | "none" =>
-    id === initialBasemap ? "visible" : "none";
+    id === effectiveBasemap ? "visible" : "none";
   const hasLocalPmtiles = options?.hasLocalPmtiles ?? true;
 
-  const sources: Record<string, SourceSpecification> = {
-    "src-satelit-base": {
+  const sources: Record<string, SourceSpecification> = {};
+  if (onlineEnabled) {
+    sources["src-satelit-base"] = {
       type: "raster",
       tiles: [
         withArcGisToken(
@@ -249,8 +270,8 @@ export function buildUnifiedMapStyle(
       tileSize: 256,
       maxzoom: 18,
       attribution: "Esri, Maxar, Earthstar Geographics",
-    },
-    "src-satelit-ref": {
+    };
+    sources["src-satelit-ref"] = {
       type: "raster",
       tiles: [
         withArcGisToken(
@@ -259,8 +280,8 @@ export function buildUnifiedMapStyle(
       ],
       tileSize: 256,
       maxzoom: 18,
-    },
-    "src-terang-base": {
+    };
+    sources["src-terang-base"] = {
       type: "raster",
       tiles: [
         withArcGisToken(
@@ -270,8 +291,8 @@ export function buildUnifiedMapStyle(
       tileSize: 256,
       maxzoom: 16,
       attribution: "Esri, HERE, Garmin, © OpenStreetMap",
-    },
-    "src-terang-ref": {
+    };
+    sources["src-terang-ref"] = {
       type: "raster",
       tiles: [
         withArcGisToken(
@@ -280,8 +301,8 @@ export function buildUnifiedMapStyle(
       ],
       tileSize: 256,
       maxzoom: 16,
-    },
-    "src-topografi-base": {
+    };
+    sources["src-topografi-base"] = {
       type: "raster",
       tiles: [
         withArcGisToken(
@@ -291,8 +312,8 @@ export function buildUnifiedMapStyle(
       tileSize: 256,
       maxzoom: 18,
       attribution: "Esri, HERE, Garmin, USGS, © OpenStreetMap",
-    },
-    "src-gelap-base": {
+    };
+    sources["src-gelap-base"] = {
       type: "raster",
       tiles: [
         withArcGisToken(
@@ -302,8 +323,8 @@ export function buildUnifiedMapStyle(
       tileSize: 256,
       maxzoom: 16,
       attribution: "Esri, HERE, Garmin, © OpenStreetMap",
-    },
-    "src-gelap-ref": {
+    };
+    sources["src-gelap-ref"] = {
       type: "raster",
       tiles: [
         withArcGisToken(
@@ -312,14 +333,14 @@ export function buildUnifiedMapStyle(
       ],
       tileSize: 256,
       maxzoom: 16,
-    },
-  };
+    };
+  }
 
   if (hasLocalPmtiles) {
     sources["src-luring-pmtiles"] = {
       type: "vector",
       url: `pmtiles://${getLocalPmtilesUrl()}`,
-      attribution: "© OpenStreetMap contributors · Protomaps",
+      attribution: "© OpenStreetMap contributors (ODbL 1.0) · Protomaps",
     };
   }
 
@@ -331,63 +352,68 @@ export function buildUnifiedMapStyle(
         "background-color": initialOpt.backgroundHex,
       },
     },
-    {
-      id: "bm-satelit-base",
-      type: "raster",
-      source: "src-satelit-base",
-      layout: { visibility: vis("satelit") },
-      paint: {
-        "raster-opacity": 1,
-        "raster-saturation": -0.1,
-        "raster-contrast": 0.04,
-      },
-    },
-    {
-      id: "bm-satelit-ref",
-      type: "raster",
-      source: "src-satelit-ref",
-      layout: { visibility: vis("satelit") },
-      paint: { "raster-opacity": 0.92 },
-    },
-    {
-      id: "bm-terang-base",
-      type: "raster",
-      source: "src-terang-base",
-      layout: { visibility: vis("terang") },
-      paint: { "raster-opacity": 1 },
-    },
-    {
-      id: "bm-terang-ref",
-      type: "raster",
-      source: "src-terang-ref",
-      layout: { visibility: vis("terang") },
-      paint: { "raster-opacity": 0.95 },
-    },
-    {
-      id: "bm-topografi-base",
-      type: "raster",
-      source: "src-topografi-base",
-      layout: { visibility: vis("topografi") },
-      paint: {
-        "raster-opacity": 1,
-        "raster-saturation": -0.14,
-      },
-    },
-    {
-      id: "bm-gelap-base",
-      type: "raster",
-      source: "src-gelap-base",
-      layout: { visibility: vis("gelap") },
-      paint: { "raster-opacity": 1 },
-    },
-    {
-      id: "bm-gelap-ref",
-      type: "raster",
-      source: "src-gelap-ref",
-      layout: { visibility: vis("gelap") },
-      paint: { "raster-opacity": 0.9 },
-    },
   ];
+
+  if (onlineEnabled) {
+    layers.push(
+      {
+        id: "bm-satelit-base",
+        type: "raster",
+        source: "src-satelit-base",
+        layout: { visibility: vis("satelit") },
+        paint: {
+          "raster-opacity": 1,
+          "raster-saturation": -0.1,
+          "raster-contrast": 0.04,
+        },
+      },
+      {
+        id: "bm-satelit-ref",
+        type: "raster",
+        source: "src-satelit-ref",
+        layout: { visibility: vis("satelit") },
+        paint: { "raster-opacity": 0.92 },
+      },
+      {
+        id: "bm-terang-base",
+        type: "raster",
+        source: "src-terang-base",
+        layout: { visibility: vis("terang") },
+        paint: { "raster-opacity": 1 },
+      },
+      {
+        id: "bm-terang-ref",
+        type: "raster",
+        source: "src-terang-ref",
+        layout: { visibility: vis("terang") },
+        paint: { "raster-opacity": 0.95 },
+      },
+      {
+        id: "bm-topografi-base",
+        type: "raster",
+        source: "src-topografi-base",
+        layout: { visibility: vis("topografi") },
+        paint: {
+          "raster-opacity": 1,
+          "raster-saturation": -0.14,
+        },
+      },
+      {
+        id: "bm-gelap-base",
+        type: "raster",
+        source: "src-gelap-base",
+        layout: { visibility: vis("gelap") },
+        paint: { "raster-opacity": 1 },
+      },
+      {
+        id: "bm-gelap-ref",
+        type: "raster",
+        source: "src-gelap-ref",
+        layout: { visibility: vis("gelap") },
+        paint: { "raster-opacity": 0.9 },
+      }
+    );
+  }
 
   if (hasLocalPmtiles) {
     layers.push(

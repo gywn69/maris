@@ -10,7 +10,7 @@ set "PORT_FILE=%RELEASE_DIR%\.smr-server.port"
 
 echo ========================================================================
 echo  SMR Teluk Pakedai - Local Release Launcher (Offline 127.0.0.1)
-echo  Release : SMR-GEOSAC2027-v1.0.0-rc.1-local
+echo  Release : SMR-GEOSAC2027-v1.0.0-rc.2-local
 echo  Dataset : research-snapshot-2026-11-27-r2
 echo ========================================================================
 
@@ -58,6 +58,9 @@ if "%SMR_PORT%"=="" (
 set "HOSTNAME=127.0.0.1"
 set "PORT=%SMR_PORT%"
 set "NODE_ENV=production"
+set "NEXT_PUBLIC_SMR_OFFLINE_DEFAULT=1"
+set "NEXT_PUBLIC_SMR_DISABLE_ONLINE_BASEMAPS=1"
+set "NEXT_PUBLIC_SMR_DISABLE_PROTOTYPES=1"
 
 powershell -NoProfile -Command "$outLog = Join-Path $env:LOG_DIR 'smr-server.out.log'; $errLog = Join-Path $env:LOG_DIR 'smr-server.err.log'; $proc = Start-Process -FilePath 'node' -ArgumentList @('node_modules\next\dist\bin\next', 'start', '-H', '127.0.0.1', '-p', $env:SMR_PORT) -WorkingDirectory $env:APP_DIR -WindowStyle Hidden -RedirectStandardOutput $outLog -RedirectStandardError $errLog -PassThru; Set-Content -Path $env:PID_FILE -Value $proc.Id -NoNewline -Encoding Ascii"
 if errorlevel 1 (

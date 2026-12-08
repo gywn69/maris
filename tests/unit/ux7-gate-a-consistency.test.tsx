@@ -4,8 +4,10 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET as getExport } from "@/app/api/v1/export/route";
 import {
+  buildUnifiedMapStyle,
   getDefaultBasemapId,
   hasAuthorizedEsriBasemap,
+  isOnlineEsriEnabled,
 } from "@/components/map/basemap-config";
 import { ScenarioBanner } from "@/components/map/scenario-banner";
 import { getVerificationRegister } from "@/lib/data/repository";
@@ -21,7 +23,9 @@ import {
 
 describe("UX.7 Gate A — Model/Scenario Semantics, Basemap Default & 44-Record Atlas Mapping", () => {
   const originalArcGisKey = process.env.NEXT_PUBLIC_ARCGIS_API_KEY;
+  const originalEnableEsriOnline = process.env.NEXT_PUBLIC_SMR_ENABLE_ESRI_ONLINE;
   const originalOfflineDefault = process.env.NEXT_PUBLIC_SMR_OFFLINE_DEFAULT;
+  const originalDisableOnlineBasemaps = process.env.NEXT_PUBLIC_SMR_DISABLE_ONLINE_BASEMAPS;
 
   afterEach(() => {
     if (originalArcGisKey === undefined) {
@@ -29,36 +33,70 @@ describe("UX.7 Gate A — Model/Scenario Semantics, Basemap Default & 44-Record 
     } else {
       process.env.NEXT_PUBLIC_ARCGIS_API_KEY = originalArcGisKey;
     }
+    if (originalEnableEsriOnline === undefined) {
+      delete process.env.NEXT_PUBLIC_SMR_ENABLE_ESRI_ONLINE;
+    } else {
+      process.env.NEXT_PUBLIC_SMR_ENABLE_ESRI_ONLINE = originalEnableEsriOnline;
+    }
     if (originalOfflineDefault === undefined) {
       delete process.env.NEXT_PUBLIC_SMR_OFFLINE_DEFAULT;
     } else {
       process.env.NEXT_PUBLIC_SMR_OFFLINE_DEFAULT = originalOfflineDefault;
     }
+    if (originalDisableOnlineBasemaps === undefined) {
+      delete process.env.NEXT_PUBLIC_SMR_DISABLE_ONLINE_BASEMAPS;
+    } else {
+      process.env.NEXT_PUBLIC_SMR_DISABLE_ONLINE_BASEMAPS = originalDisableOnlineBasemaps;
+    }
   });
 
-  it("defaults to permitted offline basemap (luring) when Esri permission is unresolved, while keeping explicit basemaps selectable", () => {
+  it("defaults to permitted offline basemap (luring) and rejects API-key-only Esri activation in release safeguard", () => {
     delete process.env.NEXT_PUBLIC_ARCGIS_API_KEY;
+    delete process.env.NEXT_PUBLIC_SMR_ENABLE_ESRI_ONLINE;
     delete process.env.NEXT_PUBLIC_SMR_OFFLINE_DEFAULT;
+    delete process.env.NEXT_PUBLIC_SMR_DISABLE_ONLINE_BASEMAPS;
 
+    expect(isOnlineEsriEnabled()).toBe(false);
     expect(hasAuthorizedEsriBasemap()).toBe(false);
     expect(getDefaultBasemapId()).toBe("luring");
+
+    const safeStyle = buildUnifiedMapStyle("satelit");
+    expect(Object.keys(safeStyle.sources)).toEqual(["src-luring-pmtiles"]);
 
     const defaultParsed = parseWorkspaceSearchParams(new URLSearchParams(""));
     expect(defaultParsed.state.basemap).toBe("luring");
     expect(serializeWorkspaceSearchParams(defaultParsed.state)).toBe("");
 
+    // API key alone must NOT enable unauthorized Esri online tiles
+    process.env.NEXT_PUBLIC_ARCGIS_API_KEY = "test-arcgis-token";
+    expect(isOnlineEsriEnabled()).toBe(false);
+    expect(hasAuthorizedEsriBasemap()).toBe(false);
+    expect(getDefaultBasemapId()).toBe("luring");
+
+    // Only when BOTH token and explicit service-permission confirmation are present
+    process.env.NEXT_PUBLIC_SMR_ENABLE_ESRI_ONLINE = "1";
+    expect(isOnlineEsriEnabled()).toBe(true);
+    expect(hasAuthorizedEsriBasemap()).toBe(true);
+    expect(getDefaultBasemapId()).toBe("satelit");
+
     const explicitSatelit = parseWorkspaceSearchParams(
       new URLSearchParams("basemap=satelit")
     );
     expect(explicitSatelit.state.basemap).toBe("satelit");
-    expect(serializeWorkspaceSearchParams(explicitSatelit.state)).toBe("basemap=satelit");
+    expect(serializeWorkspaceSearchParams(explicitSatelit.state)).toBe("");
 
-    process.env.NEXT_PUBLIC_ARCGIS_API_KEY = "test-arcgis-token";
-    expect(hasAuthorizedEsriBasemap()).toBe(true);
-    expect(getDefaultBasemapId()).toBe("satelit");
+    const explicitTerang = parseWorkspaceSearchParams(
+      new URLSearchParams("basemap=terang")
+    );
+    expect(explicitTerang.state.basemap).toBe("terang");
+    expect(serializeWorkspaceSearchParams(explicitTerang.state)).toBe("basemap=terang");
 
-    process.env.NEXT_PUBLIC_SMR_OFFLINE_DEFAULT = "1";
+    // Controlled RC2 lockdown overrides everything back to local PMTiles
+    process.env.NEXT_PUBLIC_SMR_DISABLE_ONLINE_BASEMAPS = "1";
+    expect(isOnlineEsriEnabled()).toBe(false);
     expect(getDefaultBasemapId()).toBe("luring");
+    const lockedParsed = parseWorkspaceSearchParams(new URLSearchParams("basemap=satelit"));
+    expect(lockedParsed.state.basemap).toBe("luring");
   });
 
   it("does not misrepresent SMR scenario changes (S118: 47 units) as GMW23 changes when model=GMW23 is active", () => {

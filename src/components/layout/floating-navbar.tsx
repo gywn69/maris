@@ -7,7 +7,7 @@ import { Compass, Eye, Menu, WifiOff } from "lucide-react";
 import { Button, IconButton } from "@/components/ui/button";
 import { HelpTrigger } from "@/components/ui/help-trigger";
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { MAIN_NAV_ITEMS } from "@/lib/schemas";
+import { UNIFIED_NAV_ITEMS } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
 export interface FloatingNavbarProps {
@@ -77,7 +77,7 @@ export function FloatingNavbar({
           aria-label="Navigasi utama SMR"
           className="hidden items-center gap-0.5 lg:flex"
         >
-          {MAIN_NAV_ITEMS.map((item) => {
+          {UNIFIED_NAV_ITEMS.map((item) => {
             const isActive =
               pathname === item.href ||
               (item.href !== "/" && pathname?.startsWith(`${item.href}/`));
@@ -94,7 +94,7 @@ export function FloatingNavbar({
                     : "text-ink-secondary hover:bg-ocean/10 hover:text-ink"
                 )}
               >
-                {item.label}
+                {item.shortLabel ?? item.label}
               </Link>
             );
           })}
@@ -152,7 +152,7 @@ export function FloatingNavbar({
               description="Pilot Kuala Karang & Tanjung Bunga, Kecamatan Teluk Pakedai"
             >
               <nav aria-label="Navigasi seluler SMR" className="flex flex-col gap-1.5">
-                {MAIN_NAV_ITEMS.map((item) => {
+                {UNIFIED_NAV_ITEMS.map((item) => {
                   const isActive =
                     pathname === item.href ||
                     (item.href !== "/" && pathname?.startsWith(`${item.href}/`));
