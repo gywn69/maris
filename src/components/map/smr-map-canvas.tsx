@@ -135,6 +135,7 @@ interface SinglePaneProps {
   category: ScreeningCategory | null;
   protocol: ProtocolType;
   showScreeningGrid: boolean;
+  scenarioPending?: boolean;
   gridOpacity: number;
   showProductiveAssets: boolean;
   showScaleOverlay: boolean;
@@ -166,6 +167,7 @@ function SingleMapPane({
   category,
   protocol,
   showScreeningGrid,
+  scenarioPending = false,
   gridOpacity,
   showProductiveAssets,
   showScaleOverlay,
@@ -326,7 +328,7 @@ function SingleMapPane({
         paint: {
           "fill-color": isDarkBm
             ? "rgba(10, 26, 33, 0.34)"
-            : "rgba(244, 247, 246, 0.42)",
+            : "rgba(232, 239, 234, 0.24)",
         },
       });
 
@@ -462,7 +464,7 @@ function SingleMapPane({
         source: "smr-units",
         ...(unitFilter ? { filter: unitFilter } : {}),
         layout: {
-          visibility: showScreeningGrid ? "visible" : "none",
+          visibility: showScreeningGrid && !scenarioPending ? "visible" : "none",
         },
         paint: {
           "fill-color": buildCategoryColorExpression(activeModel),
@@ -480,7 +482,7 @@ function SingleMapPane({
         source: "smr-units",
         ...(unitFilter ? { filter: unitFilter } : {}),
         layout: {
-          visibility: showScreeningGrid ? "visible" : "none",
+          visibility: showScreeningGrid && !scenarioPending ? "visible" : "none",
         },
         paint: {
           "line-color": buildGridLineColorExpression(activeModel, isDarkBm),
@@ -500,7 +502,7 @@ function SingleMapPane({
           ["==", ["get", activeModel], "INSUFFICIENT"],
         ] as FilterSpecification,
         layout: {
-          visibility: showScreeningGrid ? "visible" : "none",
+          visibility: showScreeningGrid && !scenarioPending ? "visible" : "none",
         },
         paint: {
           "line-color": isDarkBm ? "#E2E8F0" : "#334155",
@@ -766,7 +768,7 @@ function SingleMapPane({
     if (!map.getLayer("smr-units-fill")) return;
 
     const isDarkBm = BASEMAP_MAP[basemap].isDark;
-    const vis = showScreeningGrid ? "visible" : "none";
+    const vis = showScreeningGrid && !scenarioPending ? "visible" : "none";
     const effOpacityPct = highlightDiffModelPair
       ? Math.min(gridOpacity, 36)
       : gridOpacity;
@@ -853,6 +855,7 @@ function SingleMapPane({
     desa,
     category,
     showScreeningGrid,
+    scenarioPending,
     gridOpacity,
     highlightDiffModelPair,
   ]);
@@ -1083,6 +1086,8 @@ export interface SmrMapCanvasProps {
   category: ScreeningCategory | null;
   protocol: ProtocolType;
   showScreeningGrid: boolean;
+  scenarioPending?: boolean;
+  updatingLabel?: string | null;
   gridOpacity: number;
   showProductiveAssets: boolean;
   showScaleOverlay: boolean;
@@ -1119,6 +1124,8 @@ export function SmrMapCanvas({
   category,
   protocol,
   showScreeningGrid,
+  scenarioPending = false,
+  updatingLabel = null,
   gridOpacity,
   showProductiveAssets,
   showScaleOverlay,
@@ -1346,6 +1353,7 @@ export function SmrMapCanvas({
               category={category}
               protocol={protocol}
               showScreeningGrid={showScreeningGrid}
+              scenarioPending={scenarioPending}
               gridOpacity={gridOpacity}
               showProductiveAssets={showProductiveAssets}
               showScaleOverlay={showScaleOverlay}
@@ -1381,6 +1389,7 @@ export function SmrMapCanvas({
               category={category}
               protocol={protocol}
               showScreeningGrid={showScreeningGrid}
+              scenarioPending={scenarioPending}
               gridOpacity={gridOpacity}
               showProductiveAssets={showProductiveAssets}
               showScaleOverlay={showScaleOverlay}
@@ -1414,6 +1423,7 @@ export function SmrMapCanvas({
             category={category}
             protocol={protocol}
             showScreeningGrid={showScreeningGrid}
+            scenarioPending={scenarioPending}
             gridOpacity={gridOpacity}
             showProductiveAssets={showProductiveAssets}
             showScaleOverlay={showScaleOverlay}
@@ -1458,6 +1468,7 @@ export function SmrMapCanvas({
                   category={category}
                   protocol={protocol}
                   showScreeningGrid={showScreeningGrid}
+                  scenarioPending={scenarioPending}
                   gridOpacity={gridOpacity}
                   showProductiveAssets={showProductiveAssets}
                   showScaleOverlay={showScaleOverlay}
@@ -1553,6 +1564,16 @@ export function SmrMapCanvas({
           ) : null}
         </div>
       )}
+
+      {updatingLabel ? (
+        <div
+          role="status"
+          data-testid="map-updating-indicator"
+          className="smr-v2-glass-bar pointer-events-none fixed left-1/2 top-[116px] z-30 -translate-x-1/2 rounded-full px-3.5 py-1.5 text-[12px] font-semibold text-ink shadow-glass-sm"
+        >
+          {updatingLabel}
+        </div>
+      ) : null}
 
       {/* Desktop Bottom-Right Camera Controls + Basemap Gallery Slot */}
       {!isMobile ? (

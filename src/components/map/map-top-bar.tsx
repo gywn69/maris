@@ -82,7 +82,7 @@ export function MapTopBar({
 
       <div className="relative flex shrink-0 items-center gap-2">
         <span className="hidden text-[12px] font-medium text-ink-secondary 2xl:inline-block">
-          Validasi independen: Tunda (HOLD)
+          Belum diverifikasi secara independen
         </span>
 
         <button

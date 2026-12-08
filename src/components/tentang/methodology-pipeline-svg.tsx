@@ -96,7 +96,7 @@ export function MethodologyPipelineSvg() {
           </text>
           <rect x="282" y="48" width="218" height="176" rx="8" fill="#EEF7F4" stroke="#176B70" strokeWidth="1.5" />
           <text x="298" y="76" fontSize="13.5" fontWeight="700" fill="#102F3A">
-            Grid Keputusan 300 m
+            Petak Analisis 300 m
           </text>
           <text x="298" y="96" fontSize="11.5" fill="#244854">
             792 unit · 6.181,68 ha daratan

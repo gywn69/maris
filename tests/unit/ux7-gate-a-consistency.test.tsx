@@ -4,11 +4,14 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET as getExport } from "@/app/api/v1/export/route";
 import {
+  buildLandingRegionalMapStyle,
   buildUnifiedMapStyle,
   getDefaultBasemapId,
   hasAuthorizedEsriBasemap,
   isOnlineEsriEnabled,
 } from "@/components/map/basemap-config";
+import { BasemapGallery } from "@/components/map/basemap-gallery";
+import { EvidenceInspector } from "@/components/map/evidence-inspector";
 import { ScenarioBanner } from "@/components/map/scenario-banner";
 import { getVerificationRegister } from "@/lib/data/repository";
 import {
@@ -119,6 +122,8 @@ describe("UX.7 Gate A — Model/Scenario Semantics, Basemap Default & 44-Record 
       smrChangedCount: 47,
       smrChangedAreaHa: 372.7804944449589,
       scenarioLoading: false,
+      isScenarioPending: false,
+      loadedScenarioId: "S118",
       scenarioError: null,
     };
 
@@ -200,5 +205,101 @@ describe("UX.7 Gate A — Model/Scenario Semantics, Basemap Default & 44-Record 
       }
     }
     expect(panelCount).toBe(176);
+  });
+
+  it("separates PMTiles Polygon ocean from LineString waterways and builds offline Landing regional style cleanly", () => {
+    const style = buildUnifiedMapStyle("luring", { hasLocalPmtiles: true });
+    const waterPoly = style.layers.find((l) => l.id === "bm-luring-water") as
+      | { filter?: unknown; type?: string }
+      | undefined;
+    const waterways = style.layers.find((l) => l.id === "bm-luring-waterways") as
+      | { filter?: unknown; type?: string }
+      | undefined;
+
+    expect(waterPoly?.type).toBe("fill");
+    expect(waterPoly?.filter).toEqual(["==", ["geometry-type"], "Polygon"]);
+    expect(waterways?.type).toBe("line");
+    expect(waterways?.filter).toEqual(["==", ["geometry-type"], "LineString"]);
+
+    const landingStyle = buildLandingRegionalMapStyle(
+      "/datasets/research-snapshot-2026-11-27-r2/imagery/s2_2026_rgb.webp",
+      [
+        [109.09, -0.34],
+        [109.17, -0.34],
+        [109.17, -0.49],
+        [109.09, -0.49],
+      ],
+      "research-snapshot-2026-11-27-r2"
+    );
+    expect(Object.keys(landingStyle.sources)).toEqual([
+      "src-landing-pmtiles",
+      "src-landing-aoi",
+      "src-landing-s2",
+    ]);
+  });
+
+  it("never shows false not-found or error state before unit detail fetch completes", () => {
+    const noop = () => {};
+    const { rerender } = render(
+      <EvidenceInspector
+        datasetVersion="research-snapshot-2026-11-27-r2"
+        releaseDate="2026-11-27"
+        selectedUnitId="TB_300_980_33197"
+        scale={300}
+        protocol="absolute"
+        activeModel="SMR23"
+        unitDetail={null}
+        loading={false}
+        error={null}
+        filteredExportHref="/api/v1/export"
+        onRetry={noop}
+        onSelectUnit={noop}
+        onClearSelection={noop}
+      />
+    );
+
+    expect(document.body.textContent).toContain("Memuat bukti lokasi TB_300_980_33197");
+    expect(document.body.textContent).not.toContain("Gagal memuat");
+    expect(document.body.textContent).not.toContain("tidak ditemukan");
+
+    rerender(
+      <EvidenceInspector
+        datasetVersion="research-snapshot-2026-11-27-r2"
+        releaseDate="2026-11-27"
+        selectedUnitId="TB_300_999_99999"
+        scale={300}
+        protocol="absolute"
+        activeModel="SMR23"
+        unitDetail={null}
+        loading={false}
+        status="not_found"
+        error="Lokasi tidak tersedia pada skala ini."
+        filteredExportHref="/api/v1/export"
+        onRetry={noop}
+        onSelectUnit={noop}
+        onClearSelection={noop}
+      />
+    );
+    expect(document.body.textContent).toContain("Lokasi tidak ditemukan");
+  });
+
+  it("renders Luring lokal as primary basemap and groups disabled Esri choices inside optional section", () => {
+    delete process.env.NEXT_PUBLIC_ARCGIS_API_KEY;
+    delete process.env.NEXT_PUBLIC_SMR_ENABLE_ESRI_ONLINE;
+
+    render(
+      <BasemapGallery
+        variant="mobile"
+        activeBasemap="luring"
+        onSelectBasemap={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/Luring lokal \(Protomaps \/ OSM\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Peta dasar daring opsional \(Esri/i)).toBeInTheDocument();
+    const disabledRadios = document.querySelectorAll(
+      '[aria-label="Pilihan peta dasar"] button[aria-disabled="true"]'
+    );
+    expect(disabledRadios).toHaveLength(4);
   });
 });

@@ -1,4 +1,4 @@
-# Technical Architecture — SMR Portable Local Release (`SMR-GEOSAC2027-v1.0.0-rc.2-local`)
+# Technical Architecture — SMR Portable Local Release (`SMR-GEOSAC2027-v1.0.0-rc.2.1-local`)
 
 ## 1. Gambaran Sistem Offline-First
 Aplikasi SMR (`smr-geosac-web`) adalah aplikasi **Next.js 15.5.29 (React 19.3.1)** terisolasi yang melayani antarmuka UI/UX V2 WebGIS (`MapLibre GL JS 6.20.0` + `pmtiles 4.5.0`), analitik interaktif, aset statis lokal, peta dasar vektor lokal `teluk-pakedai.pmtiles` (`z0–14`), dan API *read-only* sepenuhnya dari sistem berkas terversi di `public/datasets/research-snapshot-2026-11-27-r2/` tanpa basis data eksternal, otentikasi pengguna, pelacak, ataupun panggilan API eksternal pada rilis lokal terkontrol RC2.
@@ -10,9 +10,9 @@ Aplikasi SMR (`smr-geosac-web`) adalah aplikasi **Next.js 15.5.29 (React 19.3.1)
   - `GET /api/v1/manifest`, `/api/v1/summary`, `/api/v1/units?scale=&protocol=&...`, `/api/v1/unit/[id]`, `/api/v1/scenarios`, `/api/v1/scenarios/[id]?scope=&summary_only=`, `/api/v1/economy`, `/api/v1/verification`, `/api/v1/export` (ekspor CSV tersanitasi).
   - Rute statis `GET /vendor/maplibre-gl-worker.mjs` di-prerender lokal agar WebWorker MapLibre tidak bergantung pada CDN.
 
-## 3. Struktur Paket Rilis Portabel (`SMR-GEOSAC2027-v1.0.0-rc.2-local`)
+## 3. Struktur Paket Rilis Portabel (`SMR-GEOSAC2027-v1.0.0-rc.2.1-local`)
 ```text
-SMR-GEOSAC2027-v1.0.0-rc.2-local/
+SMR-GEOSAC2027-v1.0.0-rc.2.1-local/
 ├── START_SMR.bat              # Peluncur Windows lokal (127.0.0.1, cek Node >=22 & port)
 ├── STOP_SMR.bat               # Penghenti aman PID server SMR
 ├── README.md                  # Panduan operator rilis
@@ -32,7 +32,7 @@ SMR-GEOSAC2027-v1.0.0-rc.2-local/
 │           ├── dataset_manifest.json
 │           └── research-snapshot-2026-11-27-r2/   # 285 berkas snapshot aktif
 ├── docs/                      # 8 dokumen kit demonstrasi mutakhir V2
-└── release-review/            # Contact sheet RC2, video walkthrough webm, tangkapan layar, & backup runbook
+└── release-review/            # Contact sheet RC2.1, video walkthrough webm, tangkapan layar, & backup runbook
 ```
 
 ## 4. Pengendalian Keamanan & Ketiadaan Ketergantungan Eksternal

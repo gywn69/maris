@@ -121,18 +121,20 @@ export function MobileSnapSheet({
           className="mx-auto mb-1.5 h-1 w-10 rounded-full bg-ocean/25"
         />
 
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[14px] font-bold leading-tight text-ink">
+            <div className="text-[14px] font-bold leading-snug text-ink">
               {title}
             </div>
-            {unitId ? (
-              <div className="mt-0.5 break-all font-mono text-[12px] font-semibold leading-snug text-tidal-deep">
-                {unitId}
+            {subtitle ? (
+              <div className="mt-0.5 text-[12px] leading-snug text-ink-secondary">
+                {subtitle}
               </div>
             ) : null}
-            {subtitle ? (
-              <div className="mt-0.5 truncate text-[12px] text-ink-secondary">{subtitle}</div>
+            {unitId ? (
+              <div className="mt-0.5 break-all font-mono text-[11px] font-medium leading-tight text-ink-secondary">
+                ID: {unitId}
+              </div>
             ) : null}
           </div>
 

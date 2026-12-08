@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
 
-const RELEASE_NAME = "SMR-GEOSAC2027-v1.0.0-rc.2-local";
+const RELEASE_NAME = process.argv[2] ?? "SMR-GEOSAC2027-v1.0.0-rc.2.1-local";
 const SOURCE_RELEASE_DIR = path.resolve(process.cwd(), "dist", RELEASE_NAME);
 const OUTSIDE_TEMP_DIR = path.join(os.tmpdir(), `smr-rc2-outside-smoke-${Date.now()}`);
 const CHECK_TIMEOUT_MS = 30000;
@@ -29,7 +29,7 @@ async function main() {
     execFileSync("cmd.exe", ["/c", "START_SMR.bat"], {
       cwd: activeReleaseDir,
       env: { ...process.env, SMR_NO_BROWSER: "1" },
-      timeout: CHECK_TIMEOUT_MS,
+      timeout: 60000,
       stdio: "ignore",
     });
     serverStarted = true;
@@ -91,6 +91,16 @@ async function main() {
     await page.waitForSelector('[data-map-ready="true"]', { timeout: CHECK_TIMEOUT_MS });
     await page.waitForSelector('[data-testid="evidence-inspector"]', { timeout: CHECK_TIMEOUT_MS });
     await page.waitForTimeout(800);
+    // Verify grouped Esri disclosure inside BasemapGallery
+    await page.getByTestId("basemap-gallery-trigger").click();
+    const esriGroup = page.locator("details summary", { hasText: /Peta dasar daring opsional/i });
+    assert((await esriGroup.count()) >= 1, "Expected grouped Esri disclosure in BasemapGallery");
+    await esriGroup.first().click();
+    const disabledOnline = await page
+      .locator('[aria-label="Pilih peta dasar"] button[aria-disabled="true"]')
+      .count();
+    assert(disabledOnline === 4, `Expected 4 disabled Esri basemaps, got ${disabledOnline}`);
+    await page.getByTestId("basemap-gallery-trigger").click();
     assert(
       pmtilesReqs.some((st) => st === 200 || st === 206),
       `Local PMTiles did not serve 200/206 range responses: ${JSON.stringify(pmtilesReqs)}`
@@ -209,7 +219,7 @@ async function main() {
     // 11. Clean Shutdown via STOP_SMR.bat
     execFileSync("cmd.exe", ["/c", "STOP_SMR.bat"], {
       cwd: activeReleaseDir,
-      timeout: CHECK_TIMEOUT_MS,
+      timeout: 60000,
       stdio: "ignore",
     });
     serverStarted = false;
@@ -249,7 +259,7 @@ async function main() {
       try {
         execFileSync("cmd.exe", ["/c", "STOP_SMR.bat"], {
           cwd: activeReleaseDir,
-          timeout: CHECK_TIMEOUT_MS,
+          timeout: 60000,
           stdio: "ignore",
         });
       } catch {

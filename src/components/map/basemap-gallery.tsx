@@ -115,15 +115,17 @@ export function BasemapGallery({
   const onlineEsriEnabled = isOnlineEsriEnabled();
   const suppressRemoteThumbs =
     !onlineEsriEnabled || activeBasemap === "luring" || tileStatus === "error";
+  const localOption = BASEMAP_MAP.luring;
+  const onlineOptions = BASEMAP_OPTIONS.filter((o) => o.availability === "online");
 
   if (variant === "mobile") {
     return (
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h3 className="text-section font-bold text-ink">Pilih peta dasar</h3>
+            <h3 className="text-section font-bold text-ink">Peta dasar geografis</h3>
             <p className="text-[12px] text-ink-secondary">
-              Konteks geografis saja. Citra ilmiah tetap Sentinel-2 2025/2026.
+              Konteks wilayah Teluk Pakedai (luring lokal); citra ilmiah tetap Sentinel-2 2025/2026.
             </p>
           </div>
           {tileStatus === "error" ? (
@@ -134,82 +136,108 @@ export function BasemapGallery({
           ) : null}
         </div>
 
-        <div
-          className="grid grid-cols-2 gap-2.5"
-          role="radiogroup"
-          aria-label="Pilihan peta dasar"
-        >
-          {BASEMAP_OPTIONS.map((opt) => {
-            const selected = opt.id === activeBasemap;
-            const onlineDisabled = opt.availability === "online" && !onlineEsriEnabled;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                aria-disabled={onlineDisabled}
-                disabled={onlineDisabled}
-                onClick={() => {
-                  if (!onlineDisabled) onSelectBasemap(opt.id);
-                }}
-                className={cn(
-                  "group relative flex min-h-[108px] flex-col overflow-hidden rounded-sm border text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
-                  onlineDisabled
-                    ? "cursor-not-allowed border-ocean/10 bg-cloud/70 opacity-65"
-                    : selected
-                      ? "border-tidal bg-tidal/5 ring-2 ring-tidal/40"
-                      : "border-ocean/15 bg-white hover:border-ocean/35"
-                )}
-              >
-                <div className="relative h-14 w-full">
-                  <BasemapThumbnail
-                    id={opt.id}
-                    suppressRemoteTile={suppressRemoteThumbs}
-                  />
-                  <span
+        {/* Primary Permitted Local Basemap */}
+        <div role="radiogroup" aria-label="Pilihan peta dasar" className="space-y-2.5">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={activeBasemap === "luring"}
+            onClick={() => onSelectBasemap("luring")}
+            className={cn(
+              "flex w-full items-center gap-3 overflow-hidden rounded-md border p-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+              activeBasemap === "luring"
+                ? "border-tidal bg-tidal/5 ring-2 ring-tidal/35"
+                : "border-ocean/15 bg-white hover:border-ocean/35"
+            )}
+          >
+            <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-sm border border-ocean/15">
+              <BasemapThumbnail id="luring" suppressRemoteTile />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 rounded-xs bg-[#EEF7F4] px-1.5 py-0.5 text-[10px] font-semibold text-[#195446]">
+                  <WifiOff className="h-2.5 w-2.5" aria-hidden="true" />
+                  Luring
+                </span>
+                {activeBasemap === "luring" ? (
+                  <span className="text-[11px] font-bold text-tidal-deep">Aktif</span>
+                ) : null}
+              </div>
+              <div className="mt-1 text-[13.5px] font-bold text-ink">
+                {localOption.label} (Protomaps / OSM)
+              </div>
+              <div className="text-[11.5px] text-ink-secondary">
+                Arsip vektor regional z0–14 · 0 permintaan eksternal
+              </div>
+            </div>
+          </button>
+
+          {/* Grouped Optional Online Esri Basemaps */}
+          <details
+            open={onlineEsriEnabled}
+            className="rounded-md border border-ocean/12 bg-cloud/60 px-3 py-2"
+          >
+            <summary className="cursor-pointer list-none text-[12px] font-semibold text-ink-secondary">
+              Peta dasar daring opsional (Esri ·{" "}
+              {onlineEsriEnabled ? "4 aktif" : "4 belum aktif / izin tertunda"})
+            </summary>
+            <div className="mt-2.5 grid grid-cols-2 gap-2">
+              {onlineOptions.map((opt) => {
+                const selected = opt.id === activeBasemap;
+                const onlineDisabled = !onlineEsriEnabled;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    aria-disabled={onlineDisabled}
+                    disabled={onlineDisabled}
+                    onClick={() => {
+                      if (!onlineDisabled) onSelectBasemap(opt.id);
+                    }}
                     className={cn(
-                      "absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-xs px-1.5 py-0.5 text-[10px] font-semibold shadow-xs",
-                      opt.availability === "offline"
-                        ? "bg-[#EEF7F4] text-[#195446]"
-                        : onlineDisabled
-                          ? "bg-[#FCF7EC] text-[#6E4E12]"
-                          : "bg-white/95 text-ink"
+                      "group relative flex min-h-[96px] flex-col overflow-hidden rounded-sm border text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                      onlineDisabled
+                        ? "cursor-not-allowed border-ocean/10 bg-white/60 opacity-65"
+                        : selected
+                          ? "border-tidal bg-tidal/5 ring-2 ring-tidal/40"
+                          : "border-ocean/15 bg-white hover:border-ocean/35"
                     )}
                   >
-                    {opt.availability === "offline" || onlineDisabled ? (
-                      <WifiOff className="h-2.5 w-2.5" aria-hidden="true" />
-                    ) : (
-                      <Wifi className="h-2.5 w-2.5 text-tidal" aria-hidden="true" />
-                    )}
-                    {onlineDisabled ? "Izin tertunda" : opt.availabilityLabel}
-                  </span>
-                  {selected ? (
-                    <span className="absolute right-1.5 top-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-tidal text-white shadow-sm">
-                      <Check className="h-3 w-3" aria-hidden="true" />
-                    </span>
-                  ) : null}
-                </div>
-                <div className="flex-1 px-2.5 py-2">
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-[13px] font-semibold text-ink">
-                      {opt.label}
-                    </span>
-                  </div>
-                  <div className="mt-0.5 text-[11px] leading-snug text-ink-secondary">
-                    {compareActive && opt.recommendedForCompare
-                      ? "Disarankan untuk perbandingan"
-                      : opt.roleLabel}
-                  </div>
-                </div>
-              </button>
-            );
-          })}
+                    <div className="relative h-12 w-full">
+                      <BasemapThumbnail
+                        id={opt.id}
+                        suppressRemoteTile={suppressRemoteThumbs}
+                      />
+                      <span
+                        className={cn(
+                          "absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-xs px-1.5 py-0.5 text-[10px] font-semibold shadow-xs",
+                          onlineDisabled ? "bg-[#FCF7EC] text-[#6E4E12]" : "bg-white/95 text-ink"
+                        )}
+                      >
+                        {onlineDisabled ? (
+                          <WifiOff className="h-2.5 w-2.5" aria-hidden="true" />
+                        ) : (
+                          <Wifi className="h-2.5 w-2.5 text-tidal" aria-hidden="true" />
+                        )}
+                        {onlineDisabled ? "Izin tertunda" : opt.availabilityLabel}
+                      </span>
+                    </div>
+                    <div className="px-2 py-1.5">
+                      <div className="text-[12.5px] font-semibold text-ink">{opt.label}</div>
+                      <div className="text-[11px] text-ink-secondary">
+                        {compareActive && opt.recommendedForCompare ? "Saran banding" : opt.roleLabel}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </details>
         </div>
 
-        <p className="rounded-xs border border-ocean/10 bg-cloud/80 px-2.5 py-2 text-[11px] leading-relaxed text-ink-secondary">
-          {authSummary.noteId}
-        </p>
+        <p className="text-[11px] leading-relaxed text-ink-secondary">{authSummary.noteId}</p>
       </div>
     );
   }
@@ -220,13 +248,11 @@ export function BasemapGallery({
         <div
           role="dialog"
           aria-label="Galeri peta dasar"
-          className="smr-v2-glass-panel absolute bottom-0 right-[92px] z-30 w-[min(92vw,540px)] rounded-md p-3.5"
+          className="smr-v2-glass-panel absolute bottom-0 right-[92px] z-30 w-[min(92vw,420px)] space-y-3 rounded-md p-3.5"
         >
-          <div className="mb-2.5 flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
             <div>
-              <div className="text-[13px] font-bold text-ink">
-                Peta dasar geografis
-              </div>
+              <div className="text-[13px] font-bold text-ink">Peta dasar geografis</div>
               <div className="text-[11.5px] text-ink-secondary">
                 Kamera, petak terpilih, perbandingan, dan filter tetap terjaga
               </div>
@@ -249,73 +275,95 @@ export function BasemapGallery({
             </span>
           </div>
 
-          <div
-            className="grid grid-cols-5 gap-2"
-            role="radiogroup"
-            aria-label="Pilih peta dasar"
-          >
-            {BASEMAP_OPTIONS.map((opt) => {
-              const selected = opt.id === activeBasemap;
-              const onlineDisabled = opt.availability === "online" && !onlineEsriEnabled;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  aria-disabled={onlineDisabled}
-                  disabled={onlineDisabled}
-                  onClick={() => {
-                    if (!onlineDisabled) onSelectBasemap(opt.id);
-                  }}
-                  className={cn(
-                    "group flex flex-col overflow-hidden rounded-sm border text-left transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
-                    onlineDisabled
-                      ? "cursor-not-allowed border-ocean/10 bg-cloud/70 opacity-65"
-                      : selected
-                        ? "border-tidal bg-white ring-2 ring-tidal/35"
-                        : "border-ocean/15 bg-white/90 hover:border-ocean/35"
-                  )}
-                >
-                  <div className="relative h-14 w-full">
-                    <BasemapThumbnail
-                      id={opt.id}
-                      suppressRemoteTile={suppressRemoteThumbs}
-                    />
-                    <span
+          <div role="radiogroup" aria-label="Pilih peta dasar" className="space-y-2.5">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={activeBasemap === "luring"}
+              onClick={() => onSelectBasemap("luring")}
+              className={cn(
+                "flex w-full items-center gap-3 overflow-hidden rounded-sm border p-2 text-left transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                activeBasemap === "luring"
+                  ? "border-tidal bg-white ring-2 ring-tidal/35"
+                  : "border-ocean/15 bg-white/90 hover:border-ocean/35"
+              )}
+            >
+              <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-xs border border-ocean/15">
+                <BasemapThumbnail id="luring" suppressRemoteTile />
+                <span className="absolute left-1 top-1 rounded-xs bg-[#EEF7F4] px-1 py-0.5 text-[9.5px] font-semibold leading-none text-[#195446]">
+                  Luring
+                </span>
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[13px] font-bold text-ink">{localOption.label}</span>
+                  {activeBasemap === "luring" ? (
+                    <span className="inline-flex items-center gap-1 rounded-xs bg-tidal px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                      <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                      Aktif
+                    </span>
+                  ) : null}
+                </div>
+                <div className="mt-0.5 text-[11.5px] text-ink-secondary">
+                  Arsip vektor Protomaps / OSM Teluk Pakedai (z0–14)
+                </div>
+              </div>
+            </button>
+
+            <details
+              open={onlineEsriEnabled}
+              className="rounded-sm border border-ocean/12 bg-cloud/75 px-2.5 py-2"
+            >
+              <summary className="cursor-pointer text-[11.5px] font-semibold text-ink-secondary hover:text-ink">
+                Peta dasar daring opsional (Esri ·{" "}
+                {onlineEsriEnabled ? "4 tersedia" : "4 belum aktif / izin tertunda"})
+              </summary>
+              <div className="mt-2 grid grid-cols-2 gap-1.5">
+                {onlineOptions.map((opt) => {
+                  const selected = opt.id === activeBasemap;
+                  const onlineDisabled = !onlineEsriEnabled;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      aria-disabled={onlineDisabled}
+                      disabled={onlineDisabled}
+                      onClick={() => {
+                        if (!onlineDisabled) onSelectBasemap(opt.id);
+                      }}
                       className={cn(
-                        "absolute left-1 top-1 rounded-xs px-1 py-0.5 text-[9.5px] font-semibold leading-none",
-                        opt.availability === "offline"
-                          ? "bg-[#EEF7F4] text-[#195446]"
-                          : onlineDisabled
-                            ? "bg-[#FCF7EC] text-[#6E4E12]"
-                            : "bg-white/90 text-ink"
+                        "group flex items-center gap-2 overflow-hidden rounded-sm border p-1.5 text-left transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                        onlineDisabled
+                          ? "cursor-not-allowed border-ocean/10 bg-white/60 opacity-65"
+                          : selected
+                            ? "border-tidal bg-white ring-2 ring-tidal/35"
+                            : "border-ocean/15 bg-white/90 hover:border-ocean/35"
                       )}
                     >
-                      {onlineDisabled ? "Izin tertunda" : opt.availabilityLabel}
-                    </span>
-                    {selected ? (
-                      <span className="absolute right-1 top-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-tidal text-white shadow-sm">
-                        <Check className="h-2.5 w-2.5" aria-hidden="true" />
-                      </span>
-                    ) : null}
-                  </div>
-                  <div className="px-2 py-1.5">
-                    <div className="text-[12px] font-semibold leading-tight text-ink">
-                      {opt.label}
-                    </div>
-                    <div className="mt-0.5 text-[10.5px] leading-tight text-ink-secondary">
-                      {compareActive && opt.recommendedForCompare
-                        ? "Saran banding"
-                        : opt.roleLabel}
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
+                      <div className="relative h-10 w-12 shrink-0 overflow-hidden rounded-xs">
+                        <BasemapThumbnail
+                          id={opt.id}
+                          suppressRemoteTile={suppressRemoteThumbs}
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[11.5px] font-semibold leading-tight text-ink">
+                          {opt.label}
+                        </div>
+                        <div className="mt-0.5 text-[10px] leading-tight text-ink-secondary">
+                          {onlineDisabled ? "Izin tertunda" : opt.roleLabel}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </details>
           </div>
 
-          <div className="mt-2.5 border-t border-ocean/10 pt-2 text-[11px] leading-snug text-ink-secondary">
+          <div className="border-t border-ocean/10 pt-2 text-[11px] leading-snug text-ink-secondary">
             {activeOption.attributionFull}. {authSummary.noteId}
           </div>
         </div>

@@ -20,6 +20,7 @@
 - **`pmtiles` (`4.5.0`)**: `BSD-3-Clause` — pustaka pembaca HTTP Range request PMTiles.
 - **`maplibre-gl` (`6.20.0`)**: `BSD-3-Clause` — mesin render peta WebGL/WebWorker lokal.
 
-## 4. Pembatasan Layanan Daring & Data Pemerintah
-- **Esri Online Basemaps**: Dinonaktifkan secara default pada rilis lokal terkontrol RC2 (`NEXT_PUBLIC_SMR_DISABLE_ONLINE_BASEMAPS=1`) hingga izin layanan spesifik dan autentikasi terkonfirmasi. Kepemilikan kunci API saja **bukan** bukti hak redistribusi. Tidak pernah ada pengunduhan massal ubin Esri.
+## 4. Perbedaan Sumber Geografis & Pembatasan Layanan Daring / Data Pemerintah
+- **Konfigurasi Kartografi Sungai vs Garis Pantai (`OSM` vs `BIG/RBI`)**: Lapisan `water` pada arsip Protomaps/OSM memuat poligon perairan (laut/estuari) sekaligus *LineString* alur sungai pedalaman. Lapisan isian air (`bm-luring-water`) dibatasi ketat pada poligon (`["==", ["geometry-type"], "Polygon"]`) dan alur sungai digambar sebagai garis (`bm-luring-waterways`), sehingga tidak menimbulkan poligon warna air palsu di daratan. Perbedaan minor garis pantai pasang surut antara poligon air OSM dan batas desa otoritatif `BIG/RBI` (`EPSG:32749`) merupakan perbedaan sumber yang asli; geometri penelitian tidak pernah diubah agar cocok dengan peta dasar.
+- **Esri Online Basemaps**: Dinonaktifkan secara default pada rilis lokal terkontrol RC2.1 (`NEXT_PUBLIC_SMR_DISABLE_ONLINE_BASEMAPS=1`) hingga izin layanan spesifik dan autentikasi terkonfirmasi. Kepemilikan kunci API saja **bukan** bukti hak redistribusi. Tidak pernah ada pengunduhan massal ubin Esri.
 - **Batas Desa & Aset Produktif BIG/RBI**: Tunduk pada pembatasan hak distribusi instansi terkait; publikasi daring tetap **HOLD**.

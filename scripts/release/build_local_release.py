@@ -27,7 +27,7 @@ sys.path.insert(0, str(ETL_DIR))
 from generate_mobile_hero_derivative import verify_derivative  # noqa: E402
 from prepare_active_snapshot_dist import stage_active_snapshot  # noqa: E402
 
-DEFAULT_RELEASE_NAME = "SMR-GEOSAC2027-v1.0.0-rc.2-local"
+DEFAULT_RELEASE_NAME = "SMR-GEOSAC2027-v1.0.0-rc.2.1-local"
 
 
 def win_long(path: Path) -> str:
@@ -243,21 +243,21 @@ def build_release(output_dir: Path, release_name: str) -> dict[str, object]:
 
     rev_out = output_dir / "release-review"
     rev_out.mkdir(parents=True, exist_ok=True)
-    ux7_dir = ROOT / "review-screenshots" / "ux7"
+    ux7_dir = ROOT / "review-screenshots" / "ux7-rc2-1"
     ux7_assets = (
-        "ux7_rc2_contact_sheet.png",
-        "ux7_rc2_walkthrough.webm",
-        "01-rc2-landing-mobile-390.png",
-        "02-rc2-peta-pmtiles-1440.png",
-        "03-rc2-peta-mobile-390.png",
-        "04-rc2-verifikasi-1440.png",
-        "05-rc2-verifikasi-mobile-390.png",
-        "06-rc2-landing-1440.png",
+        "ux7_rc2_1_contact_sheet.png",
+        "ux7_rc2_1_walkthrough.webm",
+        "01-rc2-1-landing-mobile-390.png",
+        "02-rc2-1-peta-pmtiles-1440.png",
+        "03-rc2-1-peta-mobile-390.png",
+        "04-rc2-1-verifikasi-1440.png",
+        "05-rc2-1-verifikasi-mobile-390.png",
+        "06-rc2-1-landing-1440.png",
     )
     for fname in ux7_assets:
         src_asset = ux7_dir / fname
         if not src_asset.is_file():
-            raise FileNotFoundError(f"Missing UX.7 RC2 visual artifact: {src_asset}")
+            raise FileNotFoundError(f"Missing RC2.1 visual artifact: {src_asset}")
         shutil.copy2(src_asset, rev_out / fname)
     reused_sheets = (
         ROOT / "review-screenshots" / "ux4" / "09_contact_sheet_ux4.png",

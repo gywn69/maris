@@ -10,7 +10,7 @@ set "PORT_FILE=%RELEASE_DIR%\.smr-server.port"
 
 echo ========================================================================
 echo  SMR Teluk Pakedai - Local Release Launcher (Offline 127.0.0.1)
-echo  Release : SMR-GEOSAC2027-v1.0.0-rc.2-local
+echo  Release : SMR-GEOSAC2027-v1.0.0-rc.2.1-local
 echo  Dataset : research-snapshot-2026-11-27-r2
 echo ========================================================================
 

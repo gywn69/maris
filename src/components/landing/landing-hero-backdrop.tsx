@@ -1,18 +1,28 @@
 "use client";
 
 import * as React from "react";
+import "maplibre-gl/dist/maplibre-gl.css";
 import {
+  buildLandingRegionalMapStyle,
   buildUnifiedMapStyle,
   hasAuthorizedEsriBasemap,
 } from "@/components/map/basemap-config";
+import { DEFAULT_DATASET_VERSION } from "@/lib/data/version";
 import { isExplicitOfflineActive, syncOfflineFromUrl } from "@/lib/offline/offline-mode";
 
 export interface LandingHeroBackdropProps {
+  datasetVersion?: string;
   imagery2026RgbUrl: string;
   imagery2026RgbMobileUrl: string;
+  imagery2026Coordinates?: [
+    [number, number],
+    [number, number],
+    [number, number],
+    [number, number],
+  ];
 }
 
-type BackdropMode = "online-map" | "offline-local";
+type BackdropMode = "online-map" | "regional-pmtiles" | "static-fallback";
 
 function supportsWebGL(): boolean {
   if (typeof document === "undefined") return false;
@@ -31,19 +41,24 @@ function supportsWebGL(): boolean {
   }
 }
 
+let landingPmtilesRegistered = false;
+
 /**
- * Full-bleed contextual coastal backdrop for Scene 1 of `/`.
- * - Online (with WebGL): renders non-interactive Esri World Imagery contextual framing
- *   over Teluk Pakedai (kept clearly labeled & separate from scientific Sentinel-2 evidence).
- * - Explicit offline (`?offline=1` / `?basemap=luring` / offline browser) or no WebGL / tile error:
- *   makes ZERO external network requests and falls back cleanly to local Sentinel-2 2026 imagery.
+ * Full-bleed geographically contextualized coastal backdrop for Scene 1 of `/`.
+ * - Default/offline RC2 mode (with WebGL): mounts a non-interactive MapLibre canvas
+ *   using our licensed local Protomaps/OSM PMTiles regional vector basemap combined
+ *   with the georeferenced Sentinel-2 2026 study-area composite (0 external requests).
+ * - Authorized online mode: renders Esri World Imagery contextual framing.
+ * - No WebGL / jsdom / fallback: renders static Sentinel-2 study-area backdrop cleanly.
  */
 export function LandingHeroBackdrop({
+  datasetVersion = DEFAULT_DATASET_VERSION,
   imagery2026RgbUrl,
   imagery2026RgbMobileUrl,
+  imagery2026Coordinates,
 }: LandingHeroBackdropProps) {
   const containerRef = React.useRef<HTMLDivElement | null>(null);
-  const [mode, setMode] = React.useState<BackdropMode>("offline-local");
+  const [mode, setMode] = React.useState<BackdropMode>("static-fallback");
   const [mapReady, setMapReady] = React.useState(false);
 
   const [offlineChangeTick, setOfflineChangeTick] = React.useState(0);
@@ -56,16 +71,21 @@ export function LandingHeroBackdrop({
 
   React.useEffect(() => {
     syncOfflineFromUrl();
-    const forceOfflineDefault =
-      process.env.NEXT_PUBLIC_SMR_OFFLINE_DEFAULT === "1" ||
-      !hasAuthorizedEsriBasemap();
-    if (forceOfflineDefault || isExplicitOfflineActive() || !supportsWebGL()) {
-      setMode("offline-local");
+    if (!supportsWebGL()) {
+      setMode("static-fallback");
       setMapReady(false);
       return;
     }
 
-    setMode("online-map");
+    const useOnline =
+      hasAuthorizedEsriBasemap() &&
+      process.env.NEXT_PUBLIC_SMR_OFFLINE_DEFAULT !== "1" &&
+      !isExplicitOfflineActive();
+
+    const targetMode: BackdropMode = useOnline ? "online-map" : "regional-pmtiles";
+    setMode(targetMode);
+    setMapReady(false);
+
     let cancelled = false;
     let mapInstance: { remove: () => void } | null = null;
     let tileErrors = 0;
@@ -75,21 +95,44 @@ export function LandingHeroBackdrop({
       if (!container || cancelled) return;
 
       try {
-        const maplibreglModule = await import("maplibre-gl");
+        const [maplibreglModule, pmtilesModule] = await Promise.all([
+          import("maplibre-gl"),
+          import("pmtiles"),
+        ]);
         const maplibregl =
           (maplibreglModule as unknown as { default?: typeof maplibreglModule }).default ??
           maplibreglModule;
         if (cancelled || !containerRef.current) return;
 
-        const style = buildUnifiedMapStyle("satelit", { hasLocalPmtiles: false });
+        if (!landingPmtilesRegistered) {
+          try {
+            const protocol = new pmtilesModule.Protocol();
+            maplibregl.addProtocol("pmtiles", protocol.tile);
+            landingPmtilesRegistered = true;
+          } catch {
+            landingPmtilesRegistered = true;
+          }
+        }
+        maplibregl.setWorkerUrl("/vendor/maplibre-gl-worker.mjs");
+
+        const style =
+          targetMode === "online-map"
+            ? buildUnifiedMapStyle("satelit", { hasLocalPmtiles: true })
+            : buildLandingRegionalMapStyle(
+                imagery2026RgbUrl,
+                imagery2026Coordinates,
+                datasetVersion
+              );
+
+        const isDesktop = typeof window !== "undefined" && window.innerWidth >= 1024;
         const map = new maplibregl.Map({
           container: containerRef.current,
           style,
-          center: [109.16, -0.24],
-          zoom: 10.6,
+          center: isDesktop ? [109.068, -0.42] : [109.133, -0.425],
+          zoom: isDesktop ? 10.85 : 10.05,
           interactive: false,
           attributionControl: false,
-          fadeDuration: 200,
+          fadeDuration: 0,
         });
 
         mapInstance = map;
@@ -97,30 +140,18 @@ export function LandingHeroBackdrop({
         map.once("load", () => {
           if (cancelled) return;
           setMapReady(true);
-          try {
-            map.fitBounds(
-              [
-                [109.08, -0.37],
-                [109.26, -0.11],
-              ],
-              {
-                padding: { top: 72, bottom: 36, left: 420, right: 32 },
-                duration: 0,
-              }
-            );
-          } catch {
-            // Ignore resize edge cases on narrow screens
-          }
         });
 
         map.on("error", () => {
-          tileErrors += 1;
-          if (!cancelled && tileErrors >= 4) {
-            setMode("offline-local");
+          if (targetMode === "online-map") {
+            tileErrors += 1;
+            if (!cancelled && tileErrors >= 4) {
+              setMode("static-fallback");
+            }
           }
         });
       } catch {
-        if (!cancelled) setMode("offline-local");
+        if (!cancelled) setMode("static-fallback");
       }
     }
 
@@ -136,24 +167,26 @@ export function LandingHeroBackdrop({
         }
       }
     };
-  }, [offlineChangeTick]);
+  }, [offlineChangeTick, datasetVersion, imagery2026RgbUrl, imagery2026Coordinates]);
+
+  const showMapCanvas = mode === "online-map" || mode === "regional-pmtiles";
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0A2029]">
-      {/* Online contextual Esri canvas (unmounted in offline/fallback mode -> 0 external requests) */}
-      {mode === "online-map" ? (
-        <div
-          ref={containerRef}
-          className={`absolute inset-0 transition-opacity duration-500 ${
-            mapReady ? "opacity-100" : "opacity-0"
-          }`}
-        />
-      ) : null}
-
-      {/* Local study-area imagery & coastal atmospheric plane (visible offline, before mapReady, or fallback) */}
+      {/* Live MapLibre backdrop (always mounted so ref is ready on first effect; visible once loaded) */}
       <div
-        className={`absolute inset-0 transition-opacity duration-500 ${
-          mode === "online-map" && mapReady ? "opacity-0" : "opacity-100"
+        ref={containerRef}
+        data-testid={showMapCanvas ? "landing-map-backdrop" : undefined}
+        data-map-ready={mapReady ? "true" : "false"}
+        className={`absolute inset-0 transition-opacity duration-300 ${
+          showMapCanvas && mapReady ? "opacity-100" : "opacity-0"
+        }`}
+      />
+
+      {/* Fallback atmospheric study-area imagery when MapLibre/WebGL is inactive */}
+      <div
+        className={`absolute inset-0 transition-opacity duration-300 ${
+          showMapCanvas && mapReady ? "opacity-0" : "opacity-100"
         }`}
       >
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_72%_40%,rgba(88,166,140,0.22)_0%,transparent_58%),radial-gradient(ellipse_at_22%_82%,rgba(23,107,112,0.30)_0%,transparent_55%)]" />
@@ -176,15 +209,19 @@ export function LandingHeroBackdrop({
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(9,28,36,0.92)_0%,rgba(9,28,36,0.78)_44%,rgba(9,28,36,0.28)_76%,rgba(9,28,36,0.42)_100%)]" />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,28,36,0.45)_0%,transparent_24%,transparent_72%,rgba(9,28,36,0.86)_100%)]" />
 
-      {/* Unmistakable attribution / source separation chip */}
-      <div className="pointer-events-auto absolute bottom-3 right-3 z-10 max-w-[calc(100%-1.5rem)] rounded-sm border border-white/15 bg-[#0A2029]/80 px-2.5 py-1 text-[11px] font-medium text-[#D5E6E0] backdrop-blur-sm sm:bottom-4 sm:right-5">
+      {/* Explicit geographic source separation caption */}
+      <div className="pointer-events-auto absolute bottom-3 right-3 z-10 max-w-[calc(100%-1.5rem)] rounded-sm border border-white/15 bg-[#0A2029]/85 px-2.5 py-1 text-[11px] font-medium text-[#D5E6E0] backdrop-blur-sm sm:bottom-4 sm:right-5">
         {mode === "online-map" && mapReady ? (
           <span>
-            Konteks geografis: Esri World Imagery (bukan bukti skrining ilmiah Sentinel-2)
+            Konteks geografis: Esri World Imagery (terpisah dari bukti ilmiah Sentinel-2)
+          </span>
+        ) : mode === "regional-pmtiles" && mapReady ? (
+          <span>
+            Konteks wilayah: © OpenStreetMap · Protomaps (arsip lokal) | Citra kajian: Sentinel-2 2026 10 m
           </span>
         ) : (
           <span>
-            Mode lokal: Komposit tahunan Sentinel-2 2026 (10 m · wilayah pilot Teluk Pakedai)
+            Citra kajian: Sentinel-2 2026 (10 m · wilayah pilot Teluk Pakedai)
           </span>
         )}
       </div>

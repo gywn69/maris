@@ -24,6 +24,12 @@ export interface LandingPageData {
   releaseDate: string;
   imagery2026RgbUrl: string;
   imagery2026RgbMobileUrl: string;
+  imagery2026Coordinates?: [
+    [number, number],
+    [number, number],
+    [number, number],
+    [number, number],
+  ];
   totalAreaHa: number;
   totalUnits: number;
   adequateUnits: number;
@@ -239,6 +245,7 @@ export async function loadLandingData(): Promise<LandingPageData> {
     imagery2026RgbUrl:
       s2Rgb?.webp_url ?? `/datasets/${manifest.dataset_version}/imagery/s2_2026_rgb.webp`,
     imagery2026RgbMobileUrl: "/imagery/s2_2026_rgb_mobile.webp",
+    imagery2026Coordinates: s2Rgb?.maplibre_coordinates,
     totalAreaHa: pilotScope.total_area_ha,
     totalUnits: baseline.total_units,
     adequateUnits: baseline.adequate_units,

@@ -41,6 +41,8 @@ export interface ScenarioOverlayState {
   scenarioChangedAreaHa: number | null;
   smrChangedCount: number;
   smrChangedAreaHa: number | null;
+  isScenarioPending: boolean;
+  loadedScenarioId: string | null;
   scenarioLoading: boolean;
   scenarioError: string | null;
 }
@@ -80,6 +82,7 @@ export function useScenarioOverlay(
 
     const controller = new AbortController();
     const mySeq = ++reqSeqRef.current;
+    setShard(null);
     setLoading(true);
     setError(null);
 
@@ -114,7 +117,7 @@ export function useScenarioOverlay(
   }, [scenarioId, scale]);
 
   const effective = React.useMemo(() => {
-    if (!baseUnitsGeoJson || !shard || !scenarioId || scale !== 300) {
+    if (!baseUnitsGeoJson || !shard || !scenarioId || scale !== 300 || shard.scenario_id !== scenarioId) {
       return {
         geo: baseUnitsGeoJson,
         activeChangedCount: 0,
@@ -184,9 +187,16 @@ export function useScenarioOverlay(
         ? scopeSummary?.CGMD23_changed_vs_base_ha
         : scopeSummary?.SMR23_changed_vs_base_ha;
 
+  const isScenarioPending = Boolean(
+    scenarioId &&
+      scale === 300 &&
+      !error &&
+      (loading || !shard || shard.scenario_id !== scenarioId)
+  );
+
   return {
     effectiveUnitsGeoJson: effective.geo,
-    scenarioParams: shard?.parameters ?? null,
+    scenarioParams: isScenarioPending ? null : (shard?.parameters ?? null),
     scenarioChangedCount: activeCountFromSummary ?? effective.activeChangedCount,
     scenarioChangedAreaHa:
       typeof activeHaFromSummary === "number" ? activeHaFromSummary : null,
@@ -195,6 +205,8 @@ export function useScenarioOverlay(
       typeof scopeSummary?.SMR23_changed_vs_base_ha === "number"
         ? scopeSummary.SMR23_changed_vs_base_ha
         : null,
+    isScenarioPending,
+    loadedScenarioId: shard?.scenario_id ?? null,
     scenarioLoading: loading,
     scenarioError: error,
   };

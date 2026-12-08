@@ -284,7 +284,7 @@ export function LayerLegendPanel({
             onCheckedChange={(v) =>
               onUpdateState((prev) => ({ ...prev, showScreeningGrid: v }))
             }
-            label={`Grid keputusan ${state.scale} m`}
+            label={`Petak analisis ${state.scale} m`}
             description={MODEL_LABELS_ID[state.model].label}
           />
         </div>

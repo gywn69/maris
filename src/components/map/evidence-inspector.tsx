@@ -60,6 +60,7 @@ export interface EvidenceInspectorProps {
   activeScenario?: ActiveUnitScenarioContext | null;
   unitDetail: Record<string, unknown> | null;
   loading: boolean;
+  status?: "idle" | "loading" | "ready" | "not_found" | "error";
   error: string | null;
   filteredExportHref: string;
   technicalOpen?: boolean;
@@ -132,6 +133,7 @@ export function EvidenceInspector({
   activeScenario = null,
   unitDetail,
   loading,
+  status,
   error,
   filteredExportHref,
   technicalOpen,
@@ -190,7 +192,7 @@ export function EvidenceInspector({
         </div>
 
         <div className="rounded-md border border-ocean/15 bg-white/85 p-3.5 text-support leading-relaxed text-ink-secondary">
-          <strong className="text-ink">Contoh lokasi kanonik:</strong>{" "}
+          <strong className="text-ink">Contoh lokasi:</strong>{" "}
           {scale === 300 ? (
             <>
               Buka unit <span className="font-mono text-ink">TB_300_980_33197</span> di Desa Tanjung Bunga (9,00 ha) untuk melihat tumpang tindih referensi perkebunan dan ketidaksepakatan produk mangrove.
@@ -229,7 +231,16 @@ export function EvidenceInspector({
     );
   }
 
-  if (loading) {
+  const matchesSelection = Boolean(
+    unitDetail && String(unitDetail.unit_id ?? "") === selectedUnitId
+  );
+
+  const effectivelyLoading =
+    loading ||
+    status === "loading" ||
+    (!error && status !== "not_found" && status !== "error" && !matchesSelection);
+
+  if (effectivelyLoading) {
     return (
       <div className="space-y-3" aria-busy="true">
         <div className="flex items-center justify-between">
@@ -244,12 +255,12 @@ export function EvidenceInspector({
             <X className="h-4 w-4" aria-hidden="true" />
           </IconButton>
         </div>
-        <LoadingSkeleton label={`Memuat bukti unit ${selectedUnitId}...`} lines={6} />
+        <LoadingSkeleton label={`Memuat bukti lokasi ${selectedUnitId}...`} lines={6} />
       </div>
     );
   }
 
-  if (error || !unitDetail) {
+  if (status === "not_found") {
     return (
       <div className="space-y-3">
         <div className="flex items-center justify-between">
@@ -265,8 +276,35 @@ export function EvidenceInspector({
           </IconButton>
         </div>
         <ErrorState
-          title="Gagal memuat detail unit"
-          message={error ?? "Rekam unit tidak ditemukan."}
+          title="Lokasi tidak ditemukan"
+          message={
+            error ??
+            `Rekam unit ${selectedUnitId} tidak tersedia pada skala atau protokol yang dipilih.`
+          }
+          onRetry={onRetry}
+        />
+      </div>
+    );
+  }
+
+  if (status === "error" || error || !unitDetail) {
+    return (
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-section font-medium text-ink">
+            {selectedUnitId}
+          </span>
+          <IconButton
+            ariaLabel="Tutup pemilihan unit"
+            variant="ghost"
+            onClick={onClearSelection}
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </IconButton>
+        </div>
+        <ErrorState
+          title="Gagal memuat detail lokasi"
+          message={error ?? "Permintaan detail lokasi gagal diselesaikan."}
           onRetry={onRetry}
         />
       </div>

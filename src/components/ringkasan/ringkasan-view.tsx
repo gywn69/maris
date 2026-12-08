@@ -102,7 +102,7 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
               <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
                 |
               </span>
-              <EvidenceStatus tone="hold" label="Validasi Independen: HOLD" />
+              <EvidenceStatus tone="hold" label="Belum diverifikasi secara independen" />
             </div>
 
             <h1 className="text-page font-bold leading-tight text-ink sm:text-[32px]">
@@ -132,7 +132,7 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
               </dd>
             </div>
             <div>
-              <dt className="text-[12px] font-semibold text-ink-secondary">Grid Keputusan 300 m</dt>
+              <dt className="text-[12px] font-semibold text-ink-secondary">Petak Analisis 300 m</dt>
               <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
                 {formatNumberId(baseline300m.total_units)}{" "}
                 <span className="text-support font-medium text-ink-secondary">unit</span>

@@ -1,4 +1,4 @@
-# Demo Runbook — SMR Teluk Pakedai (`SMR-GEOSAC2027-v1.0.0-rc.2-local`)
+# Demo Runbook — SMR Teluk Pakedai (`SMR-GEOSAC2027-v1.0.0-rc.2.1-local`)
 
 > **Catatan Format Waktu**: Alur **60 detik**, **3 menit**, dan **5 menit** di bawah adalah format modul fleksibel untuk sesi demonstrasi juri/pemangku kepentingan, **bukan batas waktu resmi lomba GEOSAC 2027**. Seluruh data berasal dari paket aktif `research-snapshot-2026-11-27-r2` yang berjalan offline penuh di `127.0.0.1` menggunakan peta dasar lokal **Protomaps/OSM PMTiles** (`Luring lokal`).
 

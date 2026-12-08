@@ -60,7 +60,7 @@ describe("UX.6 Evidence Intelligence, Atlas Cropping & Offline Continuity", () =
     ).toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole("button", { name: /Buka perbesaran Sentinel-2 2025 · Warna Asli \(RGB\)/i })
+      screen.getByRole("button", { name: /Perbesar Sentinel-2 2025 · Warna Asli \(RGB\)/i })
     );
     expect(screen.getByRole("button", { name: "Perbesaran 3 kali" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Buka Lembar Atlas Penuh \(#6\)/i }));

@@ -1,6 +1,6 @@
 # Quick Start — Rilis Lokal Portabel SMR
 
-Versi rilis: **`SMR-GEOSAC2027-v1.0.0-rc.2-local`** · Dataset aktif: **`research-snapshot-2026-11-27-r2`**
+Versi rilis: **`SMR-GEOSAC2027-v1.0.0-rc.2.1-local`** · Dataset aktif: **`research-snapshot-2026-11-27-r2`**
 
 ---
 
@@ -10,7 +10,7 @@ Versi rilis: **`SMR-GEOSAC2027-v1.0.0-rc.2-local`** · Dataset aktif: **`researc
 - **Offline Penuh**: Menggunakan arsip peta dasar lokal **Protomaps/OSM PMTiles** (`teluk-pakedai.pmtiles`) tanpa koneksi internet, tanpa permintaan ubin Esri daring eksternal, tanpa Antigravity, Python `.venv`, Docker, ataupun proses build ulang.
 
 ## 2. Menjalankan Aplikasi
-1. Ekstrak atau salin folder rilis `SMR-GEOSAC2027-v1.0.0-rc.2-local` ke lokasi kerja lokal yang dapat ditulis.
+1. Ekstrak atau salin folder rilis `SMR-GEOSAC2027-v1.0.0-rc.2.1-local` ke lokasi kerja lokal yang dapat ditulis.
 2. Klik dua kali **`START_SMR.bat`** (atau jalankan melalui Command Prompt / PowerShell: `.\START_SMR.bat`).
 3. Skrip akan otomatis:
    - Memeriksa ketersediaan `node` versi `>= 22`.
@@ -23,4 +23,4 @@ Versi rilis: **`SMR-GEOSAC2027-v1.0.0-rc.2-local`** · Dataset aktif: **`researc
 2. Skrip hanya menghentikan PID proses Node milik server SMR (`.smr-server.pid`) tanpa mengganggu aplikasi lain.
 
 ## 4. Rencana Cadangan Offline
-Jika perangkat di lokasi demonstrasi tidak memiliki Node.js `>= 22` atau WebGL bermasalah, buka folder **`release-review/`** dan ikuti [BACKUP_DEMO_OFFLINE.md](../release-review/BACKUP_DEMO_OFFLINE.md) menggunakan rekaman video `ux7_rc2_walkthrough.webm`, contact sheet visual RC2, dan tangkapan layar terverifikasi UX.4–UX.7.
+Jika perangkat di lokasi demonstrasi tidak memiliki Node.js `>= 22` atau WebGL bermasalah, buka folder **`release-review/`** dan ikuti [BACKUP_DEMO_OFFLINE.md](../release-review/BACKUP_DEMO_OFFLINE.md) menggunakan rekaman video `ux7_rc2_1_walkthrough.webm`, contact sheet visual RC2.1, dan tangkapan layar terverifikasi UX.4–UX.7.

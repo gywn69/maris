@@ -26,9 +26,9 @@ export interface FourImageEvidenceViewerProps {
 type BandFilterMode = "all" | "rgb" | "nir";
 
 const VIEW_MODE_OPTIONS: ReadonlyArray<{ value: BandFilterMode; label: string }> = [
-  { value: "all", label: "Semua 4 Citra" },
-  { value: "rgb", label: "Bandingkan RGB" },
-  { value: "nir", label: "Bandingkan NIR-R-G" },
+  { value: "all", label: "Semua (4)" },
+  { value: "rgb", label: "RGB" },
+  { value: "nir", label: "NIR-R-G" },
 ];
 
 export function FourImageEvidenceViewer({
@@ -104,15 +104,15 @@ export function FourImageEvidenceViewer({
   return (
     <div
       data-testid="four-image-evidence-viewer"
-      className="space-y-3 rounded-md border border-ocean/[0.12] bg-cloud p-3.5 sm:p-4"
+      className="space-y-3 border-t border-ocean/10 pt-4"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
           <h3 className="text-support font-bold text-ink">
-            Perbandingan 4 Citra Sentinel-2 10 m ({reviewId} · Atlas #{atlasPage})
+            5. Perbandingan 4 Citra Sentinel-2 10 m ({reviewId} · Atlas #{atlasPage})
           </h3>
           <p className="text-[12px] text-ink-secondary">
-            Potongan langsung non-destruktif dari lembar atlas asli Stage 6E.5 untuk {unitId}. Klik panel mana pun untuk memperbesar.
+            Potongan non-destruktif dari lembar atlas asli untuk {unitId}. Ketuk panel mana pun untuk memperbesar.
           </p>
         </div>
 
@@ -121,50 +121,43 @@ export function FourImageEvidenceViewer({
           variant="outline"
           size="sm"
           onClick={onOpenFullAtlas}
-          className="min-h-[44px] w-full sm:w-auto"
+          aria-label={`Buka lembar atlas penuh (#${atlasPage})`}
+          className="min-h-[44px] shrink-0 whitespace-nowrap"
         >
           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Buka Lembar Atlas Penuh</span>
+          <span>Atlas #{atlasPage}</span>
         </Button>
       </div>
 
-      <div className="space-y-1.5">
-        <span
-          id="band-mode-group-label"
-          className="block text-[12px] font-semibold text-ink-secondary"
-        >
-          Pilih kombinasi band dan tahun citra
-        </span>
-        <div
-          role="radiogroup"
-          aria-labelledby="band-mode-group-label"
-          className="grid grid-cols-1 gap-1.5 rounded-md border border-ocean/14 bg-white/75 p-1.5 sm:inline-flex sm:flex-wrap sm:items-center sm:gap-1"
-        >
-          {VIEW_MODE_OPTIONS.map((opt) => {
-            const active = opt.value === bandFilter;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => setBandFilter(opt.value)}
-                className={cn(
-                  "flex min-h-[44px] w-full items-center justify-center rounded-sm px-3.5 py-2 text-support font-semibold transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal sm:w-auto",
-                  active
-                    ? "bg-tidal text-white shadow-sm"
-                    : "text-ink-secondary hover:bg-ocean/10 hover:text-ink"
-                )}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
+      <div
+        role="radiogroup"
+        aria-label="Pilih kombinasi band dan tahun citra"
+        className="grid grid-cols-3 gap-1 rounded-md border border-ocean/14 bg-cloud/80 p-1"
+      >
+        {VIEW_MODE_OPTIONS.map((opt) => {
+          const active = opt.value === bandFilter;
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => setBandFilter(opt.value)}
+              className={cn(
+                "flex min-h-[44px] items-center justify-center rounded-sm px-2 py-1.5 text-[12px] font-semibold transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal sm:text-support",
+                active
+                  ? "bg-tidal text-white shadow-sm"
+                  : "text-ink-secondary hover:bg-white/75 hover:text-ink"
+              )}
+            >
+              {opt.label}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Paired 2-column responsive comparison grid */}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+      {/* Maximized 2-column responsive image comparison grid */}
+      <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
         {visiblePanels.map((panelKey) => {
           const meta = ATLAS_PANEL_META[panelKey];
           const crop = computeCssCropStyle(verifiedRowIndex, panelKey);
@@ -173,39 +166,13 @@ export function FourImageEvidenceViewer({
           return (
             <div
               key={panelKey}
-              className="flex flex-col overflow-hidden rounded-sm border border-ocean/15 bg-white"
+              className="group relative overflow-hidden rounded-sm border border-ocean/15 bg-[#DCEBE7]"
             >
-              <div className="flex items-center justify-between gap-1.5 border-b border-ocean/10 bg-white px-2.5 py-1.5">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-[11.5px] font-bold text-ink">
-                    {meta.year}
-                  </span>
-                  <span
-                    className={cn(
-                      "whitespace-nowrap rounded-xs px-1.5 py-0.5 font-mono text-[10.5px] font-semibold",
-                      meta.band === "RGB"
-                        ? "bg-cloud text-ink-secondary"
-                        : "bg-[#EEF7F4] text-[#195446]"
-                    )}
-                  >
-                    {meta.band}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => openPanelZoom(panelKey)}
-                  aria-label={`Perbesar citra ${meta.labelId} untuk ${unitId}`}
-                  className="inline-flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-xs text-tidal-deep hover:bg-cloud focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
-                >
-                  <Maximize2 className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-
               <button
                 type="button"
                 onClick={() => openPanelZoom(panelKey)}
-                aria-label={`Buka perbesaran ${meta.labelId}`}
-                className="relative block w-full overflow-hidden bg-[#DCEBE7] focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-[-2px] focus-visible:outline-tidal"
+                aria-label={`Perbesar ${meta.labelId}`}
+                className="relative block w-full overflow-hidden focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-[-2px] focus-visible:outline-tidal"
                 style={{ aspectRatio: crop.aspectRatio }}
               >
                 <img
@@ -217,26 +184,41 @@ export function FourImageEvidenceViewer({
                   className="select-none"
                 />
               </button>
+
+              <div className="pointer-events-none absolute inset-x-1.5 top-1.5 flex items-center justify-between gap-1">
+                <span className="inline-flex items-center gap-1 rounded-xs bg-[#102F3A]/85 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-white backdrop-blur-xs">
+                  <span>{meta.year}</span>
+                  <span>{meta.band}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => openPanelZoom(panelKey)}
+                  aria-label={`Perbesar citra ${meta.labelId} untuk ${unitId}`}
+                  className="pointer-events-auto inline-flex h-9 w-9 min-h-[36px] min-w-[36px] items-center justify-center rounded-xs bg-white/90 text-tidal-deep shadow-xs hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
+                >
+                  <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           );
         })}
       </div>
 
       {/* Explicit overlay legend & non-validation disclosure */}
-      <div className="space-y-1.5 border-t border-ocean/10 pt-2.5 text-[11.5px] text-ink-secondary">
+      <div className="space-y-1.5 pt-1 text-[11.5px] text-ink-secondary">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="font-semibold text-ink">Simbol panel asli:</span>
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1" title="Kode lapisan: lbs_big">
             <span className="inline-block h-1 w-3 bg-[#00E5FF]" aria-hidden="true" />
-            <span>lbs_big</span>
+            <span>Lahan baku sawah</span>
           </span>
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1" title="Kode lapisan: tambak_rbi">
             <span className="inline-block h-1 w-3 bg-[#F4B942]" aria-hidden="true" />
-            <span>tambak_rbi</span>
+            <span>Tambak</span>
           </span>
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1" title="Kode lapisan: perkebunan_rbi">
             <span className="inline-block h-1 w-3 bg-[#E040FB]" aria-hidden="true" />
-            <span>perkebunan_rbi</span>
+            <span>Perkebunan</span>
           </span>
           <span className="inline-flex items-center gap-1">
             <span className="inline-block h-2.5 w-2.5 border border-ink/40 bg-white" aria-hidden="true" />

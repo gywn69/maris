@@ -1,4 +1,4 @@
-# SMR — Paket Rilis Lokal Portabel (`SMR-GEOSAC2027-v1.0.0-rc.2-local`)
+# SMR — Paket Rilis Lokal Portabel (`SMR-GEOSAC2027-v1.0.0-rc.2.1-local`)
 
 **Spatial Mangrove Reconciliation (SMR)** adalah prototipe aplikasi *coastal decision screening* V2 berbasis web dan peta interaktif untuk dua desa pilot di Kecamatan Teluk Pakedai, Kabupaten Kubu Raya (**Desa Kuala Karang** & **Desa Tanjung Bunga**), dibangun pada snapshot data aktif **`research-snapshot-2026-11-27-r2`**.
 
@@ -13,11 +13,11 @@
 ## Isi Paket Rilis
 - `app/` — Server Next.js produksi terisolasi, pustaka runtime (termasuk `pmtiles`), peta dasar regional `public/basemap/`, font WOFF2 + lisensi OFL-1.1, logo `Logo_SMR.png`, citra Sentinel-2 + turunan hero seluler WebP, serta dataset aktif **`research-snapshot-2026-11-27-r2`** (`284` berkas terverifikasi SHA-256).
 - `docs/` — Kit demonstrasi lengkap mutakhir V2 (`DEMO_RUNBOOK.md`, `QUICK_START.md`, `SCIENTIFIC_EVIDENCE_MATRIX.md`, `TECHNICAL_ARCHITECTURE.md`, `KNOWN_LIMITATIONS.md`, `TROUBLESHOOTING.md`, `RELEASE_NOTES.md`, `THIRD_PARTY_NOTICES.md`).
-- `release-review/` — Contact sheet visual RC2, rekaman video `ux7_rc2_walkthrough.webm`, tangkapan layar terverifikasi, serta `BACKUP_DEMO_OFFLINE.md`.
+- `release-review/` — Contact sheet visual RC2.1, rekaman video `ux7_rc2_1_walkthrough.webm`, tangkapan layar terverifikasi, serta `BACKUP_DEMO_OFFLINE.md`.
 - `CHECKSUMS.sha256` & `RELEASE_MANIFEST.json` — Inventaris berkas lengkap dan digest SHA-256.
 
 ## Pengawasan Ilmiah & Blokir Publikasi
 - **Validasi Independen: HOLD** · **792 / 792 unit: `NOT_AUTHORIZED`** · Skrining ≠ peta bahaya atau otorisasi restorasi/alih fungsi.
-- Layanan peta dasar daring Esri dinonaktifkan pada RC2 hingga izin layanan & autentikasi terkonfirmasi.
+- Layanan peta dasar daring Esri dinonaktifkan pada RC2.1 hingga izin layanan & autentikasi terkonfirmasi.
 - Portabilitas di perangkat fisik kedua berstatus **BELUM DIUJI (`UNTESTED`)**.
 - Publikasi daring & redistribusi aset eksternal **DIBLOKIR** menunggu izin redistribusi `BIG/RBI` serta kliring GEOSAC 2027.

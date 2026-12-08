@@ -176,7 +176,7 @@ export const BASEMAP_OPTIONS: readonly BasemapOption[] = [
     availabilityLabel: "Luring",
     recommendedForCompare: false,
     isDark: false,
-    backgroundHex: "#D4E4E2",
+    backgroundHex: "#B6D4DB",
     esriStyleId: null,
     attributionShort: "© OpenStreetMap · Protomaps (arsip lokal)",
     attributionFull:
@@ -185,9 +185,9 @@ export const BASEMAP_OPTIONS: readonly BasemapOption[] = [
     fallbackGradient:
       "linear-gradient(145deg, #CFE2DF 0%, #EAF2F0 58%, #D8E9E6 100%)",
     palettePreview: {
-      water: "#C5DEE1",
-      land: "#EEF3F1",
-      river: "#92C2CC",
+      water: "#B6D4DB",
+      land: "#E8EFEA",
+      river: "#7EAEC0",
       gridTint: "#176B70",
     },
     layerIds: [
@@ -195,6 +195,8 @@ export const BASEMAP_OPTIONS: readonly BasemapOption[] = [
       "bm-luring-landcover",
       "bm-luring-landuse",
       "bm-luring-water",
+      "bm-luring-waterways",
+      "bm-luring-buildings",
       "bm-luring-roads-minor",
       "bm-luring-roads-major",
       "bm-luring-boundaries",
@@ -422,9 +424,10 @@ export function buildUnifiedMapStyle(
         type: "fill",
         source: "src-luring-pmtiles",
         "source-layer": "earth",
+        filter: ["==", ["geometry-type"], "Polygon"],
         layout: { visibility: vis("luring") },
         paint: {
-          "fill-color": "#EDF2F0",
+          "fill-color": "#E8EFEA",
         },
       },
       {
@@ -432,20 +435,21 @@ export function buildUnifiedMapStyle(
         type: "fill",
         source: "src-luring-pmtiles",
         "source-layer": "landcover",
+        filter: ["==", ["geometry-type"], "Polygon"],
         layout: { visibility: vis("luring") },
         paint: {
           "fill-color": [
             "match",
             ["get", "kind"],
             "forest",
-            "#DFEAE4",
+            "#D2E4D9",
             "wetland",
-            "#DCE9E4",
+            "#CDE0D8",
             "farmland",
-            "#EAEFE6",
-            "#E7EEEC",
+            "#E5ECD9",
+            "#E0EAE4",
           ],
-          "fill-opacity": 0.72,
+          "fill-opacity": 0.78,
         },
       },
       {
@@ -453,18 +457,19 @@ export function buildUnifiedMapStyle(
         type: "fill",
         source: "src-luring-pmtiles",
         "source-layer": "landuse",
+        filter: ["==", ["geometry-type"], "Polygon"],
         layout: { visibility: vis("luring") },
         paint: {
           "fill-color": [
             "match",
             ["get", "kind"],
             "residential",
-            "#E3E8E7",
+            "#DCE4E1",
             "farmland",
-            "#EAEFE6",
-            "#E6ECEA",
+            "#E5ECD9",
+            "#DFEAE5",
           ],
-          "fill-opacity": 0.5,
+          "fill-opacity": 0.45,
         },
       },
       {
@@ -472,9 +477,35 @@ export function buildUnifiedMapStyle(
         type: "fill",
         source: "src-luring-pmtiles",
         "source-layer": "water",
+        filter: ["==", ["geometry-type"], "Polygon"],
         layout: { visibility: vis("luring") },
         paint: {
-          "fill-color": "#C4DCE0",
+          "fill-color": "#B6D4DB",
+        },
+      },
+      {
+        id: "bm-luring-waterways",
+        type: "line",
+        source: "src-luring-pmtiles",
+        "source-layer": "water",
+        filter: ["==", ["geometry-type"], "LineString"],
+        layout: { visibility: vis("luring") },
+        paint: {
+          "line-color": "#7EAEC0",
+          "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.9, 14, 2.2],
+        },
+      },
+      {
+        id: "bm-luring-buildings",
+        type: "fill",
+        minzoom: 13,
+        source: "src-luring-pmtiles",
+        "source-layer": "buildings",
+        filter: ["==", ["geometry-type"], "Polygon"],
+        layout: { visibility: vis("luring") },
+        paint: {
+          "fill-color": "#CFDAD6",
+          "fill-opacity": 0.65,
         },
       },
       {
@@ -485,8 +516,8 @@ export function buildUnifiedMapStyle(
         filter: ["!in", "kind", "highway", "major_road"],
         layout: { visibility: vis("luring") },
         paint: {
-          "line-color": "#B8CBC7",
-          "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.7, 14, 1.5],
+          "line-color": "#ADC2BE",
+          "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.75, 14, 1.5],
         },
       },
       {
@@ -497,7 +528,7 @@ export function buildUnifiedMapStyle(
         filter: ["in", "kind", "highway", "major_road"],
         layout: { visibility: vis("luring") },
         paint: {
-          "line-color": "#8BA8A2",
+          "line-color": "#7A9893",
           "line-width": ["interpolate", ["linear"], ["zoom"], 9, 1.0, 14, 2.4],
         },
       },
@@ -508,7 +539,7 @@ export function buildUnifiedMapStyle(
         "source-layer": "boundaries",
         layout: { visibility: vis("luring") },
         paint: {
-          "line-color": "#6E8D87",
+          "line-color": "#607E79",
           "line-width": 1.1,
           "line-dasharray": [3, 2],
         },
@@ -519,6 +550,143 @@ export function buildUnifiedMapStyle(
   return {
     version: 8,
     name: "SMR Coastal Screening Basemap Style",
+    sources,
+    layers,
+  };
+}
+
+/**
+ * Offline-first dark-oceanic regional MapLibre style for the Landing Hero (`/`),
+ * uniting licensed local PMTiles regional vector context with the Sentinel-2 2026
+ * study-area composite and authoritative pilot boundary outline without external requests.
+ */
+export function buildLandingRegionalMapStyle(
+  imageryUrl: string,
+  imageryCoordinates: [[number, number], [number, number], [number, number], [number, number]] | undefined,
+  datasetVersion: string
+): StyleSpecification {
+  const sources: Record<string, SourceSpecification> = {
+    "src-landing-pmtiles": {
+      type: "vector",
+      url: `pmtiles://${getLocalPmtilesUrl()}`,
+      attribution: "© OpenStreetMap contributors (ODbL 1.0) · Protomaps",
+    },
+    "src-landing-aoi": {
+      type: "geojson",
+      data: `/datasets/${datasetVersion}/reference/pilot_aoi.geojson`,
+    },
+  };
+
+  if (imageryCoordinates) {
+    sources["src-landing-s2"] = {
+      type: "image",
+      url: imageryUrl,
+      coordinates: imageryCoordinates,
+    };
+  }
+
+  const layers: LayerSpecification[] = [
+    {
+      id: "landing-bg-water",
+      type: "background",
+      paint: { "background-color": "#0A2029" },
+    },
+    {
+      id: "landing-pmtiles-earth",
+      type: "fill",
+      source: "src-landing-pmtiles",
+      "source-layer": "earth",
+      filter: ["==", ["geometry-type"], "Polygon"],
+      paint: { "fill-color": "#16363E" },
+    },
+    {
+      id: "landing-pmtiles-landcover",
+      type: "fill",
+      source: "src-landing-pmtiles",
+      "source-layer": "landcover",
+      filter: ["==", ["geometry-type"], "Polygon"],
+      paint: {
+        "fill-color": [
+          "match",
+          ["get", "kind"],
+          "forest",
+          "#1B4540",
+          "wetland",
+          "#19403F",
+          "#173A41",
+        ],
+        "fill-opacity": 0.85,
+      },
+    },
+    {
+      id: "landing-pmtiles-water-poly",
+      type: "fill",
+      source: "src-landing-pmtiles",
+      "source-layer": "water",
+      filter: ["==", ["geometry-type"], "Polygon"],
+      paint: { "fill-color": "#0A2029" },
+    },
+    {
+      id: "landing-pmtiles-water-line",
+      type: "line",
+      source: "src-landing-pmtiles",
+      "source-layer": "water",
+      filter: ["==", ["geometry-type"], "LineString"],
+      paint: {
+        "line-color": "#1E5162",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.9, 14, 1.8],
+      },
+    },
+    {
+      id: "landing-pmtiles-roads",
+      type: "line",
+      source: "src-landing-pmtiles",
+      "source-layer": "roads",
+      paint: {
+        "line-color": "#2C5961",
+        "line-width": 0.9,
+        "line-opacity": 0.75,
+      },
+    },
+    {
+      id: "landing-pmtiles-boundaries",
+      type: "line",
+      source: "src-landing-pmtiles",
+      "source-layer": "boundaries",
+      paint: {
+        "line-color": "#3F7076",
+        "line-width": 1.0,
+        "line-dasharray": [3, 2],
+      },
+    },
+  ];
+
+  if (imageryCoordinates) {
+    layers.push({
+      id: "landing-s2-composite",
+      type: "raster",
+      source: "src-landing-s2",
+      paint: {
+        "raster-opacity": 0.94,
+        "raster-fade-duration": 0,
+      },
+    });
+  }
+
+  layers.push({
+    id: "landing-aoi-outline",
+    type: "line",
+    source: "src-landing-aoi",
+    paint: {
+      "line-color": "#B7D5CB",
+      "line-width": 1.6,
+      "line-opacity": 0.85,
+    },
+  });
+
+  return {
+    version: 8,
+    name: "SMR Landing Regional Offline Backdrop Style",
     sources,
     layers,
   };
@@ -549,7 +717,7 @@ export function applyBasemapVisibility(
     map.setPaintProperty(
       "smr-outside-mask",
       "fill-color",
-      opt.isDark ? "rgba(10, 26, 33, 0.34)" : "rgba(244, 247, 246, 0.42)"
+      opt.isDark ? "rgba(10, 26, 33, 0.34)" : "rgba(232, 239, 234, 0.24)"
     );
   }
   if (map.getLayer("smr-aoi-outline")) {

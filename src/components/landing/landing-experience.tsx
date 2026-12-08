@@ -73,7 +73,7 @@ const CARA_KERJA_STEPS: readonly CaraKerjaStep[] = [
     num: "04",
     title: "Aset produktif terpetakan (BIG dan RBI)",
     summary:
-      "Menyilangkan grid keputusan dengan poligon referensi lahan baku sawah (LBS), tambak, dan perkebunan agar potensi tumpang tindih lahan masyarakat terdeteksi sejak awal.",
+      "Menyilangkan petak analisis dengan poligon referensi lahan baku sawah (LBS), tambak, dan perkebunan agar potensi tumpang tindih lahan masyarakat terdeteksi sejak awal.",
     caveat: "Referensi terpetakan belum membuktikan status aktif, hak guna, atau tenurial di lapangan.",
     visualType: "grid",
     gridMode: "layer_assets",
@@ -177,8 +177,10 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
         className="relative flex min-h-[680px] flex-col justify-between overflow-hidden bg-[#0A2029] pb-16 pt-24 text-white sm:pb-14 sm:pt-28 lg:min-h-[92dvh] lg:pb-14 lg:pt-32"
       >
         <LandingHeroBackdrop
+          datasetVersion={data.datasetVersion}
           imagery2026RgbUrl={data.imagery2026RgbUrl}
           imagery2026RgbMobileUrl={data.imagery2026RgbMobileUrl}
+          imagery2026Coordinates={data.imagery2026Coordinates}
         />
 
         <div className="relative z-10 mx-auto my-auto grid w-full max-w-[1440px] grid-cols-1 items-end gap-8 px-4 sm:px-6 lg:grid-cols-12">
@@ -188,7 +190,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               <span aria-hidden="true" className="hidden text-white/40 sm:inline">
                 |
               </span>
-              <span className="font-mono text-[#F7DF9C]">Validasi independen: HOLD</span>
+              <span className="text-[#F7DF9C]">Belum diverifikasi secara independen</span>
             </div>
 
             <h1 className="max-w-2xl font-sans text-[clamp(2.25rem,4.6vw,3.85rem)] font-bold leading-[1.05] tracking-[-0.03em] text-white">
@@ -236,7 +238,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                 </dd>
               </div>
               <div>
-                <dt className="text-[12px] font-medium text-[#B7D5CB]">Grid keputusan</dt>
+                <dt className="text-[12px] font-medium text-[#B7D5CB]">Petak analisis</dt>
                 <dd className="mt-1 whitespace-nowrap font-mono text-[15px] font-bold text-white smr-tabular sm:text-[22px]">
                   {formatNumberId(data.totalUnits)} unit
                 </dd>
@@ -792,8 +794,8 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              <EvidenceStatus tone="technical_pass" label="QC Teknis Stage 6E: PASS" />
-              <EvidenceStatus tone="hold" label="Validasi Independen: HOLD" />
+              <EvidenceStatus tone="technical_pass" label="Pemeriksaan teknis sistem: Lulus" />
+              <EvidenceStatus tone="hold" label="Belum diverifikasi secara independen" />
             </div>
           </div>
         </div>

@@ -19,7 +19,11 @@ import {
   WifiOff,
   X,
 } from "lucide-react";
-import { BASEMAP_MAP, type BasemapId } from "@/components/map/basemap-config";
+import {
+  BASEMAP_MAP,
+  isOnlineEsriEnabled,
+  type BasemapId,
+} from "@/components/map/basemap-config";
 import { BasemapGallery } from "@/components/map/basemap-gallery";
 import { ComparisonToolbar } from "@/components/map/comparison-toolbar";
 import {
@@ -204,7 +208,9 @@ export function PetaWorkspace({
   );
 
   const [webglAvailable, setWebglAvailable] = React.useState(true);
-  const [offlineResolved, setOfflineResolved] = React.useState(false);
+  const [offlineResolved, setOfflineResolved] = React.useState(
+    !isOnlineEsriEnabled() || initialParsed.state.basemap === "luring"
+  );
   const [mapRuntimeError, setMapRuntimeError] = React.useState<string | null>(null);
   const [tileStatus, setTileStatus] = React.useState<"loading" | "ready" | "error">("ready");
   const [isMobile, setIsMobile] = React.useState(false);
@@ -256,9 +262,15 @@ export function PetaWorkspace({
   const [unitsError, setUnitsError] = React.useState<string | null>(null);
   const [unitsReloadTick, setUnitsReloadTick] = React.useState(0);
 
-  // Selected unit detail fetch state with AbortController
+  // Selected unit detail fetch state with AbortController & request sequence guard
+  const unitDetailSeqRef = React.useRef(0);
   const [unitDetail, setUnitDetail] = React.useState<Record<string, unknown> | null>(null);
-  const [unitDetailLoading, setUnitDetailLoading] = React.useState(false);
+  const [unitDetailStatus, setUnitDetailStatus] = React.useState<
+    "idle" | "loading" | "ready" | "not_found" | "error"
+  >(initialParsed.state.unit ? "loading" : "idle");
+  const [unitDetailLoading, setUnitDetailLoading] = React.useState(
+    Boolean(initialParsed.state.unit)
+  );
   const [unitDetailError, setUnitDetailError] = React.useState<string | null>(null);
   const [detailReloadTick, setDetailReloadTick] = React.useState(0);
 
@@ -428,13 +440,17 @@ export function PetaWorkspace({
   // Fetch selected unit detail record from /api/v1/unit/[id]
   React.useEffect(() => {
     if (!state.unit) {
+      unitDetailSeqRef.current += 1;
       setUnitDetail(null);
+      setUnitDetailStatus("idle");
       setUnitDetailLoading(false);
       setUnitDetailError(null);
       return;
     }
 
     const controller = new AbortController();
+    const mySeq = ++unitDetailSeqRef.current;
+    setUnitDetailStatus("loading");
     setUnitDetailLoading(true);
     setUnitDetailError(null);
 
@@ -443,22 +459,37 @@ export function PetaWorkspace({
       { signal: controller.signal }
     )
       .then(async (res) => {
+        if (mySeq !== unitDetailSeqRef.current) return null;
+        if (res.status === 404) {
+          const body = await res.json().catch(() => null);
+          const err = new Error(
+            body?.error?.message ?? `Detail lokasi ${state.unit} tidak ditemukan.`
+          ) as Error & { isNotFound?: boolean };
+          err.isNotFound = true;
+          throw err;
+        }
         if (!res.ok) {
           const body = await res.json().catch(() => null);
           throw new Error(
-            body?.error?.message ?? `Detail unit ${state.unit} tidak ditemukan.`
+            body?.error?.message ?? `Gagal memuat detail lokasi ${state.unit}.`
           );
         }
         return res.json();
       })
       .then((payload) => {
+        if (!payload || mySeq !== unitDetailSeqRef.current) return;
         setUnitDetail(payload.unit ?? null);
+        setUnitDetailStatus(payload.unit ? "ready" : "not_found");
         setUnitDetailLoading(false);
       })
       .catch((err: unknown) => {
-        if ((err as Error).name === "AbortError") return;
+        if ((err as Error).name === "AbortError" || mySeq !== unitDetailSeqRef.current) {
+          return;
+        }
+        const isNotFound = Boolean((err as { isNotFound?: boolean }).isNotFound);
+        setUnitDetailStatus(isNotFound ? "not_found" : "error");
         setUnitDetailError(
-          err instanceof Error ? err.message : "Gagal memuat detail unit."
+          err instanceof Error ? err.message : "Gagal memuat detail lokasi."
         );
         setUnitDetailLoading(false);
       });
@@ -591,6 +622,11 @@ export function PetaWorkspace({
       setGalleryOpen(false);
       setAnalysisPopoverOpen(false);
       setSearchInput(unitId);
+      if (unitId !== state.unit) {
+        setUnitDetailStatus("loading");
+        setUnitDetailLoading(true);
+        setUnitDetailError(null);
+      }
       setState((prev) => ({ ...prev, unit: unitId }));
       setRightOpen(true);
       if (typeof window !== "undefined" && window.innerWidth < 1024) {
@@ -605,7 +641,7 @@ export function PetaWorkspace({
         }
       }
     },
-    [effectiveUnitsGeoJson]
+    [effectiveUnitsGeoJson, state.unit]
   );
 
   const handleClearSelection = React.useCallback(() => {
@@ -1084,7 +1120,7 @@ export function PetaWorkspace({
 
   const tourPendingLabel = React.useMemo(() => {
     if (tourStep === "step1_layer" && !state.showScreeningGrid) {
-      return "Menunggu lapisan Grid keputusan diaktifkan...";
+      return "Menunggu lapisan Petak analisis diaktifkan...";
     }
     if (tourStep === "step3_select_unit" && !tourActionConfirmed) {
       return state.unit === TOUR_CANONICAL_UNIT_ID && unitDetailLoading
@@ -1145,6 +1181,10 @@ export function PetaWorkspace({
     />
   );
 
+  const unitDetailMatches = Boolean(
+    unitDetail && String(unitDetail.unit_id ?? "") === state.unit
+  );
+
   const renderInspectorPanel = (compactHeader: boolean) => (
     <EvidenceInspector
       datasetVersion={bootstrap.datasetVersion}
@@ -1155,7 +1195,14 @@ export function PetaWorkspace({
       activeModel={state.model}
       activeScenario={activeUnitScenario}
       unitDetail={unitDetail}
-      loading={unitDetailLoading}
+      loading={
+        unitDetailLoading ||
+        (Boolean(state.unit) &&
+          !unitDetailMatches &&
+          unitDetailStatus !== "not_found" &&
+          unitDetailStatus !== "error")
+      }
+      status={unitDetailStatus}
       error={unitDetailError}
       filteredExportHref={filteredExportHref}
       technicalOpen={inspectorTechOpen}
@@ -1186,9 +1233,9 @@ export function PetaWorkspace({
 
   const mobileSheetSubtitle =
     mobileSheetMode === "location" && unitDetail
-      ? `${MAP_CATEGORY_LABELS_ID[String(unitDetail[state.model] ?? "NO_SIGNAL") as ScreeningCategory]?.label ?? ""} · ${formatAreaHa(Number(unitDetail.area_ha ?? 0))} · Skala ${state.scale} m`
+      ? `${MAP_CATEGORY_LABELS_ID[String(unitDetail[state.model] ?? "NO_SIGNAL") as ScreeningCategory]?.label ?? ""} · ${formatAreaHa(Number(unitDetail.area_ha ?? 0))} · ${state.scale} m`
       : unitsLoading
-        ? `Memuat unit skala ${state.scale} m...`
+        ? `Memuat petak skala ${state.scale} m...`
         : `${SHORT_MODEL_LABELS[state.model]} · ${formatNumberId(derivedStats.villageUnitCount)} unit`;
 
   return (
@@ -1214,6 +1261,14 @@ export function PetaWorkspace({
             category={state.category}
             protocol={state.protocol}
             showScreeningGrid={state.showScreeningGrid}
+            scenarioPending={scenarioOverlay.isScenarioPending}
+            updatingLabel={
+              scenarioOverlay.isScenarioPending
+                ? `Memuat skenario ${state.scenario}...`
+                : unitsLoading
+                  ? `Memuat petak analisis ${state.scale} m...`
+                  : null
+            }
             gridOpacity={state.gridOpacity}
             showProductiveAssets={state.showProductiveAssets}
             showScaleOverlay={state.showScaleOverlay}

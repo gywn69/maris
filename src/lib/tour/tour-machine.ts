@@ -44,7 +44,7 @@ export const TOUR_STEP_CONFIGS: Record<TourStepId, TourStepConfig> = {
     stepNumber: 1,
     eyebrow: "LANGKAH 1 DARI 5",
     title: "Kenali wilayah kajian pesisir",
-    body: "Dua desa pilot (792 unit grid 300 m, seluas 6.181,68 ha) dipetakan di atas konteks geografis Teluk Pakedai. Nyalakan lapisan Grid keputusan pada panel untuk menampilkan hasil skrining.",
+    body: "Dua desa pilot (792 petak analisis 300 m, seluas 6.181,68 ha) dipetakan di atas konteks geografis Teluk Pakedai. Nyalakan lapisan Petak analisis pada panel untuk menampilkan hasil skrining.",
     primaryCtaLabel: "Aktifkan lapisan",
     actionRequired: true,
     desktopTargetSelector: '[data-tour="layer-screening-toggle"]',

@@ -489,14 +489,14 @@ export function VerifikasiView({
     statusFilter !== "ALL";
 
   return (
-    <div className="min-w-0 w-full space-y-6">
+    <div className="min-w-0 w-full space-y-4">
       {/* ====================================================================
-          1. WORKSPACE HEADER & STRICT SCOPE SEPARATION (28 vs 44 vs 11)
+          1. COMPACT WORKSPACE HEADER & STRICT SCOPE SEPARATION (28 vs 44 vs 11)
          ==================================================================== */}
-      <section className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-support">
+      <section className="rounded-lg border border-ocean/[0.12] bg-white px-4 py-3 sm:px-5 sm:py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="min-w-0 space-y-0.5">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px]">
               <span className="font-bold uppercase tracking-wide text-tidal-deep">
                 Prioritas Verifikasi Lapangan · Dua Desa Pilot
               </span>
@@ -505,18 +505,15 @@ export function VerifikasiView({
               </span>
               <EvidenceStatus
                 tone="pending"
-                label="Validasi lapangan: Tunda (0/792 disetujui)"
+                label="Belum diverifikasi secara independen (0/792 disetujui)"
               />
             </div>
-            <h1 className="text-page font-bold text-ink sm:text-[32px]">
+            <h1 className="text-[20px] font-bold leading-tight text-ink sm:text-[23px]">
               Ruang Investigasi Bukti &amp; Register Verifikasi
             </h1>
-            <p className="max-w-3xl text-body leading-relaxed text-ink-secondary">
-              Ruang baca-saja untuk menelusuri alasan lokasi diprioritaskan, perbandingan sumber mangrove, dan bukti citra Sentinel-2 sebelum survei lapangan. Tidak ada pengubahan status otorisasi maupun klaim temuan lapangan terkonfirmasi.
-            </p>
           </div>
 
-          <Button variant="outline" size="md" asChild>
+          <Button variant="outline" size="sm" asChild className="shrink-0">
             <a href={filteredExportHref} download>
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>
@@ -526,175 +523,166 @@ export function VerifikasiView({
           </Button>
         </div>
 
-        {/* Hairline Scope Separation Strip (28 baseline / 27 P1 / 17 comparators / 44 total / 11 atlas) */}
-        <dl className="mt-5 grid grid-cols-1 gap-4 border-y border-ocean/10 py-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="border-l-2 border-[#A94343] pl-3.5">
-            <dt className="text-[12px] font-semibold text-ink-secondary">
-              Antrian 1: Prioritas Lahan Baseline
+        {/* Compact Single-Row Scope Separation Strip (28 baseline / 44 visual / 11 atlas / 0 authorized) */}
+        <dl className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-ocean/10 pt-2 lg:grid-cols-4">
+          <div className="border-l-2 border-[#A94343] pl-2.5">
+            <dt className="text-[11px] font-semibold text-ink-secondary">
+              Prioritas Lahan Baseline
             </dt>
-            <dd className="mt-1 font-mono text-[22px] font-bold text-[#732424] smr-tabular">
-              {formatNumberId(register.counts.baseline_asset_review_total)} unit
+            <dd className="font-mono text-[16px] font-bold text-[#732424] smr-tabular">
+              {formatNumberId(register.counts.baseline_asset_review_total)} unit{" "}
+              <span className="font-sans text-[11px] font-normal text-ink-secondary">
+                ({formatNumberId(register.counts.baseline_p1_asset_disagreement)} P1 +{" "}
+                {formatNumberId(register.counts.baseline_p1b_asset_consensus)} P1B)
+              </span>
             </dd>
-            <p className="mt-0.5 text-[12px] text-ink-secondary">
-              {formatNumberId(register.counts.baseline_p1_asset_disagreement)} P1 beda sumber +{" "}
-              {formatNumberId(register.counts.baseline_p1b_asset_consensus)} P1B konsensus (Stage 6E).
-            </p>
           </div>
 
-          <div className="border-l-2 border-tidal pl-3.5">
-            <dt className="text-[12px] font-semibold text-ink-secondary">
-              Antrian 2: Audit Visual Deskriptif
+          <div className="border-l-2 border-tidal pl-2.5">
+            <dt className="text-[11px] font-semibold text-ink-secondary">
+              Audit Visual Deskriptif
             </dt>
-            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
-              {formatNumberId(register.counts.visual_crosscheck_total)} rekaman
+            <dd className="font-mono text-[16px] font-bold text-ink smr-tabular">
+              {formatNumberId(register.counts.visual_crosscheck_total)} rekaman{" "}
+              <span className="font-sans text-[11px] font-normal text-ink-secondary">
+                ({formatNumberId(register.counts.visual_crosscheck_p1_all_mapped_disagreement)} P1 +{" "}
+                {formatNumberId(register.counts.visual_crosscheck_descriptive_comparators)} pembanding)
+              </span>
             </dd>
-            <p className="mt-0.5 text-[12px] text-ink-secondary">
-              {formatNumberId(register.counts.visual_crosscheck_p1_all_mapped_disagreement)} P1 aset +{" "}
-              {formatNumberId(register.counts.visual_crosscheck_descriptive_comparators)} pembanding (termasuk 1 P1B).
-            </p>
           </div>
 
-          <div className="border-l-2 border-ocean/30 pl-3.5">
-            <dt className="text-[12px] font-semibold text-ink-secondary">
-              Sumber Lembar Atlas Komposit Asli
+          <div className="border-l-2 border-ocean/30 pl-2.5">
+            <dt className="text-[11px] font-semibold text-ink-secondary">
+              Lembar Atlas Komposit Asli
             </dt>
-            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
-              {formatNumberId(register.counts.atlas_pages)} lembar
+            <dd className="font-mono text-[16px] font-bold text-ink smr-tabular">
+              {formatNumberId(register.counts.atlas_pages)} lembar{" "}
+              <span className="font-sans text-[11px] font-normal text-ink-secondary">
+                (4 unit/lembar · 2025 &amp; 2026)
+              </span>
             </dd>
-            <p className="mt-0.5 text-[12px] text-ink-secondary">
-              4 unit per lembar PNG · Sentinel-2 2025 dan 2026 (Stage 6E.5).
-            </p>
           </div>
 
-          <div className="border-l-2 border-[#C99A43] pl-3.5">
-            <dt className="text-[12px] font-semibold text-ink-secondary">
-              Validasi &amp; Persetujuan Intervensi
+          <div className="border-l-2 border-[#C99A43] pl-2.5">
+            <dt className="text-[11px] font-semibold text-ink-secondary">
+              Status Otorisasi &amp; Validasi
             </dt>
-            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
-              0 / 792 unit
+            <dd className="font-mono text-[16px] font-bold text-ink smr-tabular">
+              0 / 792 unit{" "}
+              <span className="font-sans text-[11px] font-normal text-ink-secondary">
+                (<span className="font-mono">PENDING</span> ·{" "}
+                <span className="font-mono">NOT_AUTHORIZED</span>)
+              </span>
             </dd>
-            <p className="mt-0.5 text-[12px] text-ink-secondary">
-              Status teknis: verifikasi independen{" "}
-              <span className="font-mono text-ink">PENDING</span> &amp; otorisasi{" "}
-              <span className="font-mono text-ink">NOT_AUTHORIZED</span> (tunda intervensi).
-            </p>
           </div>
         </dl>
 
-        <div
+        <p
           role="note"
-          className="mt-4 flex items-start gap-2.5 rounded-md border border-ocean/15 bg-cloud px-4 py-3 text-support leading-relaxed text-ink-secondary"
+          className="mt-2 flex items-start gap-2 text-[11.5px] leading-snug text-ink-secondary"
         >
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-tidal-deep" aria-hidden="true" />
-          <p>
-            <strong className="text-ink">Pemisahan cakupan tegas (jangan dijumlahkan):</strong>{" "}
+          <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-tidal-deep" aria-hidden="true" />
+          <span>
+            <strong className="text-ink">Pemisahan cakupan (jangan dijumlahkan):</strong>{" "}
             {register.scope_separation_note_id}
-          </p>
-        </div>
+          </span>
+        </p>
       </section>
 
       {/* ====================================================================
           2. QUEUE TABS + SEARCH & REAL FILTERS
          ==================================================================== */}
       <AccessibleTabs value={activeQueue} onValueChange={handleQueueChange}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <AccessibleTabsList aria-label="Pilih antrian register verifikasi">
             <AccessibleTabsTrigger value="asset28">
               Prioritas Lahan Baseline ({formatNumberId(register.counts.baseline_asset_review_total)} Unit)
             </AccessibleTabsTrigger>
             <AccessibleTabsTrigger value="crosscheck44">
-              Pemeriksaan Silang Visual ({formatNumberId(register.counts.visual_crosscheck_total)} Rekaman ·{" "}
+              Audit Visual ({formatNumberId(register.counts.visual_crosscheck_total)} Rekaman ·{" "}
               {formatNumberId(register.counts.atlas_pages)} Atlas)
             </AccessibleTabsTrigger>
           </AccessibleTabsList>
 
           <Button type="button" variant="outline" size="sm" onClick={handleSelectDemo}>
             <FileSearch className="h-4 w-4" aria-hidden="true" />
-            <span>Contoh Kanonis: {CANONICAL_DEMO_UNIT_ID}</span>
+            <span>Contoh lokasi: {CANONICAL_DEMO_UNIT_ID}</span>
           </Button>
-        </div>
-
-        <div className="mt-4 grid grid-cols-1 gap-3 rounded-lg border border-ocean/[0.12] bg-white p-4 md:grid-cols-12 md:items-end">
-          <div className="flex flex-col gap-1.5 md:col-span-4">
-            <label htmlFor="verifikasi-search" className="text-support font-semibold text-ink-secondary">
-              Cari Lokasi, ID Unit, atau Kode Review
-            </label>
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-secondary"
-                aria-hidden="true"
-              />
-              <input
-                id="verifikasi-search"
-                type="search"
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                placeholder="Mis. TB_300_980_33197, R22, atau Tanjung"
-                className="min-h-[44px] w-full rounded-sm border border-ocean/20 bg-white pl-9 pr-3 text-body text-ink placeholder:text-ink-muted focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
-              />
-            </div>
-          </div>
-
-          <div className="md:col-span-2">
-            <Select
-              label="Desa"
-              value={desaFilter}
-              onValueChange={(val) => setDesaFilter(val as VillageFilter)}
-              options={VILLAGE_OPTIONS}
-            />
-          </div>
-
-          <div className="md:col-span-2">
-            <Select
-              label="Prioritas"
-              value={priorityFilter}
-              onValueChange={setPriorityFilter}
-              options={
-                activeQueue === "asset28" ? ASSET28_PRIORITY_OPTIONS : CROSSCHECK44_PRIORITY_OPTIONS
-              }
-            />
-          </div>
-
-          <div className="md:col-span-2">
-            <Select
-              label="Kategori"
-              value={categoryFilter}
-              onValueChange={(val) => setCategoryFilter(val as "ALL" | ScreeningCategory)}
-              options={CATEGORY_FILTER_OPTIONS}
-            />
-          </div>
-
-          <div className="md:col-span-2">
-            <Select
-              label="Status"
-              value={statusFilter}
-              onValueChange={setStatusFilter}
-              options={STATUS_FILTER_OPTIONS}
-            />
-          </div>
-
-          {hasActiveFilter ? (
-            <div className="flex justify-end md:col-span-12">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleResetFilters}
-                aria-label="Atur ulang saringan register"
-              >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                <span>Atur Ulang Saringan</span>
-              </Button>
-            </div>
-          ) : null}
         </div>
 
         {/* ====================================================================
             3. MASTER REGISTER (LEFT 6) & FOCUSED 9-PART EVIDENCE VIEWER (RIGHT 6)
            ==================================================================== */}
-        <div className="mt-5 grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
-          {/* Left: Compact Verification Register */}
-          <div className="min-w-0 xl:col-span-6">
+        <div className="mt-3 grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
+          {/* Left: Search/Filters + Compact Verification Register */}
+          <div className="min-w-0 space-y-3 xl:col-span-6">
+            <div className="grid grid-cols-2 gap-2 rounded-lg border border-ocean/[0.12] bg-white p-3 sm:grid-cols-4">
+              <div className="col-span-2 flex flex-col gap-1 sm:col-span-4">
+                <label htmlFor="verifikasi-search" className="text-support font-semibold text-ink-secondary">
+                  Cari Lokasi, ID Unit, atau Kode Review
+                </label>
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-secondary"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="verifikasi-search"
+                    type="search"
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                    placeholder="Mis. TB_300_980_33197, R22, atau Tanjung"
+                    className="min-h-[42px] w-full rounded-sm border border-ocean/20 bg-white pl-9 pr-3 text-body text-ink placeholder:text-ink-muted focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
+                  />
+                </div>
+              </div>
+
+              <Select
+                label="Desa"
+                value={desaFilter}
+                onValueChange={(val) => setDesaFilter(val as VillageFilter)}
+                options={VILLAGE_OPTIONS}
+              />
+
+              <Select
+                label="Prioritas"
+                value={priorityFilter}
+                onValueChange={setPriorityFilter}
+                options={
+                  activeQueue === "asset28" ? ASSET28_PRIORITY_OPTIONS : CROSSCHECK44_PRIORITY_OPTIONS
+                }
+              />
+
+              <Select
+                label="Kategori"
+                value={categoryFilter}
+                onValueChange={(val) => setCategoryFilter(val as "ALL" | ScreeningCategory)}
+                options={CATEGORY_FILTER_OPTIONS}
+              />
+
+              <Select
+                label="Status"
+                value={statusFilter}
+                onValueChange={setStatusFilter}
+                options={STATUS_FILTER_OPTIONS}
+              />
+
+              {hasActiveFilter ? (
+                <div className="col-span-2 flex justify-end sm:col-span-4">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleResetFilters}
+                    aria-label="Atur ulang saringan register"
+                  >
+                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                    <span>Atur Ulang Saringan</span>
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+
             <AccessibleTabsContent value="asset28" className="mt-0">
               {filteredAsset28.length === 0 ? (
                 <EmptyState
@@ -1323,14 +1311,14 @@ export function VerifikasiView({
               <p className="text-body leading-relaxed text-ink-secondary">{selectedReason}</p>
             </div>
 
-            {/* 3. Mapped Productive-Asset Context */}
-            <div className="space-y-2 rounded-md border border-ocean/10 bg-cloud p-3.5">
+            {/* 3. Mapped Productive-Asset Context (hairline section, not nested card) */}
+            <div className="space-y-2 border-t border-ocean/10 pt-3.5">
               <h3 className="text-support font-bold text-ink">
-                3. Konteks Lahan Produktif Terpetakan (BIG / RBI)
+                3. Lahan Produktif Terpetakan (BIG / RBI)
               </h3>
               <dl className="grid grid-cols-3 gap-2 text-support">
                 <div>
-                  <dt className="text-[11.5px] text-ink-secondary">Perkebunan RBI</dt>
+                  <dt className="text-[11.5px] text-ink-secondary">Perkebunan</dt>
                   <dd className="font-mono font-bold text-ink smr-tabular">
                     {formatNumberId(perkebunanHa ?? 0, {
                       minimumFractionDigits: 2,
@@ -1340,7 +1328,7 @@ export function VerifikasiView({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11.5px] text-ink-secondary">Tambak RBI</dt>
+                  <dt className="text-[11.5px] text-ink-secondary">Tambak</dt>
                   <dd className="font-mono font-bold text-ink smr-tabular">
                     {formatNumberId(tambakHa ?? 0, {
                       minimumFractionDigits: 2,
@@ -1350,7 +1338,7 @@ export function VerifikasiView({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11.5px] text-ink-secondary">Sawah LBS BIG</dt>
+                  <dt className="text-[11.5px] text-ink-secondary">Lahan baku sawah</dt>
                   <dd className="font-mono font-bold text-ink smr-tabular">
                     {formatNumberId(lbsHa ?? 0, {
                       minimumFractionDigits: 2,
@@ -1365,17 +1353,17 @@ export function VerifikasiView({
               </p>
             </div>
 
-            {/* 4. GMW, CGMD, and SMR Comparison */}
-            <div className="space-y-2 rounded-md border border-ocean/10 bg-white p-3.5">
+            {/* 4. GMW, CGMD, and SMR Comparison (hairline strip, not nested boxes) */}
+            <div className="space-y-2 border-t border-ocean/10 pt-3.5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-support font-bold text-ink">
                   4. Perbandingan GMW 2023, CGMD 2023 &amp; SMR
                 </h3>
                 <span className="text-[11.5px] text-ink-secondary">
-                  Gerbang temporal bersama GMW 2025
+                  Dukungan temporal GMW 2025
                 </span>
               </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div className="grid grid-cols-1 divide-y divide-ocean/10 border-y border-ocean/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                 {[
                   { name: "GMW 2023", cat: gmwCat },
                   { name: "CGMD 2023", cat: cgmdCat },
@@ -1383,12 +1371,9 @@ export function VerifikasiView({
                 ].map((item) => {
                   const swatch = SCREENING_CATEGORIES[item.cat].swatchHex;
                   return (
-                    <div
-                      key={item.name}
-                      className="rounded-xs border border-ocean/10 bg-cloud p-2.5"
-                    >
+                    <div key={item.name} className="px-2.5 py-2">
                       <div className="text-[11.5px] font-semibold text-ink-secondary">{item.name}</div>
-                      <div className="mt-1 flex items-center gap-1.5 text-support font-bold text-ink">
+                      <div className="mt-0.5 flex items-center gap-1.5 text-support font-bold text-ink">
                         <span
                           aria-hidden="true"
                           className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
