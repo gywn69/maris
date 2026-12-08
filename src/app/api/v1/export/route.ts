@@ -9,7 +9,7 @@ import {
 } from "@/lib/data/repository";
 import { handleApiError, searchParamsToObject } from "@/lib/data/api-response";
 import { serializeCsv } from "@/lib/formatters";
-import { ExportQuerySchema } from "@/lib/schemas";
+import { ExportQuerySchema, SCREENING_CATEGORIES, type ScreeningCategory } from "@/lib/schemas";
 
 export async function GET(request: NextRequest) {
   try {
@@ -110,7 +110,9 @@ export async function GET(request: NextRequest) {
           adequate: effAdequate,
           model_selected: query.model,
           category_code: selectedCat,
-          category_label_id: query.scenario ? selectedCat : catLabels[query.model] ?? "",
+          category_label_id: query.scenario
+            ? (SCREENING_CATEGORIES[selectedCat as ScreeningCategory]?.labelId ?? selectedCat)
+            : (catLabels[query.model] ?? ""),
           baseline_SMR23: rec.SMR23,
           GMW23: effGmw,
           CGMD23: effCgmd,

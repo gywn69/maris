@@ -379,7 +379,7 @@ export function EvidenceInspector({
           className="rounded-md border border-tidal/35 bg-cloud px-3 py-2.5 text-[12px] leading-snug text-ink"
         >
           <div className="font-mono font-bold text-tidal-deep">
-            Skenario Sensitivitas {activeScenario.id}: {selectedMapLabel.label}
+            Skenario Sensitivitas {activeScenario.id} · {MODEL_LABELS_ID[activeModel].label}: {selectedMapLabel.label}
           </div>
           <p className="mt-1 text-ink-secondary">
             {selectedCat !== baselineSelectedCat ? (

@@ -33,6 +33,17 @@ export function getArcGisApiKey(): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
+export function hasAuthorizedEsriBasemap(): boolean {
+  return Boolean(getArcGisApiKey());
+}
+
+export function getDefaultBasemapId(): BasemapId {
+  if (process.env.NEXT_PUBLIC_SMR_OFFLINE_DEFAULT === "1") {
+    return "luring";
+  }
+  return hasAuthorizedEsriBasemap() ? "satelit" : "luring";
+}
+
 export function withArcGisToken(url: string): string {
   const token = getArcGisApiKey();
   if (!token) return url;

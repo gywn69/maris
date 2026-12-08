@@ -1,7 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { buildUnifiedMapStyle } from "@/components/map/basemap-config";
+import {
+  buildUnifiedMapStyle,
+  hasAuthorizedEsriBasemap,
+} from "@/components/map/basemap-config";
 import { isExplicitOfflineActive, syncOfflineFromUrl } from "@/lib/offline/offline-mode";
 
 export interface LandingHeroBackdropProps {
@@ -53,7 +56,10 @@ export function LandingHeroBackdrop({
 
   React.useEffect(() => {
     syncOfflineFromUrl();
-    if (isExplicitOfflineActive() || !supportsWebGL()) {
+    const forceOfflineDefault =
+      process.env.NEXT_PUBLIC_SMR_OFFLINE_DEFAULT === "1" ||
+      !hasAuthorizedEsriBasemap();
+    if (forceOfflineDefault || isExplicitOfflineActive() || !supportsWebGL()) {
       setMode("offline-local");
       setMapReady(false);
       return;

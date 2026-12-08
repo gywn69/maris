@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { UnitsFeatureCollection } from "@/components/map/smr-map-canvas";
-import type { ScaleMeters, ScreeningCategory } from "@/lib/schemas";
+import type { ScaleMeters, ScreeningCategory, ScreeningModel } from "@/lib/schemas";
 
 interface ScenarioShardPayload {
   scenario_id: string;
@@ -16,6 +16,10 @@ interface ScenarioShardPayload {
     parameters_changed: number;
   };
   scope_summary?: {
+    GMW23_changed_vs_base_units?: number;
+    GMW23_changed_vs_base_ha?: number;
+    CGMD23_changed_vs_base_units?: number;
+    CGMD23_changed_vs_base_ha?: number;
     SMR23_changed_vs_base_units?: number;
     SMR23_changed_vs_base_ha?: number;
   } | null;
@@ -35,6 +39,8 @@ export interface ScenarioOverlayState {
   scenarioParams: ScenarioShardPayload["parameters"] | null;
   scenarioChangedCount: number;
   scenarioChangedAreaHa: number | null;
+  smrChangedCount: number;
+  smrChangedAreaHa: number | null;
   scenarioLoading: boolean;
   scenarioError: string | null;
 }
@@ -46,7 +52,8 @@ export interface ScenarioOverlayState {
 export function useScenarioOverlay(
   baseUnitsGeoJson: UnitsFeatureCollection | null,
   scale: ScaleMeters,
-  scenarioId: string | null
+  scenarioId: string | null,
+  activeModel: ScreeningModel = "SMR23"
 ): ScenarioOverlayState {
   const shardCacheRef = React.useRef<Map<string, ScenarioShardPayload>>(new Map());
   const reqSeqRef = React.useRef(0);
@@ -110,23 +117,38 @@ export function useScenarioOverlay(
     if (!baseUnitsGeoJson || !shard || !scenarioId || scale !== 300) {
       return {
         geo: baseUnitsGeoJson,
-        changedCount: 0,
+        activeChangedCount: 0,
+        smrChangedCount: 0,
       };
     }
 
-    let changedCount = 0;
+    let activeChangedCount = 0;
+    let smrChangedCount = 0;
     const mappedFeatures = baseUnitsGeoJson.features.map((feat) => {
       const uid = String(feat.properties.unit_id ?? feat.id);
       const override = shard.units[uid];
       if (!override) return feat;
+      const baseGmw = String(feat.properties.GMW23 ?? "");
+      const baseCgmd = String(feat.properties.CGMD23 ?? "");
       const baseSmr = String(feat.properties.SMR23 ?? "");
-      const changedVsBase = baseSmr !== override.SMR23;
-      if (changedVsBase) changedCount += 1;
+      const smrChanged = baseSmr !== override.SMR23;
+      if (smrChanged) smrChangedCount += 1;
+
+      const baseActive =
+        activeModel === "GMW23"
+          ? baseGmw
+          : activeModel === "CGMD23"
+            ? baseCgmd
+            : baseSmr;
+      const changedVsBase = baseActive !== override[activeModel];
+      if (changedVsBase) activeChangedCount += 1;
 
       return {
         ...feat,
         properties: {
           ...feat.properties,
+          baseline_GMW23: baseGmw,
+          baseline_CGMD23: baseCgmd,
           baseline_SMR23: baseSmr,
           GMW23: override.GMW23,
           CGMD23: override.CGMD23,
@@ -143,17 +165,35 @@ export function useScenarioOverlay(
         ...baseUnitsGeoJson,
         features: mappedFeatures,
       },
-      changedCount,
+      activeChangedCount,
+      smrChangedCount,
     };
-  }, [baseUnitsGeoJson, shard, scenarioId, scale]);
+  }, [baseUnitsGeoJson, shard, scenarioId, scale, activeModel]);
+
+  const scopeSummary = shard?.scope_summary;
+  const activeCountFromSummary =
+    activeModel === "GMW23"
+      ? scopeSummary?.GMW23_changed_vs_base_units
+      : activeModel === "CGMD23"
+        ? scopeSummary?.CGMD23_changed_vs_base_units
+        : scopeSummary?.SMR23_changed_vs_base_units;
+  const activeHaFromSummary =
+    activeModel === "GMW23"
+      ? scopeSummary?.GMW23_changed_vs_base_ha
+      : activeModel === "CGMD23"
+        ? scopeSummary?.CGMD23_changed_vs_base_ha
+        : scopeSummary?.SMR23_changed_vs_base_ha;
 
   return {
     effectiveUnitsGeoJson: effective.geo,
     scenarioParams: shard?.parameters ?? null,
-    scenarioChangedCount: shard?.scope_summary?.SMR23_changed_vs_base_units ?? effective.changedCount,
+    scenarioChangedCount: activeCountFromSummary ?? effective.activeChangedCount,
     scenarioChangedAreaHa:
-      typeof shard?.scope_summary?.SMR23_changed_vs_base_ha === "number"
-        ? shard.scope_summary.SMR23_changed_vs_base_ha
+      typeof activeHaFromSummary === "number" ? activeHaFromSummary : null,
+    smrChangedCount: scopeSummary?.SMR23_changed_vs_base_units ?? effective.smrChangedCount,
+    smrChangedAreaHa:
+      typeof scopeSummary?.SMR23_changed_vs_base_ha === "number"
+        ? scopeSummary.SMR23_changed_vs_base_ha
         : null,
     scenarioLoading: loading,
     scenarioError: error,

@@ -1,4 +1,8 @@
-import { isValidBasemapId, type BasemapId } from "@/components/map/basemap-config";
+import {
+  getDefaultBasemapId,
+  isValidBasemapId,
+  type BasemapId,
+} from "@/components/map/basemap-config";
 import {
   ModelSchema,
   ProtocolSchema,
@@ -92,7 +96,7 @@ export interface MapWorkspaceState {
 }
 
 export const DEFAULT_WORKSPACE_STATE: MapWorkspaceState = {
-  basemap: "satelit",
+  basemap: getDefaultBasemapId(),
   desa: "ALL",
   scale: 300,
   protocol: "absolute",
@@ -182,7 +186,7 @@ export function parseWorkspaceSearchParams(
     ? rawBasemap
     : rawOffline === "1"
       ? "luring"
-      : DEFAULT_WORKSPACE_STATE.basemap;
+      : getDefaultBasemapId();
 
   const rawImagery = getParam("imagery");
   const imagery: ImageryLayerKey = isValidImageryKey(rawImagery)
@@ -259,7 +263,7 @@ export function parseWorkspaceSearchParams(
 
 export function serializeWorkspaceSearchParams(state: MapWorkspaceState): string {
   const sp = new URLSearchParams();
-  if (state.basemap !== DEFAULT_WORKSPACE_STATE.basemap) sp.set("basemap", state.basemap);
+  if (state.basemap !== getDefaultBasemapId()) sp.set("basemap", state.basemap);
   if (state.desa !== "ALL") sp.set("desa", state.desa);
   if (state.scale !== 300) sp.set("scale", String(state.scale));
   if (state.protocol !== "absolute") sp.set("protocol", state.protocol);

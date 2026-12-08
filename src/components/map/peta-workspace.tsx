@@ -472,7 +472,8 @@ export function PetaWorkspace({
   const scenarioOverlay = useScenarioOverlay(
     unitsGeoJson,
     state.scale,
-    activeScenarioId
+    activeScenarioId,
+    state.model
   );
   const effectiveUnitsGeoJson = scenarioOverlay.effectiveUnitsGeoJson;
 
@@ -2081,9 +2082,13 @@ export function PetaWorkspace({
           {state.scenario && state.scale === 300 ? (
             <ScenarioBanner
               scenarioId={state.scenario}
+              activeModel={state.model}
               overlay={scenarioOverlay}
               onResetBaseline={() =>
                 setState((prev) => ({ ...prev, scenario: null }))
+              }
+              onSwitchToSmr={() =>
+                setState((prev) => ({ ...prev, model: "SMR23" }))
               }
             />
           ) : null}
