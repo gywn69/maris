@@ -201,22 +201,22 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
   return (
     <div className="min-w-0 w-full space-y-6">
       {/* 1. Editorial Header */}
-      <section className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6">
+      <section className="rounded-lg border border-ocean/[0.12] bg-white p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-support">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] sm:text-support">
               <span className="font-bold uppercase tracking-wide text-tidal-deep">
-                Konteks Ekonomi Sawah Pesisir · Tanjung Bunga &amp; Kuala Karang
+                Ekonomi Sawah Pesisir · Tanjung Bunga &amp; Kuala Karang
               </span>
               <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
                 |
               </span>
               <EvidenceStatus
                 tone="hold"
-                label="Pendapatan bersih, NPV, BCR & kerugian dihindari: Tunda (data belum tersedia)"
+                label="Pendapatan bersih, NPV & BCR: data belum tersedia"
               />
             </div>
-            <h1 className="text-page font-bold text-ink sm:text-[32px]">
+            <h1 className="text-[24px] font-bold leading-tight text-ink sm:text-[32px]">
               Kalkulator Nilai Bruto Bersyarat &amp; Titik Impas Verifikasi
             </h1>
             <p className="max-w-3xl text-body leading-relaxed text-ink-secondary">
@@ -227,14 +227,14 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="md" asChild>
+          <div className="flex w-full flex-col gap-2 min-[440px]:flex-row min-[440px]:flex-wrap lg:w-auto">
+            <Button variant="outline" size="md" asChild className="w-full min-[440px]:w-auto">
               <a href="/api/v1/export?source=economy_context">
                 <Download className="h-4 w-4" aria-hidden="true" />
                 <span>Unduh CSV Konteks Ekonomi</span>
               </a>
             </Button>
-            <Button variant="primary" size="md" asChild>
+            <Button variant="primary" size="md" asChild className="w-full min-[440px]:w-auto">
               <Link href="/peta?scale=300&model=SMR23&category=ASSET_REVIEW&assets=1">
                 <Layers className="h-4 w-4" aria-hidden="true" />
                 <span>Buka 28 Unit Aset di Peta</span>
@@ -347,7 +347,7 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
                   </div>
                   <div
                     data-testid="economy-gross-idr-value"
-                    className="mt-1 font-mono text-[32px] font-bold leading-tight text-ink smr-tabular"
+                    className="mt-1 break-words font-mono text-[25px] font-bold leading-tight text-ink smr-tabular min-[400px]:text-[29px] sm:text-[32px]"
                   >
                     Rp
                     {formatNumberId(grossCalc.grossIdr, {

@@ -210,19 +210,19 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
   return (
     <div className="min-w-0 w-full space-y-6">
       {/* Editorial Header & Methodological Guardrail */}
-      <section className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6">
+      <section className="rounded-lg border border-ocean/[0.12] bg-white p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-support">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] sm:text-support">
               <span className="font-bold uppercase tracking-wide text-tidal-deep">
-                Laboratorium Riset · 756 Unit Baseline · 243 Skenario · 3 Skala
+                756 Unit · 243 Skenario · 3 Skala
               </span>
               <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
                 |
               </span>
-              <EvidenceStatus tone="hold" label="Validasi Akurasi Independen: HOLD" />
+              <EvidenceStatus tone="hold" label="Validasi lapangan: belum dilakukan" />
             </div>
-            <h1 className="text-page font-bold text-ink sm:text-[32px]">
+            <h1 className="text-[24px] font-bold leading-tight text-ink sm:text-[32px]">
               Analisis Spasial: Perbandingan Model, Sensitivitas &amp; Multiskala
             </h1>
             <p className="max-w-3xl text-body leading-relaxed text-ink-secondary">
@@ -231,7 +231,7 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
             </p>
           </div>
 
-          <Button variant="primary" size="md" asChild>
+          <Button variant="primary" size="md" asChild className="w-full min-[440px]:w-auto">
             <Link
               href={`/peta?compare=1&compareTab=model&compareLayout=swipe&leftModel=${pairMeta.from}&rightModel=${pairMeta.to}${
                 desa !== "ALL" ? `&desa=${encodeURIComponent(desa)}` : ""
@@ -263,13 +263,16 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
       >
         <AccessibleTabsList className="w-full flex-wrap justify-start">
           <AccessibleTabsTrigger value="model">
-            Perbandingan Model (756 Unit)
+            <span>Perbandingan Model</span>
+            <span className="hidden sm:inline">&nbsp;(756 Unit)</span>
           </AccessibleTabsTrigger>
           <AccessibleTabsTrigger value="sensitivitas">
-            Sensitivitas 243 Skenario
+            <span>Sensitivitas</span>
+            <span className="hidden sm:inline">&nbsp;243 Skenario</span>
           </AccessibleTabsTrigger>
           <AccessibleTabsTrigger value="multiskala">
-            Multiskala &amp; MAUP (150/300/600 m)
+            <span>Multiskala</span>
+            <span className="hidden sm:inline">&nbsp;&amp; MAUP (150/300/600 m)</span>
           </AccessibleTabsTrigger>
         </AccessibleTabsList>
 

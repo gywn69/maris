@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircle, Check, Layers, Wifi, WifiOff } from "lucide-react";
+import { AlertCircle, Check, Layers, WifiOff } from "lucide-react";
 import {
   BASEMAP_MAP,
   BASEMAP_OPTIONS,
@@ -113,8 +113,7 @@ export function BasemapGallery({
   const activeOption = BASEMAP_MAP[activeBasemap];
   const authSummary = getBasemapAuthSummary();
   const onlineEsriEnabled = isOnlineEsriEnabled();
-  const suppressRemoteThumbs =
-    !onlineEsriEnabled || activeBasemap === "luring" || tileStatus === "error";
+  const suppressRemoteThumbs = !onlineEsriEnabled || tileStatus === "error";
   const localOption = BASEMAP_MAP.luring;
   const onlineOptions = BASEMAP_OPTIONS.filter((o) => o.availability === "online");
 
@@ -125,7 +124,7 @@ export function BasemapGallery({
           <div>
             <h3 className="text-section font-bold text-ink">Peta dasar geografis</h3>
             <p className="text-[12px] text-ink-secondary">
-              Konteks wilayah Teluk Pakedai (luring lokal); citra ilmiah tetap Sentinel-2 2025/2026.
+              Pilih latar geografis untuk orientasi wilayah Teluk Pakedai.
             </p>
           </div>
           {tileStatus === "error" ? (
@@ -136,108 +135,132 @@ export function BasemapGallery({
           ) : null}
         </div>
 
-        {/* Primary Permitted Local Basemap */}
-        <div role="radiogroup" aria-label="Pilihan peta dasar" className="space-y-2.5">
-          <button
-            type="button"
-            role="radio"
-            aria-checked={activeBasemap === "luring"}
-            onClick={() => onSelectBasemap("luring")}
-            className={cn(
-              "flex w-full items-center gap-3 overflow-hidden rounded-md border p-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
-              activeBasemap === "luring"
-                ? "border-tidal bg-tidal/5 ring-2 ring-tidal/35"
-                : "border-ocean/15 bg-white hover:border-ocean/35"
-            )}
-          >
-            <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-sm border border-ocean/15">
-              <BasemapThumbnail id="luring" suppressRemoteTile />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 rounded-xs bg-[#EEF7F4] px-1.5 py-0.5 text-[10px] font-semibold text-[#195446]">
-                  <WifiOff className="h-2.5 w-2.5" aria-hidden="true" />
-                  Luring
-                </span>
-                {activeBasemap === "luring" ? (
-                  <span className="text-[11px] font-bold text-tidal-deep">Aktif</span>
-                ) : null}
-              </div>
-              <div className="mt-1 text-[13.5px] font-bold text-ink">
-                {localOption.label} (Protomaps / OSM)
-              </div>
-              <div className="text-[11.5px] text-ink-secondary">
-                Arsip vektor regional z0–14 · 0 permintaan eksternal
-              </div>
-            </div>
-          </button>
-
-          {/* Grouped Optional Online Esri Basemaps */}
-          <details
-            open={onlineEsriEnabled}
-            className="rounded-md border border-ocean/12 bg-cloud/60 px-3 py-2"
-          >
-            <summary className="cursor-pointer list-none text-[12px] font-semibold text-ink-secondary">
-              Peta dasar daring opsional (Esri ·{" "}
-              {onlineEsriEnabled ? "4 aktif" : "4 belum aktif / izin tertunda"})
-            </summary>
-            <div className="mt-2.5 grid grid-cols-2 gap-2">
-              {onlineOptions.map((opt) => {
-                const selected = opt.id === activeBasemap;
-                const onlineDisabled = !onlineEsriEnabled;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    aria-disabled={onlineDisabled}
-                    disabled={onlineDisabled}
-                    onClick={() => {
-                      if (!onlineDisabled) onSelectBasemap(opt.id);
-                    }}
-                    className={cn(
-                      "group relative flex min-h-[96px] flex-col overflow-hidden rounded-sm border text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
-                      onlineDisabled
-                        ? "cursor-not-allowed border-ocean/10 bg-white/60 opacity-65"
-                        : selected
-                          ? "border-tidal bg-tidal/5 ring-2 ring-tidal/40"
-                          : "border-ocean/15 bg-white hover:border-ocean/35"
-                    )}
-                  >
-                    <div className="relative h-12 w-full">
-                      <BasemapThumbnail
-                        id={opt.id}
-                        suppressRemoteTile={suppressRemoteThumbs}
-                      />
+        <div
+          role="radiogroup"
+          aria-label="Pilihan peta dasar"
+          className={cn(
+            onlineEsriEnabled
+              ? "grid grid-cols-1 gap-2 min-[380px]:grid-cols-2"
+              : "space-y-2.5"
+          )}
+        >
+          {onlineEsriEnabled ? (
+            BASEMAP_OPTIONS.map((opt) => {
+              const selected = opt.id === activeBasemap;
+              const isLocal = opt.id === "luring";
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => onSelectBasemap(opt.id)}
+                  className={cn(
+                    "group relative flex min-h-[60px] cursor-pointer items-center gap-2.5 overflow-hidden rounded-md border p-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                    isLocal && "min-[380px]:col-span-2",
+                    selected
+                      ? "border-tidal bg-tidal/5 ring-2 ring-tidal/40"
+                      : "border-ocean/15 bg-white hover:border-ocean/35"
+                  )}
+                >
+                  <div className="relative h-12 w-14 shrink-0 overflow-hidden rounded-xs border border-ocean/15">
+                    <BasemapThumbnail
+                      id={opt.id}
+                      suppressRemoteTile={isLocal || suppressRemoteThumbs}
+                    />
+                    {selected ? (
                       <span
-                        className={cn(
-                          "absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-xs px-1.5 py-0.5 text-[10px] font-semibold shadow-xs",
-                          onlineDisabled ? "bg-[#FCF7EC] text-[#6E4E12]" : "bg-white/95 text-ink"
-                        )}
+                        aria-hidden="true"
+                        className="absolute left-1 top-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-tidal text-white shadow-xs"
                       >
-                        {onlineDisabled ? (
-                          <WifiOff className="h-2.5 w-2.5" aria-hidden="true" />
-                        ) : (
-                          <Wifi className="h-2.5 w-2.5 text-tidal" aria-hidden="true" />
-                        )}
-                        {onlineDisabled ? "Izin tertunda" : opt.availabilityLabel}
+                        <Check className="h-2.5 w-2.5" />
                       </span>
+                    ) : null}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[13px] font-bold leading-tight text-ink">
+                        {opt.label}
+                      </span>
+                      {selected ? <span className="sr-only">(Aktif)</span> : null}
                     </div>
-                    <div className="px-2 py-1.5">
-                      <div className="text-[12.5px] font-semibold text-ink">{opt.label}</div>
-                      <div className="text-[11px] text-ink-secondary">
-                        {compareActive && opt.recommendedForCompare ? "Saran banding" : opt.roleLabel}
+                    <div className="mt-0.5 text-[11px] leading-snug text-ink-secondary">
+                      {compareActive && opt.recommendedForCompare
+                        ? "Disarankan u/ analisis"
+                        : opt.roleLabel}
+                    </div>
+                  </div>
+                </button>
+              );
+            })
+          ) : (
+            <>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={activeBasemap === "luring"}
+                onClick={() => onSelectBasemap("luring")}
+                className={cn(
+                  "flex min-h-[64px] w-full cursor-pointer items-center gap-3 overflow-hidden rounded-md border p-2.5 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                  activeBasemap === "luring"
+                    ? "border-tidal bg-tidal/5 ring-2 ring-tidal/35"
+                    : "border-ocean/15 bg-white hover:border-ocean/35"
+                )}
+              >
+                <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-sm border border-ocean/15">
+                  <BasemapThumbnail id="luring" suppressRemoteTile />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-xs bg-[#EEF7F4] px-1.5 py-0.5 text-[10px] font-semibold text-[#195446]">
+                      Vektor
+                    </span>
+                    {activeBasemap === "luring" ? (
+                      <span className="text-[11px] font-bold text-tidal-deep">Aktif</span>
+                    ) : null}
+                  </div>
+                  <div className="mt-1 text-[13.5px] font-bold text-ink">
+                    {localOption.label} (Protomaps / OSM)
+                  </div>
+                  <div className="text-[11.5px] text-ink-secondary">
+                    {localOption.roleLabel}
+                  </div>
+                </div>
+              </button>
+
+              <details className="rounded-md border border-ocean/12 bg-cloud/60 px-3 py-2">
+                <summary className="cursor-pointer list-none text-[12px] font-semibold text-ink-secondary">
+                  Peta dasar daring sedang dinonaktifkan (4 opsi)
+                </summary>
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
+                  {onlineOptions.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={false}
+                      aria-disabled
+                      disabled
+                      className="flex min-h-[76px] cursor-not-allowed flex-col overflow-hidden rounded-sm border border-ocean/10 bg-white/60 text-left opacity-65"
+                    >
+                      <div className="relative h-10 w-full">
+                        <BasemapThumbnail id={opt.id} suppressRemoteTile />
                       </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </details>
+                      <div className="px-2 py-1.5">
+                        <div className="text-[12px] font-semibold text-ink">{opt.label}</div>
+                        <div className="text-[10.5px] text-ink-secondary">Tidak aktif</div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </details>
+            </>
+          )}
         </div>
 
-        <p className="text-[11px] leading-relaxed text-ink-secondary">{authSummary.noteId}</p>
+        <p className="text-[11px] leading-relaxed text-ink-secondary">
+          {activeOption.attributionFull}. {authSummary.noteId}
+        </p>
       </div>
     );
   }
@@ -260,107 +283,130 @@ export function BasemapGallery({
             <span
               className={cn(
                 "shrink-0 rounded-xs px-2 py-0.5 text-[11px] font-semibold",
-                activeBasemap === "luring"
-                  ? "bg-[#EEF7F4] text-[#195446]"
-                  : tileStatus === "error"
-                    ? "bg-[#FCF7EC] text-[#6E4E12]"
-                    : "bg-ocean/10 text-ink-secondary"
+                tileStatus === "error"
+                  ? "bg-[#FCF7EC] text-[#6E4E12]"
+                  : "bg-ocean/10 text-ink-secondary"
               )}
             >
-              {activeBasemap === "luring"
-                ? "Luring lokal"
-                : tileStatus === "error"
-                  ? "Ubin daring terganggu"
-                  : authSummary.badgeLabel}
+              {tileStatus === "error" ? "Ubin terganggu" : authSummary.badgeLabel}
             </span>
           </div>
 
-          <div role="radiogroup" aria-label="Pilih peta dasar" className="space-y-2.5">
-            <button
-              type="button"
-              role="radio"
-              aria-checked={activeBasemap === "luring"}
-              onClick={() => onSelectBasemap("luring")}
-              className={cn(
-                "flex w-full items-center gap-3 overflow-hidden rounded-sm border p-2 text-left transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
-                activeBasemap === "luring"
-                  ? "border-tidal bg-white ring-2 ring-tidal/35"
-                  : "border-ocean/15 bg-white/90 hover:border-ocean/35"
-              )}
-            >
-              <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-xs border border-ocean/15">
-                <BasemapThumbnail id="luring" suppressRemoteTile />
-                <span className="absolute left-1 top-1 rounded-xs bg-[#EEF7F4] px-1 py-0.5 text-[9.5px] font-semibold leading-none text-[#195446]">
-                  Luring
-                </span>
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-bold text-ink">{localOption.label}</span>
-                  {activeBasemap === "luring" ? (
-                    <span className="inline-flex items-center gap-1 rounded-xs bg-tidal px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                      <Check className="h-2.5 w-2.5" aria-hidden="true" />
-                      Aktif
-                    </span>
-                  ) : null}
-                </div>
-                <div className="mt-0.5 text-[11.5px] text-ink-secondary">
-                  Arsip vektor Protomaps / OSM Teluk Pakedai (z0–14)
-                </div>
-              </div>
-            </button>
-
-            <details
-              open={onlineEsriEnabled}
-              className="rounded-sm border border-ocean/12 bg-cloud/75 px-2.5 py-2"
-            >
-              <summary className="cursor-pointer text-[11.5px] font-semibold text-ink-secondary hover:text-ink">
-                Peta dasar daring opsional (Esri ·{" "}
-                {onlineEsriEnabled ? "4 tersedia" : "4 belum aktif / izin tertunda"})
-              </summary>
-              <div className="mt-2 grid grid-cols-2 gap-1.5">
-                {onlineOptions.map((opt) => {
+          <div role="radiogroup" aria-label="Pilih peta dasar" className="space-y-2">
+            {onlineEsriEnabled ? (
+              <div className="grid grid-cols-2 gap-1.5">
+                {BASEMAP_OPTIONS.map((opt) => {
                   const selected = opt.id === activeBasemap;
-                  const onlineDisabled = !onlineEsriEnabled;
+                  const isLocal = opt.id === "luring";
                   return (
                     <button
                       key={opt.id}
                       type="button"
                       role="radio"
                       aria-checked={selected}
-                      aria-disabled={onlineDisabled}
-                      disabled={onlineDisabled}
-                      onClick={() => {
-                        if (!onlineDisabled) onSelectBasemap(opt.id);
-                      }}
+                      onClick={() => onSelectBasemap(opt.id)}
                       className={cn(
-                        "group flex items-center gap-2 overflow-hidden rounded-sm border p-1.5 text-left transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
-                        onlineDisabled
-                          ? "cursor-not-allowed border-ocean/10 bg-white/60 opacity-65"
-                          : selected
-                            ? "border-tidal bg-white ring-2 ring-tidal/35"
-                            : "border-ocean/15 bg-white/90 hover:border-ocean/35"
+                        "group flex cursor-pointer items-center gap-2.5 overflow-hidden rounded-sm border p-1.5 text-left transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                        isLocal && "col-span-2",
+                        selected
+                          ? "border-tidal bg-white ring-2 ring-tidal/35"
+                          : "border-ocean/15 bg-white/90 hover:border-ocean/35"
                       )}
                     >
-                      <div className="relative h-10 w-12 shrink-0 overflow-hidden rounded-xs">
+                      <div className="relative h-11 w-14 shrink-0 overflow-hidden rounded-xs border border-ocean/10">
                         <BasemapThumbnail
                           id={opt.id}
-                          suppressRemoteTile={suppressRemoteThumbs}
+                          suppressRemoteTile={isLocal || suppressRemoteThumbs}
                         />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-[11.5px] font-semibold leading-tight text-ink">
-                          {opt.label}
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="truncate text-[12px] font-bold leading-tight text-ink">
+                            {opt.label}
+                          </span>
+                          {selected ? (
+                            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-xs bg-tidal px-1.5 py-0.5 text-[9.5px] font-semibold text-white">
+                              <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                              Aktif
+                            </span>
+                          ) : null}
                         </div>
-                        <div className="mt-0.5 text-[10px] leading-tight text-ink-secondary">
-                          {onlineDisabled ? "Izin tertunda" : opt.roleLabel}
+                        <div className="mt-0.5 text-[10.5px] leading-tight text-ink-secondary">
+                          {compareActive && opt.recommendedForCompare
+                            ? "Disarankan u/ analisis"
+                            : opt.roleLabel}
                         </div>
                       </div>
                     </button>
                   );
                 })}
               </div>
-            </details>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={activeBasemap === "luring"}
+                  onClick={() => onSelectBasemap("luring")}
+                  className={cn(
+                    "flex w-full cursor-pointer items-center gap-3 overflow-hidden rounded-sm border p-2 text-left transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                    activeBasemap === "luring"
+                      ? "border-tidal bg-white ring-2 ring-tidal/35"
+                      : "border-ocean/15 bg-white/90 hover:border-ocean/35"
+                  )}
+                >
+                  <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-xs border border-ocean/15">
+                    <BasemapThumbnail id="luring" suppressRemoteTile />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[13px] font-bold text-ink">{localOption.label}</span>
+                      {activeBasemap === "luring" ? (
+                        <span className="inline-flex items-center gap-1 rounded-xs bg-tidal px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                          <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                          Aktif
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="mt-0.5 text-[11.5px] text-ink-secondary">
+                      {localOption.roleLabel} · Protomaps / OSM Teluk Pakedai
+                    </div>
+                  </div>
+                </button>
+
+                <details className="rounded-sm border border-ocean/12 bg-cloud/75 px-2.5 py-2">
+                  <summary className="cursor-pointer text-[11.5px] font-semibold text-ink-secondary hover:text-ink">
+                    Peta dasar daring dinonaktifkan (4 opsi)
+                  </summary>
+                  <div className="mt-2 grid grid-cols-2 gap-1.5">
+                    {onlineOptions.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={false}
+                        aria-disabled
+                        disabled
+                        className="flex cursor-not-allowed items-center gap-2 overflow-hidden rounded-sm border border-ocean/10 bg-white/60 p-1.5 text-left opacity-65"
+                      >
+                        <div className="relative h-10 w-12 shrink-0 overflow-hidden rounded-xs">
+                          <BasemapThumbnail id={opt.id} suppressRemoteTile />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[11.5px] font-semibold leading-tight text-ink">
+                            {opt.label}
+                          </div>
+                          <div className="mt-0.5 inline-flex items-center gap-1 text-[10px] leading-tight text-ink-secondary">
+                            <WifiOff className="h-2.5 w-2.5" aria-hidden="true" />
+                            Tidak aktif
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </details>
+              </>
+            )}
           </div>
 
           <div className="border-t border-ocean/10 pt-2 text-[11px] leading-snug text-ink-secondary">
@@ -376,19 +422,19 @@ export function BasemapGallery({
         aria-label={`Ganti peta dasar, aktif: ${activeOption.label}`}
         onClick={() => setOpen(!isOpen)}
         className={cn(
-          "group relative h-[64px] w-[88px] overflow-hidden rounded-sm border-2 bg-ocean shadow-glass-md transition-transform hover:scale-[1.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tidal",
+          "group relative h-[64px] w-[88px] cursor-pointer overflow-hidden rounded-sm border-2 bg-ocean shadow-glass-md transition-transform hover:scale-[1.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tidal",
           isOpen ? "border-tidal ring-2 ring-tidal/30" : "border-white/90"
         )}
       >
         <BasemapThumbnail
           id={activeBasemap}
-          suppressRemoteTile={suppressRemoteThumbs}
+          suppressRemoteTile={activeBasemap === "luring" || suppressRemoteThumbs}
         />
         <span className="absolute left-1 top-1 rounded-xs bg-white/90 px-1 py-0.5 text-[9px] font-bold leading-none text-ink">
           {activeOption.availabilityLabel}
         </span>
         <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-gradient-to-t from-ocean/95 via-ocean/75 to-transparent px-1.5 pb-1 pt-3 text-white">
-          <span className="text-[11px] font-semibold leading-none">
+          <span className="truncate text-[11px] font-semibold leading-none">
             {activeOption.label}
           </span>
           <Layers className="h-3 w-3 shrink-0 opacity-90" aria-hidden="true" />

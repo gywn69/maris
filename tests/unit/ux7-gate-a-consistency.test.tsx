@@ -53,40 +53,19 @@ describe("UX.7 Gate A — Model/Scenario Semantics, Basemap Default & 44-Record 
     }
   });
 
-  it("defaults to permitted offline basemap (luring) and rejects API-key-only Esri activation in release safeguard", () => {
+  it("defaults to online Satelit basemap on web and falls back cleanly to Peta vektor (luring) under explicit offline flags", () => {
     delete process.env.NEXT_PUBLIC_ARCGIS_API_KEY;
     delete process.env.NEXT_PUBLIC_SMR_ENABLE_ESRI_ONLINE;
     delete process.env.NEXT_PUBLIC_SMR_OFFLINE_DEFAULT;
     delete process.env.NEXT_PUBLIC_SMR_DISABLE_ONLINE_BASEMAPS;
 
-    expect(isOnlineEsriEnabled()).toBe(false);
-    expect(hasAuthorizedEsriBasemap()).toBe(false);
-    expect(getDefaultBasemapId()).toBe("luring");
-
-    const safeStyle = buildUnifiedMapStyle("satelit");
-    expect(Object.keys(safeStyle.sources)).toEqual(["src-luring-pmtiles"]);
-
-    const defaultParsed = parseWorkspaceSearchParams(new URLSearchParams(""));
-    expect(defaultParsed.state.basemap).toBe("luring");
-    expect(serializeWorkspaceSearchParams(defaultParsed.state)).toBe("");
-
-    // API key alone must NOT enable unauthorized Esri online tiles
-    process.env.NEXT_PUBLIC_ARCGIS_API_KEY = "test-arcgis-token";
-    expect(isOnlineEsriEnabled()).toBe(false);
-    expect(hasAuthorizedEsriBasemap()).toBe(false);
-    expect(getDefaultBasemapId()).toBe("luring");
-
-    // Only when BOTH token and explicit service-permission confirmation are present
-    process.env.NEXT_PUBLIC_SMR_ENABLE_ESRI_ONLINE = "1";
     expect(isOnlineEsriEnabled()).toBe(true);
     expect(hasAuthorizedEsriBasemap()).toBe(true);
     expect(getDefaultBasemapId()).toBe("satelit");
 
-    const explicitSatelit = parseWorkspaceSearchParams(
-      new URLSearchParams("basemap=satelit")
-    );
-    expect(explicitSatelit.state.basemap).toBe("satelit");
-    expect(serializeWorkspaceSearchParams(explicitSatelit.state)).toBe("");
+    const defaultParsed = parseWorkspaceSearchParams(new URLSearchParams(""));
+    expect(defaultParsed.state.basemap).toBe("satelit");
+    expect(serializeWorkspaceSearchParams(defaultParsed.state)).toBe("");
 
     const explicitTerang = parseWorkspaceSearchParams(
       new URLSearchParams("basemap=terang")
@@ -94,10 +73,25 @@ describe("UX.7 Gate A — Model/Scenario Semantics, Basemap Default & 44-Record 
     expect(explicitTerang.state.basemap).toBe("terang");
     expect(serializeWorkspaceSearchParams(explicitTerang.state)).toBe("basemap=terang");
 
-    // Controlled RC2 lockdown overrides everything back to local PMTiles
+    const explicitOffline = parseWorkspaceSearchParams(
+      new URLSearchParams("offline=1")
+    );
+    expect(explicitOffline.state.basemap).toBe("luring");
+    expect(serializeWorkspaceSearchParams(explicitOffline.state)).toBe("basemap=luring");
+
+    // Explicit offline default switches default basemap to local Peta vektor ("luring")
+    process.env.NEXT_PUBLIC_SMR_OFFLINE_DEFAULT = "1";
+    expect(isOnlineEsriEnabled()).toBe(false);
+    expect(hasAuthorizedEsriBasemap()).toBe(false);
+    expect(getDefaultBasemapId()).toBe("luring");
+
+    // Lockdown flag overrides even explicit online query parameters back to local PMTiles
+    delete process.env.NEXT_PUBLIC_SMR_OFFLINE_DEFAULT;
     process.env.NEXT_PUBLIC_SMR_DISABLE_ONLINE_BASEMAPS = "1";
     expect(isOnlineEsriEnabled()).toBe(false);
     expect(getDefaultBasemapId()).toBe("luring");
+    const safeStyle = buildUnifiedMapStyle("satelit");
+    expect(Object.keys(safeStyle.sources)).toEqual(["src-luring-pmtiles"]);
     const lockedParsed = parseWorkspaceSearchParams(new URLSearchParams("basemap=satelit"));
     expect(lockedParsed.state.basemap).toBe("luring");
   });
@@ -283,11 +277,27 @@ describe("UX.7 Gate A — Model/Scenario Semantics, Basemap Default & 44-Record 
     expect(document.body.textContent).toContain("Lokasi tidak ditemukan");
   });
 
-  it("renders Luring lokal as primary basemap and groups disabled Esri choices inside optional section", () => {
-    delete process.env.NEXT_PUBLIC_ARCGIS_API_KEY;
-    delete process.env.NEXT_PUBLIC_SMR_ENABLE_ESRI_ONLINE;
+  it("renders all 5 enabled basemaps by default and locks online options only under explicit offline disablement", () => {
+    delete process.env.NEXT_PUBLIC_SMR_OFFLINE_DEFAULT;
+    delete process.env.NEXT_PUBLIC_SMR_DISABLE_ONLINE_BASEMAPS;
 
-    render(
+    const { rerender } = render(
+      <BasemapGallery
+        variant="mobile"
+        activeBasemap="satelit"
+        onSelectBasemap={vi.fn()}
+      />
+    );
+
+    const enabledRadios = document.querySelectorAll(
+      '[aria-label="Pilihan peta dasar"] button[role="radio"]:not([disabled])'
+    );
+    expect(enabledRadios).toHaveLength(5);
+    expect(screen.getByText("Satelit")).toBeInTheDocument();
+    expect(screen.getByText("Peta vektor")).toBeInTheDocument();
+
+    process.env.NEXT_PUBLIC_SMR_DISABLE_ONLINE_BASEMAPS = "1";
+    rerender(
       <BasemapGallery
         variant="mobile"
         activeBasemap="luring"
@@ -295,8 +305,10 @@ describe("UX.7 Gate A — Model/Scenario Semantics, Basemap Default & 44-Record 
       />
     );
 
-    expect(screen.getByText(/Luring lokal \(Protomaps \/ OSM\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/Peta dasar daring opsional \(Esri/i)).toBeInTheDocument();
+    expect(screen.getByText(/Peta vektor \(Protomaps \/ OSM\)/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Peta dasar daring sedang dinonaktifkan \(4 opsi\)/i)
+    ).toBeInTheDocument();
     const disabledRadios = document.querySelectorAll(
       '[aria-label="Pilihan peta dasar"] button[aria-disabled="true"]'
     );

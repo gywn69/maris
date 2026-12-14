@@ -3,8 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Eye, Menu, WifiOff } from "lucide-react";
-import { Button, IconButton } from "@/components/ui/button";
+import { Compass, Eye, MapPin, Menu, WifiOff } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { HelpTrigger } from "@/components/ui/help-trigger";
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { UNIFIED_NAV_ITEMS } from "@/lib/schemas";
@@ -56,10 +56,10 @@ export function FloatingNavbar({
             width={444}
             height={160}
             fetchPriority="high"
-            className="h-[26px] w-auto shrink-0 object-contain sm:h-7"
+            className="h-[24px] w-auto shrink-0 object-contain sm:h-7"
           />
           <span className="sr-only">
-            MARIS — Mangrove Assessment and Reconciliation Information System
+            MARIS: Mangrove Assessment and Reconciliation Information System
           </span>
           <span className="hidden text-[12px] font-medium text-ink-secondary xl:inline">
             Teluk Pakedai
@@ -106,14 +106,14 @@ export function FloatingNavbar({
             type="button"
             onClick={onToggleOfflineMode}
             aria-pressed={offlineMode}
-            title="Mode luring aktif: tidak memuat ubin daring eksternal. Klik untuk beralih ke mode daring."
+            title="Mode hemat kuota aktif (memakai peta vektor). Klik untuk kembali ke peta standar."
             className={cn(
-              "inline-flex min-h-[36px] items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[12px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+              "inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[12px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal lg:min-h-[36px]",
               "border-tidal/40 bg-[#EEF7F4] text-tidal-deep hover:border-tidal"
             )}
           >
             <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">Mode luring</span>
+            <span className="hidden sm:inline">Peta vektor</span>
           </button>
         ) : null}
 
@@ -123,7 +123,7 @@ export function FloatingNavbar({
           onClick={onToggleOpaqueMode}
           title="Alihkan material permukaan ke kontras padat (#F4F7F6)"
           className={cn(
-            "hidden min-h-[36px] items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[12px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal sm:inline-flex",
+            "hidden min-h-[36px] cursor-pointer items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[12px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal sm:inline-flex",
             opaqueMode
               ? "border-tidal bg-tidal text-white"
               : isFloating
@@ -135,21 +135,60 @@ export function FloatingNavbar({
           <span>{opaqueMode ? "Mode padat" : "Kontras padat"}</span>
         </button>
 
+        {pathname !== "/peta" ? (
+          <Link
+            href="/peta"
+            prefetch={false}
+            className={cn(
+              "inline-flex min-h-[44px] items-center gap-1 rounded-sm px-2.5 text-[12.5px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal lg:hidden",
+              isFloating
+                ? "bg-tidal text-white shadow-xs hover:bg-tidal-deep"
+                : "border border-tidal/30 bg-tidal/10 text-tidal-deep hover:bg-tidal/15"
+            )}
+          >
+            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Peta</span>
+          </Link>
+        ) : null}
+
         <HelpTrigger compact />
 
         <div className="lg:hidden">
           <Sheet>
             <SheetTrigger asChild>
-              <IconButton ariaLabel="Buka menu navigasi" variant="glass">
-                <Menu className="h-5 w-5 text-ink" aria-hidden="true" />
-              </IconButton>
+              <button
+                type="button"
+                aria-label="Buka menu navigasi"
+                className={cn(
+                  "inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-sm border px-2.5 text-[13px] font-semibold text-ink transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                  isFloating
+                    ? "border-ocean/15 bg-white/90 hover:bg-white"
+                    : "border-ocean/15 bg-cloud hover:border-tidal"
+                )}
+              >
+                <Menu className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Menu</span>
+              </button>
             </SheetTrigger>
             <SheetContent
               side="right"
-              title="Navigasi SMR"
+              title="Navigasi MARIS"
               description="Pilot Kuala Karang & Tanjung Bunga, Kecamatan Teluk Pakedai"
             >
-              <nav aria-label="Navigasi seluler SMR" className="flex flex-col gap-1.5">
+              <div className="mb-3 flex items-center gap-2 rounded-sm border border-ocean/10 bg-cloud px-3 py-2">
+                <img
+                  src="/brand/logo-maris.png"
+                  alt="Logo MARIS"
+                  width={444}
+                  height={160}
+                  className="h-6 w-auto shrink-0 object-contain"
+                />
+                <span className="text-[12px] font-medium text-ink-secondary">
+                  Skrining Mangrove Pesisir
+                </span>
+              </div>
+
+              <nav aria-label="Navigasi seluler MARIS" className="flex flex-col gap-1.5">
                 {UNIFIED_NAV_ITEMS.map((item) => {
                   const isActive =
                     pathname === item.href ||
@@ -160,13 +199,18 @@ export function FloatingNavbar({
                         href={item.href}
                         aria-current={isActive ? "page" : undefined}
                         className={cn(
-                          "flex min-h-[44px] items-center justify-between rounded-sm px-3.5 py-2 text-body font-semibold transition-colors",
+                          "flex min-h-[48px] items-center justify-between rounded-sm px-3.5 py-2.5 text-body font-semibold transition-colors",
                           isActive
-                            ? "bg-tidal text-white"
+                            ? "bg-tidal text-white shadow-xs"
                             : "bg-cloud text-ink hover:bg-mist/40"
                         )}
                       >
                         <span>{item.label}</span>
+                        {isActive ? (
+                          <span className="rounded-xs bg-white/20 px-1.5 py-0.5 text-[11px] font-semibold">
+                            Aktif
+                          </span>
+                        ) : null}
                       </Link>
                     </SheetClose>
                   );
@@ -175,7 +219,16 @@ export function FloatingNavbar({
 
               <div className="mt-5 space-y-2.5 border-t border-ocean/15 pt-4">
                 <SheetClose asChild>
-                  <Button variant="outline" size="md" asChild className="w-full justify-start">
+                  <Button variant="primary" size="md" asChild className="min-h-[46px] w-full justify-start">
+                    <Link href="/peta">
+                      <MapPin className="h-4 w-4" aria-hidden="true" />
+                      <span>Jelajahi Peta Skrining</span>
+                    </Link>
+                  </Button>
+                </SheetClose>
+
+                <SheetClose asChild>
+                  <Button variant="outline" size="md" asChild className="min-h-[46px] w-full justify-start">
                     <Link href="/peta?tour=1" onClick={handleGuideClick}>
                       <Compass className="h-4 w-4 text-tidal" aria-hidden="true" />
                       <span>Panduan Interaktif (5 Langkah)</span>
@@ -188,7 +241,7 @@ export function FloatingNavbar({
                   size="md"
                   onClick={onToggleOpaqueMode}
                   aria-pressed={opaqueMode}
-                  className="w-full justify-start"
+                  className="min-h-[46px] w-full justify-start"
                 >
                   <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>

@@ -103,7 +103,7 @@ export function VerificationBreakevenCard({
                   aria-pressed={effectiveK === kVal}
                   onClick={() => setKFindings(kVal)}
                   className={cn(
-                    "min-h-[38px] min-w-[42px] rounded-xs border px-2.5 font-mono text-support font-bold transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal",
+                    "min-h-[44px] min-w-[46px] cursor-pointer rounded-xs border px-3 font-mono text-support font-bold transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal",
                     effectiveK === kVal
                       ? "border-tidal bg-tidal text-white"
                       : "border-ocean/15 bg-cloud text-ink hover:border-ocean/30"
@@ -145,7 +145,7 @@ export function VerificationBreakevenCard({
                 </div>
               ) : (
                 <div data-testid="breakeven-defined-state" className="mt-1">
-                  <div className="font-mono text-[28px] font-bold text-tidal-deep smr-tabular">
+                  <div className="break-words font-mono text-[24px] font-bold text-tidal-deep smr-tabular sm:text-[28px]">
                     {formatCurrencyIdr(breakEvenResult.requiredNetValuePerFindingIdr, {
                       compact: false,
                     })}{" "}

@@ -59,19 +59,19 @@ export default async function TentangPage() {
     <AppShell>
       <div className="min-w-0 w-full space-y-6">
         {/* 1. Editorial Header */}
-        <section className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6">
+        <section className="rounded-lg border border-ocean/[0.12] bg-white p-4 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-support">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] sm:text-support">
                 <span className="font-bold uppercase tracking-wide text-tidal-deep">
-                  Metodologi &amp; Keterbukaan Ilmiah · Kecamatan Teluk Pakedai
+                  Metodologi &amp; Keterbukaan Ilmiah · Teluk Pakedai
                 </span>
                 <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
                   |
                 </span>
-                <EvidenceStatus tone="hold" label="Validasi lapangan independen: Tunda" />
+                <EvidenceStatus tone="hold" label="Validasi lapangan: belum dilakukan" />
               </div>
-              <h1 className="text-page font-bold text-ink sm:text-[32px]">
+              <h1 className="text-[24px] font-bold leading-tight text-ink sm:text-[32px]">
                 Tentang SMR, Metodologi &amp; Batasan Ilmiah
               </h1>
               <p className="max-w-3xl text-body leading-relaxed text-ink-secondary">
@@ -81,14 +81,14 @@ export default async function TentangPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              <Button variant="primary" size="md" asChild>
+            <div className="flex w-full flex-col gap-2 min-[440px]:flex-row min-[440px]:flex-wrap lg:w-auto">
+              <Button variant="primary" size="md" asChild className="w-full min-[440px]:w-auto">
                 <Link href="/peta">
                   <span>Buka Peta Skrining</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
-              <Button variant="outline" size="md" asChild>
+              <Button variant="outline" size="md" asChild className="w-full min-[440px]:w-auto">
                 <Link href="/verifikasi">
                   <span>Tinjau Antrian Verifikasi</span>
                 </Link>

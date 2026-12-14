@@ -95,7 +95,7 @@ export function MobileSnapSheet({
 
   const sheetHeight =
     dragFraction === null && snap === "collapsed"
-      ? "max(132px, 16dvh)"
+      ? "max(142px, 17dvh)"
       : `${heightPct}dvh`;
 
   return (
@@ -104,7 +104,7 @@ export function MobileSnapSheet({
       aria-label={title}
       style={{ height: sheetHeight }}
       className={cn(
-        "smr-v2-glass-sheet fixed inset-x-0 bottom-0 z-30 flex flex-col rounded-t-[18px] pb-[env(safe-area-inset-bottom)] md:mx-auto md:max-w-[600px]",
+        "smr-v2-glass-sheet pointer-events-auto fixed inset-x-0 bottom-0 z-30 flex flex-col rounded-t-[18px] pb-[env(safe-area-inset-bottom)] md:mx-auto md:max-w-[600px]",
         dragFraction === null ? "transition-[height] duration-200 ease-out" : ""
       )}
     >
@@ -193,8 +193,10 @@ export function MobileSnapSheet({
       {/* Body */}
       <div
         className={cn(
-          "flex-1 px-4 py-2.5",
-          snap === "collapsed" ? "overflow-hidden" : "overflow-y-auto overscroll-contain"
+          "flex-1 px-3.5 sm:px-4",
+          snap === "collapsed"
+            ? "overflow-hidden py-1.5"
+            : "overflow-y-auto overscroll-contain py-3"
         )}
       >
         {children}

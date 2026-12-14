@@ -60,7 +60,7 @@ export function SegmentedControl<T extends string>({
         role="radiogroup"
         aria-labelledby={groupId}
         onKeyDown={handleKeyDown}
-        className="inline-flex flex-wrap items-center gap-1 rounded-md border border-ocean/14 bg-white/70 p-1"
+        className="flex w-full flex-wrap items-stretch gap-1 rounded-md border border-ocean/14 bg-white/80 p-1 sm:inline-flex sm:w-auto sm:items-center"
       >
         {options.map((opt) => {
           const active = opt.value === value;
@@ -74,7 +74,7 @@ export function SegmentedControl<T extends string>({
               tabIndex={active ? 0 : -1}
               onClick={() => onValueChange(opt.value)}
               className={cn(
-                "min-h-[40px] rounded-sm px-3.5 py-1.5 text-support font-semibold transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal disabled:opacity-50",
+                "inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-sm px-3 py-1.5 text-center text-support font-semibold transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal disabled:cursor-not-allowed disabled:opacity-50 sm:flex-initial sm:px-3.5",
                 opt.mono && "font-mono smr-tabular",
                 active
                   ? "bg-tidal text-white shadow-sm"

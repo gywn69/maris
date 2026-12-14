@@ -149,7 +149,7 @@ export function AppShell({
           id="konten-utama"
           className={cn(
             "relative z-10 flex w-full min-w-0 flex-1 flex-col",
-            !fullWidthContent && "mx-auto max-w-[1440px] px-3 pb-8 pt-5 sm:px-5 sm:pt-6",
+            !fullWidthContent && "mx-auto max-w-[1440px] px-3.5 pb-12 pt-5 sm:px-6 sm:pb-16 sm:pt-7",
             fullBleedMap && "pointer-events-none"
           )}
         >

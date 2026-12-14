@@ -1679,20 +1679,27 @@ export function PetaWorkspace({
         {/* MOBILE & TABLET WORKSPACE (< 1024px)                              */}
         {/* ================================================================= */}
         <div className="lg:hidden">
-          {/* Single 48px Floating Search & Menu Pill */}
-          <header className="smr-v2-glass-bar fixed left-3 right-3 top-3 z-30 flex h-[48px] items-center gap-1 rounded-md px-1.5">
+          {/* Single 50px Floating Search & Menu Pill */}
+          <header className="smr-v2-glass-bar pointer-events-auto fixed left-3 right-3 top-3 z-30 flex h-[50px] items-center gap-1 rounded-md px-1.5">
             <button
               ref={mobileMenuTriggerRef}
               type="button"
-              aria-label="Buka menu navigasi"
+              aria-label="Buka menu navigasi MARIS"
               aria-expanded={mobileMenuOpen}
               onClick={() => {
                 setMobileMenuOpen((v) => !v);
                 setSearchFocused(false);
               }}
-              className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-sm text-ink hover:bg-ocean/10"
+              className="inline-flex h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-2 text-ink hover:bg-ocean/10"
             >
-              <Menu className="h-5 w-5" aria-hidden="true" />
+              <Menu className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <img
+                src="/brand/favicon-maris.png"
+                alt="MARIS"
+                width={128}
+                height={128}
+                className="h-5 w-5 shrink-0 rounded-[3px] object-contain"
+              />
             </button>
 
             <form
@@ -1734,9 +1741,9 @@ export function PetaWorkspace({
                     setSearchError(null);
                   }}
                   aria-label="Hapus pencarian"
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xs text-ink-secondary"
+                  className="inline-flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-xs text-ink-secondary hover:text-ink"
                 >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               ) : null}
             </form>
@@ -1761,7 +1768,7 @@ export function PetaWorkspace({
             <div
               role="listbox"
               aria-label="Saran pencarian seluler"
-              className="smr-v2-glass-panel fixed left-3 right-3 top-[66px] z-40 max-h-[42dvh] overflow-y-auto rounded-md p-1.5"
+              className="smr-v2-glass-panel pointer-events-auto fixed left-3 right-3 top-[66px] z-40 max-h-[42dvh] overflow-y-auto rounded-md p-1.5"
             >
               {searchInput.trim().length > 0 ? (
                 searchSuggestions.length > 0 ? (
@@ -1818,7 +1825,7 @@ export function PetaWorkspace({
 
           {/* Mobile Navigation Drawer */}
           {mobileMenuOpen ? (
-            <div className="smr-v2-glass-panel fixed left-3 right-3 top-[66px] z-40 max-h-[75dvh] space-y-2.5 overflow-y-auto rounded-md p-3.5">
+            <div className="smr-v2-glass-panel pointer-events-auto fixed left-3 right-3 top-[66px] z-40 max-h-[75dvh] space-y-2.5 overflow-y-auto rounded-md p-3.5">
               <div className="flex items-center justify-between border-b border-ocean/10 pb-2">
                 <div className="flex items-center gap-2">
                   <img
@@ -1836,7 +1843,7 @@ export function PetaWorkspace({
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
                   aria-label="Tutup menu"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-sm text-ink-secondary hover:bg-ocean/10"
+                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-sm text-ink-secondary hover:bg-ocean/10"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -1851,7 +1858,7 @@ export function PetaWorkspace({
                       aria-current={isActive ? "page" : undefined}
                       onClick={() => setMobileMenuOpen(false)}
                       className={cn(
-                        "flex min-h-[44px] items-center rounded-sm px-3.5 py-2 text-[13px] font-semibold transition-colors",
+                        "flex min-h-[46px] items-center rounded-sm px-3.5 py-2 text-[13px] font-semibold transition-colors",
                         isActive
                           ? "bg-tidal text-white"
                           : "bg-cloud text-ink hover:bg-mist/40"
@@ -1869,7 +1876,7 @@ export function PetaWorkspace({
                     setMobileMenuOpen(false);
                     startTourFlow();
                   }}
-                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-sm border border-ocean/20 bg-white px-3 text-[12px] font-semibold text-ink"
+                  className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-ocean/20 bg-white px-3 text-[12px] font-semibold text-ink"
                 >
                   <Compass className="h-4 w-4 text-tidal" aria-hidden="true" />
                   <span>Panduan</span>
@@ -1877,7 +1884,7 @@ export function PetaWorkspace({
                 <button
                   type="button"
                   onClick={onToggleOpaqueMode}
-                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-sm border border-ocean/20 bg-white px-3 text-[12px] font-semibold text-ink"
+                  className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-ocean/20 bg-white px-3 text-[12px] font-semibold text-ink"
                 >
                   <Eye className="h-4 w-4 text-tidal" aria-hidden="true" />
                   <span>{opaqueMode ? "Mode Kaca" : "Kontras Padat"}</span>
@@ -1891,7 +1898,7 @@ export function PetaWorkspace({
                       fallbackList: !prev.fallbackList,
                     }));
                   }}
-                  className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-sm border border-ocean/20 bg-white px-3 text-[12px] font-semibold text-ink"
+                  className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-ocean/20 bg-white px-3 text-[12px] font-semibold text-ink"
                 >
                   <List className="h-4 w-4 text-tidal" aria-hidden="true" />
                   <span>
@@ -1904,7 +1911,7 @@ export function PetaWorkspace({
 
           {/* Floating Mobile Quick Map Stack (only when collapsed and not comparing) */}
           {sheetSnap === "collapsed" && !state.compare && !useFallbackList ? (
-            <div className="smr-v2-glass-bar pointer-events-auto fixed bottom-[140px] right-3 z-20 flex flex-col overflow-hidden rounded-md">
+            <div className="smr-v2-glass-bar pointer-events-auto fixed bottom-[154px] right-3 z-20 flex flex-col overflow-hidden rounded-md">
               <button
                 type="button"
                 aria-label="Buka lapisan dan legenda"
@@ -1956,16 +1963,17 @@ export function PetaWorkspace({
               }
             >
               {sheetSnap === "collapsed" ? (
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="grid grid-cols-4 gap-1.5">
                   <button
                     type="button"
                     onClick={() => {
                       setMobileSheetMode("layers");
                       setSheetSnap("medium");
                     }}
-                    className="inline-flex min-h-[34px] items-center gap-1 rounded-sm border border-ocean/15 bg-cloud px-2.5 text-[12px] font-semibold text-ink"
+                    className="flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-sm border border-ocean/15 bg-cloud px-1 py-1 text-[11px] font-semibold leading-tight text-ink hover:border-tidal/40"
                   >
-                    Legenda
+                    <Layers className="h-3.5 w-3.5 text-tidal" aria-hidden="true" />
+                    <span className="max-w-full truncate">Legenda</span>
                   </button>
                   <button
                     type="button"
@@ -1973,16 +1981,20 @@ export function PetaWorkspace({
                       setMobileSheetMode("basemap");
                       setSheetSnap("medium");
                     }}
-                    className="inline-flex min-h-[34px] items-center gap-1 rounded-sm border border-ocean/15 bg-cloud px-2.5 text-[12px] font-semibold text-ink"
+                    className="flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-sm border border-ocean/15 bg-cloud px-1 py-1 text-[11px] font-semibold leading-tight text-ink hover:border-tidal/40"
                   >
-                    {BASEMAP_MAP[state.basemap].label}
+                    <MapIcon className="h-3.5 w-3.5 text-tidal" aria-hidden="true" />
+                    <span className="max-w-full truncate">
+                      {BASEMAP_MAP[state.basemap].label}
+                    </span>
                   </button>
                   <button
                     type="button"
                     onClick={() => toggleCompareMode(true)}
-                    className="inline-flex min-h-[34px] items-center gap-1 rounded-sm border border-ocean/15 bg-cloud px-2.5 text-[12px] font-semibold text-ink"
+                    className="flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-sm border border-ocean/15 bg-cloud px-1 py-1 text-[11px] font-semibold leading-tight text-ink hover:border-tidal/40"
                   >
-                    Bandingkan
+                    <GitCompare className="h-3.5 w-3.5 text-tidal" aria-hidden="true" />
+                    <span className="max-w-full truncate">Banding</span>
                   </button>
                   <button
                     type="button"
@@ -1992,9 +2004,10 @@ export function PetaWorkspace({
                       }
                       handleSelectUnit(TOUR_CANONICAL_UNIT_ID, true);
                     }}
-                    className="inline-flex min-h-[34px] items-center gap-1 rounded-sm border border-tidal/30 bg-tidal/10 px-2.5 text-[12px] font-semibold text-tidal-deep"
+                    className="flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-sm border border-tidal/30 bg-tidal/10 px-1 py-1 text-[11px] font-semibold leading-tight text-tidal-deep hover:bg-tidal/15"
                   >
-                    Contoh lokasi
+                    <Compass className="h-3.5 w-3.5 text-tidal-deep" aria-hidden="true" />
+                    <span className="max-w-full truncate">Contoh</span>
                   </button>
                 </div>
               ) : mobileSheetMode === "location" && state.unit ? (
@@ -2025,7 +2038,7 @@ export function PetaWorkspace({
                             setState((prev) => ({ ...prev, model: m }))
                           }
                           className={cn(
-                            "min-h-[38px] rounded-[5px]",
+                            "min-h-[44px] cursor-pointer rounded-[5px]",
                             state.model === m
                               ? "bg-white text-ink shadow-xs"
                               : "text-ink-secondary"
@@ -2047,7 +2060,7 @@ export function PetaWorkspace({
                           type="button"
                           onClick={() => handleScaleChange(sc)}
                           className={cn(
-                            "min-h-[38px] rounded-[5px] font-mono",
+                            "min-h-[44px] cursor-pointer rounded-[5px] font-mono",
                             String(state.scale) === sc
                               ? "bg-white text-ink shadow-xs"
                               : "text-ink-secondary"
@@ -2067,7 +2080,7 @@ export function PetaWorkspace({
                         type="button"
                         onClick={() => handleProtocolChange("absolute")}
                         className={cn(
-                          "min-h-[38px] rounded-[5px]",
+                          "min-h-[44px] cursor-pointer rounded-[5px]",
                           state.protocol === "absolute"
                             ? "bg-white text-ink shadow-xs"
                             : "text-ink-secondary"
@@ -2079,7 +2092,7 @@ export function PetaWorkspace({
                         type="button"
                         onClick={() => handleProtocolChange("relative")}
                         className={cn(
-                          "min-h-[38px] rounded-[5px]",
+                          "min-h-[44px] cursor-pointer rounded-[5px]",
                           state.protocol === "relative"
                             ? "bg-white text-ink shadow-xs"
                             : "text-ink-secondary"
@@ -2093,12 +2106,13 @@ export function PetaWorkspace({
                     <Button
                       variant="outline"
                       size="sm"
+                      className="min-h-[44px] flex-1"
                       onClick={() => toggleCompareMode(true)}
                     >
                       <GitCompare className="h-4 w-4 text-tidal" aria-hidden="true" />
                       <span>Bandingkan Model</span>
                     </Button>
-                    <Button variant="primary" size="sm" asChild>
+                    <Button variant="primary" size="sm" asChild className="min-h-[44px] flex-1">
                       <a href={filteredExportHref} download>
                         <Download className="h-4 w-4" aria-hidden="true" />
                         <span>Unduh CSV</span>
@@ -2133,7 +2147,13 @@ export function PetaWorkspace({
         <div
           className={cn(
             "pointer-events-none fixed left-1/2 z-30 flex w-[min(92vw,560px)] -translate-x-1/2 flex-col items-center gap-2",
-            isMobile ? "top-[66px]" : state.compare ? "top-[126px]" : "top-[68px]"
+            isMobile
+              ? state.compare
+                ? "top-[224px]"
+                : "top-[68px]"
+              : state.compare
+                ? "top-[126px]"
+                : "top-[68px]"
           )}
         >
           {state.scenario && state.scale === 300 ? (
@@ -2227,7 +2247,7 @@ export function PetaWorkspace({
               <span className="inline-flex items-center gap-1.5">
                 <WifiOff className="h-3.5 w-3.5 text-[#6E4E12]" aria-hidden="true" />
                 <span>
-                  Ubin peta dasar daring tidak dapat dimuat. Anda dapat beralih ke arsip lokal.
+                  Ubin peta satelit sedang tidak terjangkau. Anda dapat beralih ke peta vektor.
                 </span>
               </span>
               <Button
@@ -2239,7 +2259,7 @@ export function PetaWorkspace({
                   setTileStatus("ready");
                 }}
               >
-                Pakai Luring Lokal
+                Pakai Peta Vektor
               </Button>
             </GlassSurface>
           ) : null}
@@ -2275,7 +2295,7 @@ export function PetaWorkspace({
 
         {/* Accessible No-WebGL / Table View */}
         {useFallbackList ? (
-          <div className="mx-auto mt-16 max-w-6xl px-3 pb-8 pt-2 sm:px-4">
+          <div className="pointer-events-auto mx-auto mt-16 max-w-6xl px-3 pb-8 pt-2 sm:px-4">
             <NoWebglFallback
               reason={
                 !webglAvailable || mapRuntimeError

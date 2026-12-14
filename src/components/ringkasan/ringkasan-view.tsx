@@ -91,13 +91,13 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
          ==================================================================== */}
       <section
         aria-label="Temuan Utama Wilayah Pilot"
-        className="grid grid-cols-1 gap-6 rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-7 lg:grid-cols-12"
+        className="grid grid-cols-1 gap-5 rounded-lg border border-ocean/[0.12] bg-white p-4 sm:gap-6 sm:p-7 lg:grid-cols-12"
       >
         <div className="flex flex-col justify-between space-y-5 lg:col-span-7">
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-support">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] sm:text-support">
               <span className="font-bold uppercase tracking-wide text-tidal-deep">
-                Kecamatan {pilotScope.kecamatan} · Kabupaten {pilotScope.kabupaten}, {pilotScope.provinsi}
+                {pilotScope.kecamatan} · {pilotScope.kabupaten}, {pilotScope.provinsi}
               </span>
               <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
                 |
@@ -105,7 +105,7 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
               <EvidenceStatus tone="hold" label="Belum diverifikasi secara independen" />
             </div>
 
-            <h1 className="text-page font-bold leading-tight text-ink sm:text-[32px]">
+            <h1 className="text-[24px] font-bold leading-tight text-ink sm:text-[32px]">
               Ringkasan Skrining Wilayah Pesisir Dua Desa Pilot
             </h1>
 
@@ -156,20 +156,20 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
             </div>
           </dl>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Button variant="primary" size="md" asChild>
+          <div className="flex flex-col gap-2.5 min-[440px]:flex-row min-[440px]:flex-wrap min-[440px]:items-center">
+            <Button variant="primary" size="md" asChild className="w-full min-[440px]:w-auto">
               <Link href="/peta">
                 <Compass className="h-4 w-4" aria-hidden="true" />
                 <span>Buka Peta Interaktif</span>
               </Link>
             </Button>
-            <Button variant="outline" size="md" asChild>
+            <Button variant="outline" size="md" asChild className="w-full min-[440px]:w-auto">
               <Link href="/verifikasi">
                 <Layers className="h-4 w-4" aria-hidden="true" />
                 <span>Antrian Verifikasi (28 Unit)</span>
               </Link>
             </Button>
-            <Button variant="ghost" size="md" asChild>
+            <Button variant="ghost" size="md" asChild className="w-full min-[440px]:w-auto">
               <Link href="/analisis">
                 <span>Bandingkan Model</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -197,7 +197,7 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
               alt="Komposit tahunan Sentinel-2 2026 warna asli 10 m untuk Desa Kuala Karang dan Desa Tanjung Bunga di Teluk Pakedai"
               width={776}
               height={1613}
-              className="max-h-[300px] w-auto select-none object-contain drop-shadow-[0_10px_24px_rgba(16,47,58,0.16)]"
+              className="max-h-[240px] w-auto select-none object-contain drop-shadow-[0_10px_24px_rgba(16,47,58,0.16)] sm:max-h-[300px]"
             />
           </div>
 

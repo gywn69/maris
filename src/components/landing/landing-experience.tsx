@@ -174,7 +174,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
         id="pengenalan"
         data-scene="1"
         aria-label="Pengenalan SMR"
-        className="relative flex min-h-[680px] flex-col justify-between overflow-hidden bg-[#0A2029] pb-16 pt-24 text-white sm:pb-14 sm:pt-28 lg:min-h-[92dvh] lg:pb-14 lg:pt-32"
+        className="relative flex min-h-[calc(100svh-4px)] flex-col justify-between overflow-hidden bg-[#0A2029] pb-14 pt-20 text-white sm:min-h-[680px] sm:pb-14 sm:pt-28 lg:min-h-[92dvh] lg:pb-14 lg:pt-32"
       >
         <LandingHeroBackdrop
           datasetVersion={data.datasetVersion}
@@ -183,53 +183,53 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
           imagery2026Coordinates={data.imagery2026Coordinates}
         />
 
-        <div className="relative z-10 mx-auto my-auto grid w-full max-w-[1440px] grid-cols-1 items-end gap-8 px-4 sm:px-6 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-7">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-semibold tracking-wide text-[#CFE3DC]">
-              <span className="uppercase">Teluk Pakedai · Kubu Raya, Kalimantan Barat</span>
+        <div className="relative z-10 mx-auto my-auto grid w-full max-w-[1440px] grid-cols-1 items-end gap-6 px-3.5 sm:gap-8 sm:px-6 lg:grid-cols-12">
+          <div className="space-y-5 sm:space-y-6 lg:col-span-7">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] font-semibold tracking-wide text-[#CFE3DC] sm:text-[12px]">
+              <span className="uppercase">Teluk Pakedai · Kubu Raya, Kalbar</span>
               <span aria-hidden="true" className="hidden text-white/40 sm:inline">
                 |
               </span>
               <span className="text-[#F7DF9C]">Belum diverifikasi secara independen</span>
             </div>
 
-            <h1 className="max-w-2xl font-sans text-[clamp(2.25rem,4.6vw,3.85rem)] font-bold leading-[1.05] tracking-[-0.03em] text-white">
+            <h1 className="max-w-2xl font-sans text-[clamp(1.85rem,6.8vw,3.85rem)] font-bold leading-[1.08] tracking-[-0.03em] text-white">
               Memahami pesisir. Menjaga masa depan.
             </h1>
 
-            <p className="max-w-xl text-[16px] leading-[1.6] text-[#E6F1ED] sm:text-[18px]">
+            <p className="max-w-xl text-[15px] leading-[1.6] text-[#E6F1ED] sm:text-[18px]">
               Spatial Mangrove Reconciliation (SMR) memadukan data mangrove dan peta lahan produktif di{" "}
               <strong className="font-semibold text-white">Desa Kuala Karang</strong> dan{" "}
               <strong className="font-semibold text-white">Desa Tanjung Bunga</strong> untuk menyusun urutan pemeriksaan lapangan yang transparan, sebelum keputusan intervensi diambil.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-col gap-2.5 pt-1 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center">
               <Link
                 href="/peta"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm bg-white px-5 py-3 text-body font-bold text-[#102F3A] shadow-glass-md transition-colors hover:bg-[#E8F2EE] focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm bg-white px-5 py-3 text-body font-bold text-[#102F3A] shadow-glass-md transition-colors hover:bg-[#E8F2EE] focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white min-[420px]:w-auto"
               >
                 <span>Jelajahi peta</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <a
                 href="#permasalahan"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm border border-white/30 bg-[#0A2029]/60 px-5 py-3 text-body font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm border border-white/30 bg-[#0A2029]/60 px-5 py-3 text-body font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white min-[420px]:w-auto"
               >
                 <span>Kenali SMR</span>
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
 
-            <dl className="grid max-w-xl grid-cols-3 gap-3 border-t border-white/20 pt-5 sm:gap-4">
+            <dl className="grid max-w-xl grid-cols-3 gap-2 rounded-md border border-white/15 bg-[#0A2029]/65 p-3 backdrop-blur-sm sm:gap-4 sm:rounded-none sm:border-x-0 sm:border-b-0 sm:border-t sm:border-white/20 sm:bg-transparent sm:p-0 sm:pt-5 sm:backdrop-blur-none">
               <div>
-                <dt className="text-[12px] font-medium text-[#B7D5CB]">Wilayah pilot</dt>
-                <dd className="mt-1 whitespace-nowrap font-mono text-[15px] font-bold text-white smr-tabular sm:text-[22px]">
+                <dt className="text-[11px] font-medium text-[#B7D5CB] sm:text-[12px]">Wilayah pilot</dt>
+                <dd className="mt-1 whitespace-nowrap font-mono text-[13.5px] font-bold text-white smr-tabular min-[390px]:text-[15px] sm:text-[22px]">
                   2 desa
                 </dd>
               </div>
               <div>
-                <dt className="text-[12px] font-medium text-[#B7D5CB]">Luas kajian</dt>
-                <dd className="mt-1 whitespace-nowrap font-mono text-[15px] font-bold text-white smr-tabular sm:text-[22px]">
+                <dt className="text-[11px] font-medium text-[#B7D5CB] sm:text-[12px]">Luas kajian</dt>
+                <dd className="mt-1 whitespace-nowrap font-mono text-[13.5px] font-bold text-white smr-tabular min-[390px]:text-[15px] sm:text-[22px]">
                   {formatNumberId(data.totalAreaHa, {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
@@ -238,8 +238,8 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                 </dd>
               </div>
               <div>
-                <dt className="text-[12px] font-medium text-[#B7D5CB]">Petak analisis</dt>
-                <dd className="mt-1 whitespace-nowrap font-mono text-[15px] font-bold text-white smr-tabular sm:text-[22px]">
+                <dt className="text-[11px] font-medium text-[#B7D5CB] sm:text-[12px]">Petak analisis</dt>
+                <dd className="mt-1 whitespace-nowrap font-mono text-[13.5px] font-bold text-white smr-tabular min-[390px]:text-[15px] sm:text-[22px]">
                   {formatNumberId(data.totalUnits)} unit
                 </dd>
               </div>
@@ -248,12 +248,12 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
         </div>
 
         {/* Bottom Scroll Cue */}
-        <div className="relative z-10 mx-auto mb-5 mt-8 flex w-full max-w-[1440px] items-center justify-between px-4 sm:mb-0 sm:px-6">
+        <div className="relative z-10 mx-auto mb-9 mt-6 flex w-full max-w-[1440px] items-center justify-between px-3.5 sm:mb-0 sm:mt-8 sm:px-6">
           <a
             href="#permasalahan"
-            className="inline-flex items-center gap-2 text-[13px] font-medium text-[#D5E6E0] transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            className="inline-flex min-h-[44px] items-center gap-2 text-[13px] font-medium text-[#D5E6E0] transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
           >
-            <ArrowDown className="h-4 w-4" aria-hidden="true" />
+            <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Gulir untuk menelusuri alur bukti skrining</span>
           </a>
         </div>
@@ -270,9 +270,9 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
           sceneRefs.current.scene2 = el;
         }}
         aria-label="Permasalahan perbedaan sumber data"
-        className={cn("border-b border-ocean/10 bg-cloud py-16 sm:py-24", getRevealClass("scene2"))}
+        className={cn("border-b border-ocean/10 bg-cloud py-12 sm:py-20 lg:py-24", getRevealClass("scene2"))}
       >
-        <div className="mx-auto max-w-[1440px] space-y-10 px-4 sm:px-6">
+        <div className="mx-auto max-w-[1440px] space-y-8 px-3.5 sm:space-y-10 sm:px-6">
           <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12">
             <div className="space-y-3 lg:col-span-7">
               <span className="text-support font-bold uppercase tracking-wider text-tidal-deep">
@@ -394,7 +394,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                 })}
               </div>
 
-              <Button variant="outline" size="md" asChild>
+              <Button variant="outline" size="md" asChild className="w-full min-[440px]:w-auto">
                 <Link href="/analisis">
                   <span>Lihat Matriks Perbandingan Lengkap</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -416,9 +416,9 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
           sceneRefs.current.scene3 = el;
         }}
         aria-label="Cara kerja penggabungan bukti"
-        className={cn("border-b border-ocean/10 bg-white py-16 sm:py-24", getRevealClass("scene3"))}
+        className={cn("border-b border-ocean/10 bg-white py-12 sm:py-20 lg:py-24", getRevealClass("scene3"))}
       >
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
+        <div className="mx-auto max-w-[1440px] px-3.5 sm:px-6">
           <div className="max-w-2xl space-y-2">
             <span className="text-support font-bold uppercase tracking-wider text-tidal-deep">
               02 / Cara Kerja
@@ -427,24 +427,52 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               Mempertemukan berbagai bukti.
             </h2>
             <p className="text-body leading-relaxed text-ink-secondary">
-              SMR menyusun bukti secara bertahap pada setiap kotak grid 300 m sebelum menyarankan urutan pemeriksaan lapangan. Pilih atau gulir langkah berikut untuk melihat lapisan bukti yang dipertemukan.
+              SMR menyusun bukti secara bertahap pada setiap kotak grid 300 m sebelum menyarankan urutan pemeriksaan lapangan. Pilih langkah berikut untuk melihat lapisan bukti yang dipertemukan.
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
-            {/* Sticky Visual Frame on Left */}
+          <div className="mt-7 grid grid-cols-1 items-start gap-8 sm:mt-10 lg:grid-cols-12 lg:gap-10">
+            {/* Sticky Visual Frame on Left (plus inline interactive mobile controls) */}
             <div className="lg:sticky lg:top-20 lg:col-span-6">
-              <div className="rounded-lg border border-ocean/[0.12] bg-cloud p-5">
+              <div className="rounded-lg border border-ocean/[0.12] bg-cloud p-3.5 sm:p-5">
+                {/* Mobile 5-step horizontal selector right above the canvas */}
+                <div
+                  role="tablist"
+                  aria-label="Pilih lapisan cara kerja"
+                  className="mb-3 grid grid-cols-5 gap-1.5 lg:hidden"
+                >
+                  {CARA_KERJA_STEPS.map((step, idx) => {
+                    const isActive = idx === activeCaraKerjaIdx;
+                    return (
+                      <button
+                        key={step.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => setActiveCaraKerjaIdx(idx)}
+                        className={cn(
+                          "flex min-h-[44px] cursor-pointer flex-col items-center justify-center rounded-sm border font-mono text-[12px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                          isActive
+                            ? "border-tidal bg-tidal text-white shadow-xs"
+                            : "border-ocean/15 bg-white text-ink hover:border-tidal/40"
+                        )}
+                      >
+                        <span>{step.num}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
                 <div className="mb-3 flex items-center justify-between gap-2 border-b border-ocean/10 pb-2.5">
                   <span className="font-mono text-support font-bold text-tidal-deep">
                     Lapisan {activeStep.num} / 05
                   </span>
-                  <span className="text-support font-semibold text-ink">
+                  <span className="text-right text-support font-semibold text-ink">
                     {activeStep.title}
                   </span>
                 </div>
 
-                <div className="flex min-h-[340px] items-center justify-center rounded-md border border-ocean/10 bg-white p-4 sm:min-h-[430px]">
+                <div className="flex min-h-[280px] items-center justify-center rounded-md border border-ocean/10 bg-white p-3 sm:min-h-[430px] sm:p-4">
                   {activeStep.visualType === "imagery" ? (
                     <img
                       src={data.imagery2026RgbUrl}
@@ -452,7 +480,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                       width={776}
                       height={1613}
                       loading="lazy"
-                      className="max-h-[390px] w-auto object-contain transition-opacity duration-200"
+                      className="max-h-[300px] w-auto object-contain transition-opacity duration-200 sm:max-h-[390px]"
                     />
                   ) : (
                     <SpatialGridSvg
@@ -460,7 +488,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                       cells={data.cells}
                       mode={activeStep.gridMode ?? "smr23"}
                       ariaLabel={`${activeStep.title}: ${activeStep.visualCaption}`}
-                      className="max-h-[390px] transition-opacity duration-200"
+                      className="max-h-[300px] transition-opacity duration-200 sm:max-h-[390px]"
                       deferUntilMounted
                     />
                   )}
@@ -469,11 +497,42 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                 <p className="mt-3 text-support leading-snug text-ink-secondary">
                   {activeStep.visualCaption}
                 </p>
+
+                {/* Mobile Active Step Narrative + Prev/Next */}
+                <div className="mt-3.5 space-y-2.5 rounded-md border border-ocean/12 bg-white p-3.5 lg:hidden">
+                  <h3 className="text-[16px] font-bold text-ink">{activeStep.title}</h3>
+                  <p className="text-[13.5px] leading-relaxed text-ink-secondary">
+                    {activeStep.summary}
+                  </p>
+                  <p className="text-[12.5px] leading-snug text-ink-secondary">
+                    <strong className="font-semibold text-ink">Batasan:</strong> {activeStep.caveat}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <button
+                      type="button"
+                      disabled={activeCaraKerjaIdx === 0}
+                      onClick={() => setActiveCaraKerjaIdx((i) => Math.max(0, i - 1))}
+                      className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-sm border border-ocean/20 bg-cloud px-3 text-[13px] font-semibold text-ink transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-45"
+                    >
+                      Sebelumnya
+                    </button>
+                    <button
+                      type="button"
+                      disabled={activeCaraKerjaIdx === CARA_KERJA_STEPS.length - 1}
+                      onClick={() =>
+                        setActiveCaraKerjaIdx((i) => Math.min(CARA_KERJA_STEPS.length - 1, i + 1))
+                      }
+                      className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-sm bg-tidal px-3 text-[13px] font-semibold text-white transition-colors hover:bg-tidal-deep disabled:cursor-not-allowed disabled:opacity-45"
+                    >
+                      Berikutnya
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Five Scroll-Tracked & Clickable Narrative Steps on Right */}
-            <div className="divide-y divide-ocean/10 border-y border-ocean/10 lg:col-span-6">
+            {/* Five Scroll-Tracked & Clickable Narrative Steps on Desktop */}
+            <div className="hidden divide-y divide-ocean/10 border-y border-ocean/10 lg:col-span-6 lg:block">
               {CARA_KERJA_STEPS.map((step, idx) => {
                 const isActive = idx === activeCaraKerjaIdx;
                 return (
@@ -487,7 +546,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                     aria-pressed={isActive}
                     onClick={() => setActiveCaraKerjaIdx(idx)}
                     className={cn(
-                      "w-full border-l-[3px] px-5 py-5 text-left transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-[-2px] focus-visible:outline-tidal",
+                      "w-full cursor-pointer border-l-[3px] px-5 py-5 text-left transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-[-2px] focus-visible:outline-tidal",
                       isActive
                         ? "border-l-tidal bg-cloud"
                         : "border-l-transparent bg-white hover:bg-cloud/60"
@@ -531,9 +590,9 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
           sceneRefs.current.scene4 = el;
         }}
         aria-label="Temuan utama skrining baseline"
-        className={cn("bg-cloud py-16 sm:py-24", getRevealClass("scene4"))}
+        className={cn("bg-cloud py-12 sm:py-20 lg:py-24", getRevealClass("scene4"))}
       >
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-start gap-10 px-4 sm:px-6 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-start gap-8 px-3.5 sm:gap-10 sm:px-6 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-6">
             <span className="text-support font-bold uppercase tracking-wider text-tidal-deep">
               03 / Temuan Utama
@@ -628,14 +687,14 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-3">
-              <Button variant="primary" size="md" asChild>
+            <div className="flex flex-col gap-2.5 min-[440px]:flex-row min-[440px]:flex-wrap">
+              <Button variant="primary" size="md" asChild className="w-full min-[440px]:w-auto">
                 <Link href="/peta?category=ASSET_REVIEW">
                   <Layers className="h-4 w-4" aria-hidden="true" />
                   <span>Lihat 28 Unit Aset di Peta</span>
                 </Link>
               </Button>
-              <Button variant="outline" size="md" asChild>
+              <Button variant="outline" size="md" asChild className="w-full min-[440px]:w-auto">
                 <Link href="/ringkasan">
                   <span>Buka Ringkasan Lengkap</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -699,14 +758,14 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
           closingRef.current = el;
         }}
         aria-label="Nilai dan manfaat bagi masyarakat serta pemangku kepentingan"
-        className="relative overflow-hidden bg-[#0E2730] py-16 text-white sm:py-24"
+        className="relative overflow-hidden bg-[#0E2730] py-12 text-white sm:py-20 lg:py-24"
       >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_65%,rgba(88,166,140,0.16)_0%,transparent_55%)]"
         />
 
-        <div className="relative mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
+        <div className="relative mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-8 px-3.5 sm:gap-10 sm:px-6 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-7">
             <span className="text-support font-bold uppercase tracking-wider text-[#B7D5CB]">
               04 / Nilai dan Manfaat
@@ -745,17 +804,17 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-col gap-2.5 pt-1 min-[440px]:flex-row min-[440px]:flex-wrap min-[440px]:items-center">
               <Link
                 href="/peta"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm bg-white px-5 py-3 text-body font-bold text-[#102F3A] shadow-glass-md transition-colors hover:bg-[#E8F2EE] focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm bg-white px-5 py-3 text-body font-bold text-[#102F3A] shadow-glass-md transition-colors hover:bg-[#E8F2EE] focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white min-[440px]:w-auto"
               >
                 <span>Jelajahi peta</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/peta?tour=1"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm border border-white/40 bg-white/10 px-5 py-3 text-body font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm border border-white/40 bg-white/10 px-5 py-3 text-body font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white min-[440px]:w-auto"
               >
                 <Compass className="h-4 w-4" aria-hidden="true" />
                 <span>Ikuti panduan interaktif</span>

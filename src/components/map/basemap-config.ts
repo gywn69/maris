@@ -34,9 +34,10 @@ export function getArcGisApiKey(): string | null {
 }
 
 /**
- * Online Esri basemaps are disabled unless BOTH an ArcGIS token AND explicit
- * service-permission confirmation (`NEXT_PUBLIC_SMR_ENABLE_ESRI_ONLINE=1`) are set,
- * and neither offline-default nor release-lockdown flags disable online providers.
+ * Online Esri basemaps are enabled by default for the deployed web experience,
+ * unless explicitly disabled via `NEXT_PUBLIC_SMR_DISABLE_ONLINE_BASEMAPS=1`
+ * or `NEXT_PUBLIC_SMR_OFFLINE_DEFAULT=1`. When `NEXT_PUBLIC_ARCGIS_API_KEY`
+ * is present, `withArcGisToken()` attaches it automatically.
  */
 export function isOnlineEsriEnabled(): boolean {
   if (
@@ -45,10 +46,7 @@ export function isOnlineEsriEnabled(): boolean {
   ) {
     return false;
   }
-  return (
-    Boolean(getArcGisApiKey()) &&
-    process.env.NEXT_PUBLIC_SMR_ENABLE_ESRI_ONLINE === "1"
-  );
+  return true;
 }
 
 export function hasAuthorizedEsriBasemap(): boolean {
@@ -80,7 +78,7 @@ export const BASEMAP_OPTIONS: readonly BasemapOption[] = [
     esriStyleId: "World_Imagery + Boundaries",
     attributionShort: "Esri, Maxar, Earthstar Geographics",
     attributionFull:
-      "Peta dasar daring (provisional): Esri World Imagery, Maxar, Earthstar Geographics, dan komunitas GIS",
+      "Peta dasar kontekstual: Esri World Imagery, Maxar, Earthstar Geographics, dan komunitas GIS",
     thumbnailTileUrl:
       "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/11/1026/1644",
     fallbackGradient:
@@ -105,7 +103,7 @@ export const BASEMAP_OPTIONS: readonly BasemapOption[] = [
     esriStyleId: "World_Light_Gray_Canvas",
     attributionShort: "Esri, HERE, Garmin, © OpenStreetMap",
     attributionFull:
-      "Peta dasar daring (provisional): Esri Light Gray Canvas, HERE, Garmin, © kontributor OpenStreetMap",
+      "Peta dasar kontekstual: Esri Light Gray Canvas, HERE, Garmin, © kontributor OpenStreetMap",
     thumbnailTileUrl:
       "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/11/1026/1644",
     fallbackGradient:
@@ -130,7 +128,7 @@ export const BASEMAP_OPTIONS: readonly BasemapOption[] = [
     esriStyleId: "World_Topo_Map",
     attributionShort: "Esri, HERE, Garmin, USGS, © OSM",
     attributionFull:
-      "Peta dasar daring (provisional): Esri World Topographic Map, HERE, Garmin, USGS, © kontributor OpenStreetMap",
+      "Peta dasar kontekstual: Esri World Topographic Map, HERE, Garmin, USGS, © kontributor OpenStreetMap",
     thumbnailTileUrl:
       "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/11/1026/1644",
     fallbackGradient:
@@ -155,7 +153,7 @@ export const BASEMAP_OPTIONS: readonly BasemapOption[] = [
     esriStyleId: "World_Dark_Gray_Canvas",
     attributionShort: "Esri, HERE, Garmin, © OpenStreetMap",
     attributionFull:
-      "Peta dasar daring (provisional): Esri Dark Gray Canvas, HERE, Garmin, © kontributor OpenStreetMap",
+      "Peta dasar kontekstual: Esri Dark Gray Canvas, HERE, Garmin, © kontributor OpenStreetMap",
     thumbnailTileUrl:
       "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/11/1026/1644",
     fallbackGradient:
@@ -170,17 +168,17 @@ export const BASEMAP_OPTIONS: readonly BasemapOption[] = [
   },
   {
     id: "luring",
-    label: "Luring lokal",
-    roleLabel: "Arsip PMTiles lokal",
+    label: "Peta vektor",
+    roleLabel: "Ringan & hemat kuota",
     availability: "offline",
-    availabilityLabel: "Luring",
+    availabilityLabel: "Vektor",
     recommendedForCompare: false,
     isDark: false,
     backgroundHex: "#B6D4DB",
     esriStyleId: null,
-    attributionShort: "© OpenStreetMap · Protomaps (arsip lokal)",
+    attributionShort: "© OpenStreetMap · Protomaps",
     attributionFull:
-      "Peta dasar luring lokal: Ekstrak regional Protomaps / © kontributor OpenStreetMap (ODbL) & konteks sungai BIG/RBI",
+      "Peta vektor regional: Protomaps / © kontributor OpenStreetMap (ODbL) & konteks sungai BIG/RBI",
     thumbnailTileUrl: null,
     fallbackGradient:
       "linear-gradient(145deg, #CFE2DF 0%, #EAF2F0 58%, #D8E9E6 100%)",
@@ -233,10 +231,10 @@ export function getBasemapAuthSummary(): {
   return {
     hasArcGisApiKey: hasKey,
     onlineEsriEnabled: onlineEnabled,
-    badgeLabel: onlineEnabled ? "ArcGIS API aktif" : "Luring terkontrol (RC2)",
+    badgeLabel: onlineEnabled ? "5 peta dasar" : "Peta vektor",
     noteId: onlineEnabled
-      ? "Kunci ArcGIS berbatas domain & izin layanan aktif untuk ubin Esri daring. Mode luring tetap tersedia memakai arsip PMTiles lokal."
-      : "Peta dasar Esri daring dinonaktifkan pada rilis lokal terkontrol hingga izin layanan & autentikasi terkonfirmasi (kunci API saja bukan bukti hak redistribusi; 0 ubin Esri diunduh massal). Peta memakai arsip Protomaps/OSM lokal (ODbL 1.0).",
+      ? "Peta dasar memberi orientasi geografis; analisis skrining tetap mengacu pada komposit Sentinel-2, GMW, CGMD, dan BIG/RBI."
+      : "Peta dasar daring sedang dinonaktifkan; tampilan menggunakan peta vektor regional Protomaps / OpenStreetMap (ODbL 1.0).",
   };
 }
 
@@ -689,6 +687,88 @@ export function buildLandingRegionalMapStyle(
     name: "SMR Landing Regional Offline Backdrop Style",
     sources,
     layers,
+  };
+}
+
+/**
+ * Online coastal satellite + pilot AOI boundary style for the Landing Hero (`/`).
+ */
+export function buildLandingOnlineMapStyle(datasetVersion: string): StyleSpecification {
+  return {
+    version: 8,
+    name: "SMR Landing Coastal Satellite Backdrop Style",
+    sources: {
+      "src-landing-sat-base": {
+        type: "raster",
+        tiles: [
+          withArcGisToken(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+          ),
+        ],
+        tileSize: 256,
+        maxzoom: 18,
+      },
+      "src-landing-sat-ref": {
+        type: "raster",
+        tiles: [
+          withArcGisToken(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+          ),
+        ],
+        tileSize: 256,
+        maxzoom: 18,
+      },
+      "src-landing-aoi": {
+        type: "geojson",
+        data: `/datasets/${datasetVersion}/reference/pilot_aoi.geojson`,
+      },
+    },
+    layers: [
+      {
+        id: "landing-bg-ocean",
+        type: "background",
+        paint: { "background-color": "#0A2029" },
+      },
+      {
+        id: "landing-sat-base",
+        type: "raster",
+        source: "src-landing-sat-base",
+        paint: {
+          "raster-saturation": -0.08,
+          "raster-brightness-max": 0.92,
+          "raster-fade-duration": 0,
+        },
+      },
+      {
+        id: "landing-sat-ref",
+        type: "raster",
+        source: "src-landing-sat-ref",
+        paint: {
+          "raster-opacity": 0.72,
+          "raster-fade-duration": 0,
+        },
+      },
+      {
+        id: "landing-aoi-glow",
+        type: "line",
+        source: "src-landing-aoi",
+        paint: {
+          "line-color": "#58A68C",
+          "line-width": 5,
+          "line-opacity": 0.28,
+        },
+      },
+      {
+        id: "landing-aoi-outline",
+        type: "line",
+        source: "src-landing-aoi",
+        paint: {
+          "line-color": "#D4EFE6",
+          "line-width": 1.8,
+          "line-opacity": 0.9,
+        },
+      },
+    ],
   };
 }
 

@@ -3,8 +3,8 @@
 import * as React from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
+  buildLandingOnlineMapStyle,
   buildLandingRegionalMapStyle,
-  buildUnifiedMapStyle,
   hasAuthorizedEsriBasemap,
 } from "@/components/map/basemap-config";
 import { DEFAULT_DATASET_VERSION } from "@/lib/data/version";
@@ -62,9 +62,13 @@ export function LandingHeroBackdrop({
   const [mapReady, setMapReady] = React.useState(false);
 
   const [offlineChangeTick, setOfflineChangeTick] = React.useState(0);
+  const [forceVectorFallback, setForceVectorFallback] = React.useState(false);
 
   React.useEffect(() => {
-    const onOfflineChange = () => setOfflineChangeTick((t) => t + 1);
+    const onOfflineChange = () => {
+      setForceVectorFallback(false);
+      setOfflineChangeTick((t) => t + 1);
+    };
     window.addEventListener("smr:offline-change", onOfflineChange);
     return () => window.removeEventListener("smr:offline-change", onOfflineChange);
   }, []);
@@ -80,7 +84,8 @@ export function LandingHeroBackdrop({
     const useOnline =
       hasAuthorizedEsriBasemap() &&
       process.env.NEXT_PUBLIC_SMR_OFFLINE_DEFAULT !== "1" &&
-      !isExplicitOfflineActive();
+      !isExplicitOfflineActive() &&
+      !forceVectorFallback;
 
     const targetMode: BackdropMode = useOnline ? "online-map" : "regional-pmtiles";
     setMode(targetMode);
@@ -117,7 +122,7 @@ export function LandingHeroBackdrop({
 
         const style =
           targetMode === "online-map"
-            ? buildUnifiedMapStyle("satelit", { hasLocalPmtiles: true })
+            ? buildLandingOnlineMapStyle(datasetVersion)
             : buildLandingRegionalMapStyle(
                 imagery2026RgbUrl,
                 imagery2026Coordinates,
@@ -146,7 +151,7 @@ export function LandingHeroBackdrop({
           if (targetMode === "online-map") {
             tileErrors += 1;
             if (!cancelled && tileErrors >= 4) {
-              setMode("static-fallback");
+              setForceVectorFallback(true);
             }
           }
         });
@@ -167,7 +172,7 @@ export function LandingHeroBackdrop({
         }
       }
     };
-  }, [offlineChangeTick, datasetVersion, imagery2026RgbUrl, imagery2026Coordinates]);
+  }, [offlineChangeTick, forceVectorFallback, datasetVersion, imagery2026RgbUrl, imagery2026Coordinates]);
 
   const showMapCanvas = mode === "online-map" || mode === "regional-pmtiles";
 
@@ -210,18 +215,18 @@ export function LandingHeroBackdrop({
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,28,36,0.45)_0%,transparent_24%,transparent_72%,rgba(9,28,36,0.86)_100%)]" />
 
       {/* Explicit geographic source separation caption */}
-      <div className="pointer-events-auto absolute bottom-3 right-3 z-10 max-w-[calc(100%-1.5rem)] rounded-sm border border-white/15 bg-[#0A2029]/85 px-2.5 py-1 text-[11px] font-medium text-[#D5E6E0] backdrop-blur-sm sm:bottom-4 sm:right-5">
+      <div className="pointer-events-auto absolute bottom-3 right-3 z-10 max-w-[calc(100%-1.5rem)] rounded-sm border border-white/15 bg-[#0A2029]/85 px-2.5 py-1 text-[10.5px] font-medium text-[#D5E6E0] backdrop-blur-sm sm:bottom-4 sm:right-5 sm:text-[11px]">
         {mode === "online-map" && mapReady ? (
           <span>
-            Konteks geografis: Esri World Imagery (terpisah dari bukti ilmiah Sentinel-2)
+            Peta konteks: Esri World Imagery · Kajian: Kuala Karang &amp; Tanjung Bunga
           </span>
         ) : mode === "regional-pmtiles" && mapReady ? (
           <span>
-            Konteks wilayah: © OpenStreetMap · Protomaps (arsip lokal) | Citra kajian: Sentinel-2 2026 10 m
+            Peta konteks: © OpenStreetMap · Citra kajian: Sentinel-2 2026 (10 m)
           </span>
         ) : (
           <span>
-            Citra kajian: Sentinel-2 2026 (10 m · wilayah pilot Teluk Pakedai)
+            Citra kajian: Sentinel-2 2026 (10 m · Teluk Pakedai)
           </span>
         )}
       </div>

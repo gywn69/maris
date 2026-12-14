@@ -64,7 +64,10 @@ export function ComparisonToolbar({
         <div
           role="radiogroup"
           aria-label="Jenis perbandingan"
-          className="inline-flex rounded-sm bg-ocean/10 p-0.5 text-[11px] font-semibold"
+          className={cn(
+            "inline-flex rounded-sm bg-ocean/10 p-0.5 text-[11.5px] font-semibold",
+            isMobile && "flex-1"
+          )}
         >
           {(
             [
@@ -90,7 +93,8 @@ export function ComparisonToolbar({
                   }))
                 }
                 className={cn(
-                  "whitespace-nowrap rounded-[5px] px-2 py-1 transition-colors",
+                  "cursor-pointer whitespace-nowrap rounded-[5px] px-2 transition-colors",
+                  isMobile ? "min-h-[44px] flex-1 py-1.5 text-center" : "py-1",
                   active
                     ? "bg-white text-ink shadow-xs"
                     : "text-ink-secondary hover:text-ink"
@@ -146,7 +150,7 @@ export function ComparisonToolbar({
             type="button"
             onClick={onClose}
             aria-label="Tutup mode perbandingan"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-ink-secondary hover:bg-ocean/10"
+            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink-secondary hover:bg-ocean/10"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -191,9 +195,14 @@ export function ComparisonToolbar({
             </div>
           </div>
 
-          <span className="whitespace-nowrap rounded-xs border border-ocean/15 bg-white/90 px-2 py-1 font-medium text-ink">
+          <span
+            className={cn(
+              "inline-flex items-center whitespace-nowrap rounded-xs border border-ocean/15 bg-white/90 px-2.5 font-medium text-ink",
+              isMobile ? "min-h-[44px]" : "py-1"
+            )}
+          >
             Berbeda:{" "}
-            <strong className="font-mono text-tidal-deep">
+            <strong className="ml-1 font-mono text-tidal-deep">
               {formatNumberId(compareDifferCount)} /{" "}
               {formatNumberId(compareAdequateCount)}
             </strong>{" "}
@@ -212,7 +221,8 @@ export function ComparisonToolbar({
               }))
             }
             className={cn(
-              "inline-flex min-h-[32px] items-center gap-1 whitespace-nowrap rounded-sm border px-2 py-1 text-[11.5px] font-semibold transition-colors",
+              "inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-sm border px-2.5 py-1 text-[11.5px] font-semibold transition-colors",
+              isMobile ? "min-h-[44px] flex-1 justify-center" : "min-h-[32px]",
               state.highlightDiffOnly
                 ? "border-[#C99A43] bg-[#FCF7EC] text-[#6E4E12]"
                 : "border-ocean/15 bg-white/90 text-ink hover:bg-white"
@@ -269,7 +279,10 @@ export function ComparisonToolbar({
         <button
           type="button"
           onClick={onRecommendLightGray}
-          className="inline-flex min-h-[30px] items-center whitespace-nowrap rounded-sm border border-ocean/15 bg-cloud/90 px-2 py-1 text-[11px] font-semibold text-tidal-deep hover:bg-white"
+          className={cn(
+            "inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-sm border border-ocean/15 bg-cloud/90 px-2.5 py-1 text-[11px] font-semibold text-tidal-deep hover:bg-white",
+            isMobile ? "min-h-[44px] w-full" : "min-h-[30px]"
+          )}
         >
           Saran: Peta terang
         </button>

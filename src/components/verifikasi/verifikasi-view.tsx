@@ -493,12 +493,12 @@ export function VerifikasiView({
       {/* ====================================================================
           1. COMPACT WORKSPACE HEADER & STRICT SCOPE SEPARATION (28 vs 44 vs 11)
          ==================================================================== */}
-      <section className="rounded-lg border border-ocean/[0.12] bg-white px-4 py-3 sm:px-5 sm:py-3.5">
+      <section className="rounded-lg border border-ocean/[0.12] bg-white px-4 py-3.5 sm:px-5 sm:py-4">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="min-w-0 space-y-0.5">
+          <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px]">
               <span className="font-bold uppercase tracking-wide text-tidal-deep">
-                Prioritas Verifikasi Lapangan · Dua Desa Pilot
+                Verifikasi Lapangan · Dua Desa Pilot
               </span>
               <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
                 |
@@ -508,12 +508,12 @@ export function VerifikasiView({
                 label="Belum diverifikasi secara independen (0/792 disetujui)"
               />
             </div>
-            <h1 className="text-[20px] font-bold leading-tight text-ink sm:text-[23px]">
+            <h1 className="text-[21px] font-bold leading-tight text-ink sm:text-[24px]">
               Ruang Investigasi Bukti &amp; Register Verifikasi
             </h1>
           </div>
 
-          <Button variant="outline" size="sm" asChild className="shrink-0">
+          <Button variant="outline" size="sm" asChild className="min-h-[44px] w-full shrink-0 min-[440px]:w-auto">
             <a href={filteredExportHref} download>
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>
@@ -604,7 +604,13 @@ export function VerifikasiView({
             </AccessibleTabsTrigger>
           </AccessibleTabsList>
 
-          <Button type="button" variant="outline" size="sm" onClick={handleSelectDemo}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleSelectDemo}
+            className="min-h-[44px] w-full sm:w-auto"
+          >
             <FileSearch className="h-4 w-4" aria-hidden="true" />
             <span>Contoh lokasi: {CANONICAL_DEMO_UNIT_ID}</span>
           </Button>
