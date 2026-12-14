@@ -1,19 +1,86 @@
-# SMR | Antigravity handoff — 27 November 2026
-**Mulai di sini.** Ini paket kerja, bukan aplikasi selesai. Semua data yang tersedia pada sesi ini dibundel, kecuali ZIP raster 6B asli (unduhan terpisah). Jangan memulai coding sebelum membaca `AGENTS.md`, `BRIEF.md`, `docs/STATUS.md` dan `docs/DATA.md` bagian yang relevan.
+# Spatial Mangrove Reconciliation (SMR) — Teluk Pakedai
 
-1. Ekstrak ZIP ini ke satu folder workspace baru. Buka folder tersebut di Antigravity, bukan folder induknya. Jika sudah memiliki repo aplikasi, lakukan inventaris dan merge secara selektif; jangan menimpa kode yang berjalan.
-2. Unduh arsip raster 6B terpisah dan ekstrak ke `data/research/SMR6B/` (boleh ada satu subfolder asli; ETL harus menemukan basename secara unik). Jangan mengekstrak/menimpa data analisis hasil penelitian lain tanpa pemeriksaan hash.
-3. Gunakan `START_PROMPT.md` sebagai prompt pertama. Periksa rencana fase 0 dan keputusan arsitektur. Kerjakan satu fase per task, bukan semua modul dalam satu jawaban.
-4. Gunakan `.agents/skills/` sebagai panduan sesuai tugas. Aturan asli lengkap dipertahankan di `research/original-rules/`; jangan inject semuanya ke setiap turn. Jika UI meminta konteks, gunakan referensi file yang kecil dan spesifik.
-5. Review Figma [file SMR](https://www.figma.com/design/cVP6UrmEG8LsZ8gPiQPybh). V3/V4 native; V5 HTML hanya referensi; V6 bahasa Indonesia tanpa footer, landing dan tour adalah desain import SVG/PNG, belum native terverifikasi. Plus Jakarta Sans adalah target; logo PNG final tersedia. Jangan jadikan HTML preview sebagai basis kode produksi.
-6. Jalankan `python tools/verify_package.py` dari root untuk memeriksa integritas input bundel. Buat git repo privat jika belum ada; cek kebijakan orisinalitas dan izin data sebelum deployment publik.
+Aplikasi web dan WebGIS **skrining keputusan pesisir (*coastal decision screening*)** untuk perencanaan Nature-based Solutions (NbS) dan ekonomi hijau di **Kecamatan Teluk Pakedai, Kabupaten Kubu Raya, Kalimantan Barat** (prototipe kompetisi GEOSAC 2027).
 
-## Isi
-- `BRIEF.md` spesifikasi produk dan fase; `AGENTS.md` aturan inti pendek; `START_PROMPT.md` prompt awal siap copy.
-- `docs/` kontrak data, UI/UX, stack, acceptance, status, context economy. `research/` aturan asli dan master pra-6E, bukan status terkini.
-- `data/research/` 6C2/6C3/6D/6E/6E5/6F1/6F2/6F3/6G + CSV 6B. `data/source-archives/` arsip 6C2/6C3/6D untuk skrip historis. `data/manifest.json` hash dan skema ringkas.
-- `design/` logo, V5, lima scene landing, tujuh scene tour, SVG dan PNG serta dokumentasi impor/motion.
-- `.agents/skills/` skill lokal (bukan plugin eksternal), `tools/` pemeriksaan bundel, `repomix.config.json` konfigurasi context minimal opsional.
+SMR memadukan sinyal produk mangrove 2023 (`GMW 2023`, `CGMD 2023`, `GMW 2025`) dengan referensi lahan produktif terpetakan (`BIG/RBI`) untuk membantu menyusun urutan pemeriksaan lapangan yang transparan, dengan batas ilmiah dan ketidakpastian data yang eksplisit.
 
-## Missing / HOLD
-Raster 6B penuh adalah unduhan kedua; tidak ada raster GMW/CGMD mentah 30 m Stage 5, data garis air tervalidasi, atau seluruh bahan historis sebelum 6C.2 dalam paket. Gunakan hasil unit yang tersedia, bukan menebak raster mentah. Panduan lomba dalam master merupakan ringkasan; verifikasi PDF asli sebelum submit. Validasi independen, tenurial, hidrologi dan dampak ekonomi aktual masih HOLD. Tidak ada aplikasi produksi, instalasi dependensi, deployment atau test runtime aplikasi dilakukan pada handoff ini.
+---
+
+## Cakupan Wilayah & Temuan Baseline
+
+- **Wilayah pilot (terkunci)**: **Desa Kuala Karang** (`291` unit `300 m`) dan **Desa Tanjung Bunga** (`501` unit `300 m`)
+- **Luas & petak analisis baseline (`300 m`)**: **`6.181,68 ha`** (`6.181,677464 ha`, `EPSG:32749`) · **`792` unit** (`756` cukup data baseline)
+- **Distribusi 5 kategori skrining SMR (`792` unit)**:
+  - Periksa lahan produktif: `28` unit (`27` P1 + `1` P1B)
+  - Periksa habitat mangrove: `144` unit
+  - Bukti belum meyakinkan: `260` unit
+  - Data belum cukup: `36` unit
+  - Belum ditemukan indikasi: `324` unit *(belum ditemukan indikasi bukan berarti lokasi aman atau bebas kendala lapangan)*
+- **Perbandingan model (`756` unit cukup bersama)**: `GMW 2023` vs `CGMD 2023` berbeda pada `148 / 756` unit (`528` sepakat pada ketiga model; seluruh model 2023 berbagi dukungan temporal `GMW 2025`)
+- **Sensitivitas & multiskala**: `243` kombinasi parameter (`81` efektif; `86,90%` stabilitas unit pada `637 / 733` cakupan tetap cukup data) serta `69,83%` stabilitas luas lintas skala absolut (`150 / 300 / 600 m` pada `6.127,584 ha`)
+- **Audit visual & konteks ekonomi**: `44` rekaman pemeriksaan silang deskriptif lintas `11` lembar atlas (`2025` & `2026`); nilai produksi bruto bersyarat Lahan Baku Sawah terpetakan (`231,22 ha` total; `9,021485 ha` / `Rp204.453.140,92` pada `100%` unit periksa lahan `300 m`, titik impas `k=0 -> null`)
+
+---
+
+## Rute Utama & API *Read-Only*
+
+- `/` — Beranda naratif pesisir (*From Coastline to Decision*) dengan latar peta vektor PMTiles regional luring + Sentinel-2 2026
+- `/ringkasan` — Ringkasan eksekutif distribusi kategori, desa, dan prioritas pemeriksaan
+- `/peta` — WebGIS interaktif MapLibre GL (`150 / 300 / 600 m`, protokol absolut & relatif, perbandingan *swipe*/berdampingan, inspektor bukti lokasi, tur panduan 5 langkah, peta dasar lokal `teluk-pakedai.pmtiles`, ekspor CSV, fallback tabel non-WebGL)
+- `/analisis` — Perbandingan model 3×3 (`756`), eksplorasi sensitivitas (`243` skenario ter-lazy-load), dan analisis multiskala/MAUP
+- `/ekonomi` — Kalkulator nilai bruto bersyarat Lahan Baku Sawah (`25% / 50% / 100%`) dan kalkulator titik impas pemeriksaan tambahan
+- `/verifikasi` — Ruang investigasi bukti deskriptif (`28` prioritas lahan vs `44` audit visual vs `11` lembar atlas, pembanding 4 citra Sentinel-2 2025/2026 RGB & NIR-R-G)
+- `/tentang` — Metodologi alur bukti dan matriks 9 batas tafsir ilmiah
+- `/api/v1/*` — Endpoint JSON & CSV *read-only* berbasis berkas snapshot (`manifest`, `summary`, `units`, `unit/[id]`, `scenarios`, `scenarios/[id]`, `economy`, `verification`, `export`)
+
+---
+
+## Tumpukan Teknologi
+
+- **Framework**: Next.js `15.5.29` (App Router, React `19.3.1`), TypeScript `5.8.3`, Tailwind CSS `3.4.17`
+- **Peta & Aset Spasial**: MapLibre GL JS `^6.20.0`, PMTiles `^4.5.0` (arsip lokal [`public/basemap/teluk-pakedai.pmtiles`](public/basemap/teluk-pakedai.pmtiles)), primitif aksesibel Radix UI & `lucide-react`
+- **Tipografi**: `Plus Jakarta Sans` dan `IBM Plex Mono` di-hosting lokal (`@fontsource` / `public/fonts`)
+- **Pengujian & ETL**: Vitest, Testing Library, Playwright, dan skrip ETL Python di [`scripts/etl/`](scripts/etl/)
+
+---
+
+## Menjalankan Secara Lokal
+
+### Prasyarat
+- **Node.js `>= 22.0.0`** dan **`pnpm`** (`pnpm@12.23.0`)
+- Python 3 + pustaka pada [`scripts/etl/requirements.txt`](scripts/etl/requirements.txt) (opsional, hanya bila menyusun ulang snapshot dari data riset mentah)
+
+### 1. Instalasi & Konfigurasi
+Salin contoh konfigurasi lingkungan bila diperlukan:
+
+```bash
+pnpm install
+cp .env.example .env.local
+```
+
+Secara default, variabel pada [`.env.example`](.env.example) menjaga mode luring/aman (`NEXT_PUBLIC_SMR_ENABLE_ESRI_ONLINE` nonaktif) tanpa memerlukan kunci API atau basis data eksternal.
+
+### 2. Menyiapkan Snapshot Data (`public/datasets/`)
+Karena pembatasan ukuran berkas dan izin redistribusi aset eksternal (`BIG/RBI`), berkas data `public/datasets/` serta input mentah `data/research/` dikecualikan dari repositori Git publik ini.
+- Untuk menjalankan antarmuka beserta seluruh peta dan endpoint API secara penuh, letakkan snapshot terverifikasi **`research-snapshot-2026-11-27-r2`** ke dalam `public/datasets/`, atau bangun ulang secara lokal melalui [`scripts/etl/build_public_datasets.py`](scripts/etl/build_public_datasets.py).
+- Jika `public/datasets/` belum diisi, halaman utama menampilkan status data tidak tersedia secara aman tanpa data buatan.
+
+### 3. Perintah Pengembangan & Verifikasi
+
+```bash
+pnpm dev        # Menyalakan server pengembangan (http://localhost:3000)
+pnpm typecheck  # Pemeriksaan TypeScript
+pnpm lint       # ESLint (--max-warnings=0)
+pnpm test       # Suite pengujian Vitest
+pnpm build      # Build produksi Next.js
+```
+
+Skrip perakitan rilis lokal Windows portabel tersedia di [`scripts/release/build_local_release.py`](scripts/release/build_local_release.py) beserta dokumentasi operasional di [`docs/release-kit/`](docs/release-kit/).
+
+---
+
+## Batas Ilmiah, Lisensi, & Status Publikasi
+
+- **Bukan alat otorisasi atau peta risiko**: Seluruh `792 / 792` unit berstatus **`NOT_AUTHORIZED`** dan validasi independen ekologi, hidrologi, tenurial, serta ekonomi berstatus **`HOLD`**. Aplikasi ini hanya mendukung penentuan prioritas pemeriksaan lapangan.
+- **Lisensi peta dasar**: Pustaka `maplibre-gl` dan `pmtiles` berlisensi perangkat lunak sumber terbuka (`BSD-3-Clause`), sedangkan data vektor `OpenStreetMap` di `teluk-pakedai.pmtiles` mengikuti lisensi **`ODbL 1.0`**. Lihat rincian lengkap di [`public/basemap/LICENSE-BASEMAP.md`](public/basemap/LICENSE-BASEMAP.md) dan [`docs/release-kit/THIRD_PARTY_NOTICES.md`](docs/release-kit/THIRD_PARTY_NOTICES.md).
+- **Pembatasan redistribusi**: Dataset referensi lahan produktif `BIG/RBI` tidak ikut dipublikasikan di repositori ini dan publikasi layanan produksi daring tetap tertahan hingga izin redistribusi serta kliring kompetisi GEOSAC 2027 terpenuhi. Layanan ubin daring Esri dinonaktifkan secara bawaan pada build terkontrol hingga izin layanan spesifik dikonfirmasi.

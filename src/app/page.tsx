@@ -29,7 +29,7 @@ export default async function HomePage() {
           <UnavailableDataState
             layerName="Ringkasan Dataset Pilot Teluk Pakedai"
             reason="Dataset publik belum tersedia pada direktori public/datasets."
-            alternativeNote="Ikuti langkah pada docs/BOOTSTRAP.md atau jalankan ETL untuk menghasilkan snapshot terverifikasi."
+            alternativeNote="Ikuti langkah pada README.md atau jalankan skrip ETL untuk menghasilkan snapshot terverifikasi."
           />
         </div>
       ) : (
