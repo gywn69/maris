@@ -64,10 +64,9 @@ cp .env.example .env.local
 
 Secara default, variabel pada [`.env.example`](.env.example) menjaga mode luring/aman (`NEXT_PUBLIC_SMR_ENABLE_ESRI_ONLINE` nonaktif) tanpa memerlukan kunci API atau basis data eksternal.
 
-### 2. Menyiapkan Snapshot Data (`public/datasets/`)
-Karena pembatasan ukuran berkas dan izin redistribusi aset eksternal (`BIG/RBI`), berkas data `public/datasets/` serta input mentah `data/research/` dikecualikan dari repositori Git publik ini.
-- Untuk menjalankan antarmuka beserta seluruh peta dan endpoint API secara penuh, letakkan snapshot terverifikasi **`research-snapshot-2026-11-27-r2`** ke dalam `public/datasets/`, atau bangun ulang secara lokal melalui [`scripts/etl/build_public_datasets.py`](scripts/etl/build_public_datasets.py).
-- Jika `public/datasets/` belum diisi, halaman utama menampilkan status data tidak tersedia secara aman tanpa data buatan.
+### 2. Snapshot Data Aktif (`public/datasets/`)
+- Snapshot publik aktif **`research-snapshot-2026-11-27-r2`** (`dataset_manifest.json` + JSON/GeoJSON/atlas teragregasi) disertakan untuk demonstrasi web langsung di Vercel maupun lokal, sementara arsip input riset mentah (`data/research/`) dan snapshot lama tetap dikecualikan dari Git.
+- Untuk membangun ulang snapshot dari data riset lokal, gunakan [`scripts/etl/build_public_datasets.py`](scripts/etl/build_public_datasets.py). Jika `public/datasets/` dikosongkan, aplikasi menampilkan status data tidak tersedia secara aman tanpa data buatan.
 
 ### 3. Perintah Pengembangan & Verifikasi
 
@@ -87,4 +86,4 @@ Skrip perakitan rilis lokal Windows portabel tersedia di [`scripts/release/build
 
 - **Bukan alat otorisasi atau peta risiko**: Seluruh `792 / 792` unit berstatus **`NOT_AUTHORIZED`** dan validasi independen ekologi, hidrologi, tenurial, serta ekonomi berstatus **`HOLD`**. Aplikasi ini hanya mendukung penentuan prioritas pemeriksaan lapangan.
 - **Lisensi peta dasar**: Pustaka `maplibre-gl` dan `pmtiles` berlisensi perangkat lunak sumber terbuka (`BSD-3-Clause`), sedangkan data vektor `OpenStreetMap` di `teluk-pakedai.pmtiles` mengikuti lisensi **`ODbL 1.0`**. Lihat rincian lengkap di [`public/basemap/LICENSE-BASEMAP.md`](public/basemap/LICENSE-BASEMAP.md) dan [`docs/release-kit/THIRD_PARTY_NOTICES.md`](docs/release-kit/THIRD_PARTY_NOTICES.md).
-- **Pembatasan redistribusi**: Dataset referensi lahan produktif `BIG/RBI` tidak ikut dipublikasikan di repositori ini dan publikasi layanan produksi daring tetap tertahan hingga izin redistribusi serta kliring kompetisi GEOSAC 2027 terpenuhi. Layanan ubin daring Esri dinonaktifkan secara bawaan pada build terkontrol hingga izin layanan spesifik dikonfirmasi.
+- **Pembatasan redistribusi & otorisasi**: Arsip riset mentah `BIG/RBI` (`data/research/`) tidak ikut dipublikasikan; turunan ringkas pada `research-snapshot-2026-11-27-r2` tetap tunduk pada hak cipta sumber `BIG/RBI` dan kliring kompetisi GEOSAC 2027. Layanan ubin daring Esri dinonaktifkan secara bawaan pada build terkontrol hingga izin layanan spesifik dikonfirmasi.

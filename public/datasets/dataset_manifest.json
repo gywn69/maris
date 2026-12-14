@@ -1,0 +1,1738 @@
+{
+  "dataset_version": "research-snapshot-2026-11-27-r2",
+  "release_date": "2026-11-27",
+  "crs": {
+    "authoritative_planar_crs": "EPSG:32749",
+    "web_geojson_crs": "EPSG:4326",
+    "axis_order": "longitude_latitude",
+    "area_policy": "Semua nilai area_ha berasal dari perhitungan planar EPSG:32749 yang tersimpan; tidak pernah dihitung ulang dalam derajat geografis atau Web Mercator."
+  },
+  "source_periods": {
+    "mangrove_2023": "Global Mangrove Watch (GMW v4) 2023 & CGMD 2023 pada masker piksel valid bersama 30 m",
+    "temporal_support_2025": "GMW 2025 (gerbang dukungan temporal bersama tingkat unit; bukan bukti persistensi piksel tunggal)",
+    "sentinel2_composites": "Stage 6B V2 komposit tahunan Sentinel-2 & Dynamic World 10 m tahun 2025 dan 2026",
+    "productive_references": "BIG Lahan Baku Sawah (LBS) & Rupabumi Indonesia (RBI) diambil melalui REST 2026-11-27 (tahun pemetaan sumber dan penggunaan aktif saat ini belum terverifikasi)",
+    "economic_proxies": "Produktivitas padi Kab. Kubu Raya 2023 (2.894 kg GKG/ha, BPS) & harga GKG tingkat penggilingan Prov. Kalbar Januari 2026 (Rp7.831/kg, Bapanas)"
+  },
+  "available_layers": {
+    "decision_units": {
+      "150m": {
+        "absolute": "/datasets/research-snapshot-2026-11-27-r2/units/150m/absolute.geojson",
+        "relative": "/datasets/research-snapshot-2026-11-27-r2/units/150m/relative.geojson",
+        "absolute_overlay": "/datasets/research-snapshot-2026-11-27-r2/units/150m/absolute_overlay.geojson",
+        "relative_overlay": "/datasets/research-snapshot-2026-11-27-r2/units/150m/relative_overlay.geojson",
+        "units_count": 2962
+      },
+      "300m": {
+        "absolute": "/datasets/research-snapshot-2026-11-27-r2/units/300m/absolute.geojson",
+        "relative": "/datasets/research-snapshot-2026-11-27-r2/units/300m/relative.geojson",
+        "units_count": 792
+      },
+      "600m": {
+        "absolute": "/datasets/research-snapshot-2026-11-27-r2/units/600m/absolute.geojson",
+        "relative": "/datasets/research-snapshot-2026-11-27-r2/units/600m/relative.geojson",
+        "units_count": 225
+      }
+    },
+    "reference_vectors": {
+      "pilot_aoi": "/datasets/research-snapshot-2026-11-27-r2/reference/pilot_aoi.geojson",
+      "productive_assets": "/datasets/research-snapshot-2026-11-27-r2/reference/productive_assets.geojson"
+    },
+    "imagery_overlays": {
+      "s2_2026_rgb": {
+        "id": "s2_2026_rgb",
+        "webp_url": "/datasets/research-snapshot-2026-11-27-r2/imagery/s2_2026_rgb.webp",
+        "png_url": "/datasets/research-snapshot-2026-11-27-r2/imagery/s2_2026_rgb.png",
+        "crs": "EPSG:4326",
+        "bounds": [
+          109.097968,
+          -0.490635,
+          109.168049,
+          -0.344964
+        ],
+        "maplibre_coordinates": [
+          [
+            109.097968,
+            -0.344964
+          ],
+          [
+            109.168049,
+            -0.344964
+          ],
+          [
+            109.168049,
+            -0.490635
+          ],
+          [
+            109.097968,
+            -0.490635
+          ]
+        ],
+        "width": 776,
+        "height": 1613,
+        "valid_pixels": 618026,
+        "label_id": "Citra Sentinel-2 2026 (Warna Asli B4/B3/B2)",
+        "year": 2026,
+        "bands": [
+          "B4",
+          "B3",
+          "B2"
+        ],
+        "stretch": "0.00-0.14, gamma 0.7 (sesuai Stage 6E.5)",
+        "source_file": "SMR6B_V2_2026_Evidence_10m.tif",
+        "attribution_id": "Sentinel-2 2026 komposit tahunan 10 m (Stage 6B V2, dipotong pada AOI)",
+        "caveat_id": "Komposit tahunan wilayah kajian; bukan citra tanggal tunggal dan bukan batas pesisir penuh."
+      },
+      "s2_2026_nir": {
+        "id": "s2_2026_nir",
+        "webp_url": "/datasets/research-snapshot-2026-11-27-r2/imagery/s2_2026_nir.webp",
+        "png_url": "/datasets/research-snapshot-2026-11-27-r2/imagery/s2_2026_nir.png",
+        "crs": "EPSG:4326",
+        "bounds": [
+          109.097968,
+          -0.490635,
+          109.168049,
+          -0.344964
+        ],
+        "maplibre_coordinates": [
+          [
+            109.097968,
+            -0.344964
+          ],
+          [
+            109.168049,
+            -0.344964
+          ],
+          [
+            109.168049,
+            -0.490635
+          ],
+          [
+            109.097968,
+            -0.490635
+          ]
+        ],
+        "width": 776,
+        "height": 1613,
+        "valid_pixels": 618026,
+        "label_id": "Citra Sentinel-2 2026 (Inframerah Semu B8/B4/B3)",
+        "year": 2026,
+        "bands": [
+          "B8",
+          "B4",
+          "B3"
+        ],
+        "stretch": "0.00-0.50, gamma 0.7 (sesuai Stage 6E.5)",
+        "source_file": "SMR6B_V2_2026_Evidence_10m.tif",
+        "attribution_id": "Sentinel-2 2026 komposit NIR 10 m (Stage 6B V2, dipotong pada AOI)",
+        "caveat_id": "Warna merah menunjukkan sinyal vegetasi pada komposit tahunan, bukan verifikasi spesies mangrove."
+      },
+      "s2_2025_rgb": {
+        "id": "s2_2025_rgb",
+        "webp_url": "/datasets/research-snapshot-2026-11-27-r2/imagery/s2_2025_rgb.webp",
+        "png_url": "/datasets/research-snapshot-2026-11-27-r2/imagery/s2_2025_rgb.png",
+        "crs": "EPSG:4326",
+        "bounds": [
+          109.097968,
+          -0.490635,
+          109.168049,
+          -0.344964
+        ],
+        "maplibre_coordinates": [
+          [
+            109.097968,
+            -0.344964
+          ],
+          [
+            109.168049,
+            -0.344964
+          ],
+          [
+            109.168049,
+            -0.490635
+          ],
+          [
+            109.097968,
+            -0.490635
+          ]
+        ],
+        "width": 776,
+        "height": 1613,
+        "valid_pixels": 618026,
+        "label_id": "Citra Sentinel-2 2025 (Warna Asli B4/B3/B2)",
+        "year": 2025,
+        "bands": [
+          "B4",
+          "B3",
+          "B2"
+        ],
+        "stretch": "0.00-0.14, gamma 0.7 (sesuai Stage 6E.5)",
+        "source_file": "SMR6B_V2_2025_Evidence_10m.tif",
+        "attribution_id": "Sentinel-2 2025 komposit tahunan 10 m (Stage 6B V2, dipotong pada AOI)",
+        "caveat_id": "Komposit tahunan wilayah kajian; bukan citra tanggal tunggal dan bukan batas pesisir penuh."
+      },
+      "s2_2025_nir": {
+        "id": "s2_2025_nir",
+        "webp_url": "/datasets/research-snapshot-2026-11-27-r2/imagery/s2_2025_nir.webp",
+        "png_url": "/datasets/research-snapshot-2026-11-27-r2/imagery/s2_2025_nir.png",
+        "crs": "EPSG:4326",
+        "bounds": [
+          109.097968,
+          -0.490635,
+          109.168049,
+          -0.344964
+        ],
+        "maplibre_coordinates": [
+          [
+            109.097968,
+            -0.344964
+          ],
+          [
+            109.168049,
+            -0.344964
+          ],
+          [
+            109.168049,
+            -0.490635
+          ],
+          [
+            109.097968,
+            -0.490635
+          ]
+        ],
+        "width": 776,
+        "height": 1613,
+        "valid_pixels": 618026,
+        "label_id": "Citra Sentinel-2 2025 (Inframerah Semu B8/B4/B3)",
+        "year": 2025,
+        "bands": [
+          "B8",
+          "B4",
+          "B3"
+        ],
+        "stretch": "0.00-0.50, gamma 0.7 (sesuai Stage 6E.5)",
+        "source_file": "SMR6B_V2_2025_Evidence_10m.tif",
+        "attribution_id": "Sentinel-2 2025 komposit NIR 10 m (Stage 6B V2, dipotong pada AOI)",
+        "caveat_id": "Warna merah menunjukkan sinyal vegetasi pada komposit tahunan, bukan verifikasi spesies mangrove."
+      },
+      "s2_delta_ndvi_2025_2026": {
+        "id": "s2_delta_ndvi_2025_2026",
+        "webp_url": "/datasets/research-snapshot-2026-11-27-r2/imagery/s2_delta_ndvi_2025_2026.webp",
+        "png_url": "/datasets/research-snapshot-2026-11-27-r2/imagery/s2_delta_ndvi_2025_2026.png",
+        "crs": "EPSG:4326",
+        "bounds": [
+          109.097968,
+          -0.490635,
+          109.168049,
+          -0.344964
+        ],
+        "maplibre_coordinates": [
+          [
+            109.097968,
+            -0.344964
+          ],
+          [
+            109.168049,
+            -0.344964
+          ],
+          [
+            109.168049,
+            -0.490635
+          ],
+          [
+            109.097968,
+            -0.490635
+          ]
+        ],
+        "width": 776,
+        "height": 1613,
+        "valid_pixels": 618026,
+        "label_id": "Selisih NDVI Tahunan 2025 ke 2026 (10 m)",
+        "bands": [
+          "delta_ndvi_2026_2025",
+          "common_s2"
+        ],
+        "stretch": "Diverging [-0.30, +0.30] pada piksel valid bersama 2025-2026",
+        "source_file": "SMR6B_V2_2025_2026_Comparison_10m.tif",
+        "attribution_id": "Stage 6B V2 Selisih NDVI 2025-2026 (10 m)",
+        "caveat_id": "Perubahan NDVI komposit tahunan bersifat deskriptif; penyebab perubahan belum terverifikasi."
+      }
+    },
+    "unavailable_layers": [
+      {
+        "id": "raw_mangrove_30m_stage5",
+        "label_id": "Raster Mangrove Mentah 30 m (GMW / CGMD Stage 5)",
+        "available": false,
+        "reason_id": "Raster mentah 30 m Stage 5 tidak dibundel dalam paket ini; gunakan perbandingan hasil skrining per unit (Model GMW 2023, Model CGMD 2023, dan SMR)."
+      },
+      {
+        "id": "validated_shoreline_stage5c",
+        "label_id": "Laju Perubahan Garis Pantai Tervalidasi (Stage 5C)",
+        "available": false,
+        "reason_id": "Diagnostik pasangan garis air Stage 5C belum tervalidasi (HOLD); tidak ditampilkan sebagai laju erosi/akresi terkonfirmasi."
+      }
+    ]
+  },
+  "scientific_hold_gates": {
+    "technical_qc": "PASS",
+    "independent_accuracy_validation": "HOLD",
+    "field_habitat_verification": "HOLD",
+    "hydrological_feasibility": "HOLD",
+    "tenure_and_active_land_use": "HOLD",
+    "shoreline_rate_diagnostics": "HOLD",
+    "local_economic_valuation_and_npv": "HOLD",
+    "intervention_authorization": "NOT_AUTHORIZED (0/792 unit disetujui untuk intervensi fisik)"
+  },
+  "source_stage6b_tifs": {
+    "SMR6B_V2_2025_Evidence_10m.tif": {
+      "resolved_path": "GEOSAC_SMR_STAGE6B_V2/SMR6B_V2_2025_Evidence_10m.tif",
+      "bytes": 79728607,
+      "sha256": "eba9c0468756f113c64995832d8aaaacc78f26999977d9697a5a163a4fbce031"
+    },
+    "SMR6B_V2_2026_Evidence_10m.tif": {
+      "resolved_path": "GEOSAC_SMR_STAGE6B_V2/SMR6B_V2_2026_Evidence_10m.tif",
+      "bytes": 79854877,
+      "sha256": "c80b6b9975317438ba7003fce131147d6d96f2e925874b13667bb568bcf8ce41"
+    },
+    "SMR6B_V2_2025_2026_Comparison_10m.tif": {
+      "resolved_path": "GEOSAC_SMR_STAGE6B_V2/SMR6B_V2_2025_2026_Comparison_10m.tif",
+      "bytes": 5123266,
+      "sha256": "feea3d291509949440b58aacea1620a59202999ebc2067b37d6d1c4b69645bd2"
+    }
+  },
+  "generated_files_count": 284,
+  "manifest_files_paths": [
+    "public/datasets/research-snapshot-2026-11-27-r2/dataset_manifest.json",
+    "public/datasets/dataset_manifest.json"
+  ],
+  "version_dir_total_files": 285,
+  "public_datasets_total_files": 571,
+  "generated_files_total_bytes": 86523329,
+  "generated_files": [
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/details/units_150m_absolute.json",
+      "bytes": 12666934,
+      "sha256": "735011d18b79e28c0d3ffa0afe716fc467698c6ffb63f06dfec7efde8e1cb3a6"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/details/units_150m_relative.json",
+      "bytes": 12667796,
+      "sha256": "0d25d87e9c1c834877ea62cbeb120bcc0754018609d5dff23db85d1fd5ff4933"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/details/units_300m_absolute.json",
+      "bytes": 5048960,
+      "sha256": "1cf08b7ba5ab63e1d3ec5bf2116a315a28c29f4d32f48496b91ed545980f63ae"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/details/units_300m_relative.json",
+      "bytes": 5048960,
+      "sha256": "0ee7bb841d5d2f68253e6979e9b24b4789200ee728e0ec35fc3795dba91c9733"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/details/units_600m_absolute.json",
+      "bytes": 1047134,
+      "sha256": "a4e8a48e0737be3438c39e44c3f18e4eb2b7e3be1800481a66336bceeb368000"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/details/units_600m_relative.json",
+      "bytes": 1046782,
+      "sha256": "b2af756698c8bb28dae56513d042e0d53507f85f4e378462ff34fdb46b3acb8b"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/economy/context.json",
+      "bytes": 45159,
+      "sha256": "bb844d10b4cd3ba90d25c073f23a18266078d7e903d6fb02021db491cc598236"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/imagery/s2_2025_nir.png",
+      "bytes": 1165498,
+      "sha256": "06c15b070835cc3e8c88f533d8283c13a3f2dd1282d073562ab98bc6151e8dbb"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/imagery/s2_2025_nir.webp",
+      "bytes": 130840,
+      "sha256": "99de8f0054e5dd7da4ee8b85933af39d58a0a9fb5ca6b6d0e901a252a8f611c4"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/imagery/s2_2025_rgb.png",
+      "bytes": 1283087,
+      "sha256": "e30d93a06c62d54d5d9af043cefeefff923c6501f10305276b0d8875ecf5abdc"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/imagery/s2_2025_rgb.webp",
+      "bytes": 173574,
+      "sha256": "e9a6bac87f453352ff2ec65034199f92e644d82766f15373eda90e84331408e0"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/imagery/s2_2026_nir.png",
+      "bytes": 1178059,
+      "sha256": "1856e28ef1929fd6c9aae83ce0a67ea58c4b51dbef5b675c63327fb5739fb6a8"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/imagery/s2_2026_nir.webp",
+      "bytes": 129052,
+      "sha256": "20d1ece262ec07f677fa6a6f0e145e4a89f1cadcca0d92f4ac06e3cace4f325b"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/imagery/s2_2026_rgb.png",
+      "bytes": 1314266,
+      "sha256": "68baafeb39ee68b1e9997ad7bdc56622118643bfddbccd22d597a3d490eac61a"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/imagery/s2_2026_rgb.webp",
+      "bytes": 188846,
+      "sha256": "689db0cc74dff6a46a469b2a68ababbee5e4072213bd5d2234b4cbcdaefbb904"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/imagery/s2_delta_ndvi_2025_2026.png",
+      "bytes": 1185980,
+      "sha256": "b2ce3ba0731538e6ae8d101c1433010846f64b0b07f421545037984189854764"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/imagery/s2_delta_ndvi_2025_2026.webp",
+      "bytes": 220052,
+      "sha256": "d494ea7845b5daad35ed9c8673969eb5ae524985c153d14fdf88c410e226631a"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/reference/pilot_aoi.geojson",
+      "bytes": 63453,
+      "sha256": "8261847e5d2d92fe1b012d72bcb8dde3c46913702f56b9e09ed4aec47871fa44"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/reference/productive_assets.geojson",
+      "bytes": 115396,
+      "sha256": "34a4829b20617ac40ef51bdcd7903ed9cddc0341aa5b3e4227647dc876d3b3ac"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S001.json",
+      "bytes": 93874,
+      "sha256": "11898915550b88657de4b6427fc29a88d1b8bfacdc6cbcff7019494ffd7da669"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S002.json",
+      "bytes": 94085,
+      "sha256": "9a2651a257c4058659fa06d758045b3faa5519bc589c41e5df142e2d50872e6b"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S003.json",
+      "bytes": 93898,
+      "sha256": "c50d034a144ff5d98bebd7c7e292f2859b239a4786d3b2df84d4c2a9458ab7df"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S004.json",
+      "bytes": 93718,
+      "sha256": "97fa6a15027d3266fe666310a5594904a0731ed6b53980d13b1de735561ab543"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S005.json",
+      "bytes": 93923,
+      "sha256": "a5837003b6ced9642632e59da611abbd0c5989da734cda681c50f78b82d59893"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S006.json",
+      "bytes": 93750,
+      "sha256": "4c325fa101f371589d8eeebc51cd4019b4c5b6b51cef59f7bda727f9ada5038c"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S007.json",
+      "bytes": 93630,
+      "sha256": "10aaae2d4e949f67c1236be2517a4e8d0a48f45c19bf74ac2efa17e6d7bf8757"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S008.json",
+      "bytes": 93836,
+      "sha256": "e6eaac41c00bb6ea42e887d90606b1a2c871e704c2e47b9d6546a03889a0e7ce"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S009.json",
+      "bytes": 93645,
+      "sha256": "60f12f95ce564c4576efe0660121c9cdd6264bf2987814352b05502df804dbe1"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S010.json",
+      "bytes": 93631,
+      "sha256": "bf1d7a4bb50da86f5cca5d576b9391af8f000fc681bcc688c29b88c68fdae6b4"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S011.json",
+      "bytes": 93872,
+      "sha256": "a8572daddf6dab6e66024a4a870e30d561187545c241ed30aad89a4a12281e7b"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S012.json",
+      "bytes": 93733,
+      "sha256": "aae58790f8782401073a7a71c24664d059bb9aaa092e692c7e4aee0acf8d716b"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S013.json",
+      "bytes": 93462,
+      "sha256": "949d2b5b7f47c4c427f3b5d3e9a581e567f8ecf6717e403fb7d8d6b837c02258"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S014.json",
+      "bytes": 93698,
+      "sha256": "786a261a4c435b2db2eb9ffa5a59c98d991edd5783f591b0c7aca27cbe6c20ec"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S015.json",
+      "bytes": 93587,
+      "sha256": "9c4951b13e2c24d7030a4fbb0bc53eaf28134d35cd83a4fd08a36ebe6cf17dfa"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S016.json",
+      "bytes": 93401,
+      "sha256": "69b3f3f4bf5430b41c222125c65b727e46e776b78f08b95571a61b5c2868b38d"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S017.json",
+      "bytes": 93637,
+      "sha256": "f7512ef3456355e930ac28088109c1b7ecb51f171dd98f555fe301ee68e81011"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S018.json",
+      "bytes": 93488,
+      "sha256": "25c0dc7affdd16a2f9274383a2267c5c1ae3fa5e07a22c155f360551b936aed6"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S019.json",
+      "bytes": 93595,
+      "sha256": "661a3dda8db3b886c138a87d96081d97683d64539f9af995d1381f8c6d82628c"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S020.json",
+      "bytes": 93809,
+      "sha256": "8329a46e6f42c8b5ebe5dace7ad791927ec9efeee28ceb6df79840961a178708"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S021.json",
+      "bytes": 93639,
+      "sha256": "c3e3b59ff8101c3dbe14fc5ebeeeb1bf9e5c7f86cc20704131d1a0b3e80b76b9"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S022.json",
+      "bytes": 93442,
+      "sha256": "49cb98002ce58bd749df8b92395186c785e4618112097e108e9dd76fb3031f75"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S023.json",
+      "bytes": 93643,
+      "sha256": "e9df5a8c77250179f9fd1e5c8779556c2c5f8fcd44ec5bc72ca7387d695338cd"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S024.json",
+      "bytes": 93508,
+      "sha256": "973e32133354f4619dfb6aebab2ba1b58842de598acc77f0d2655dfc032e8a7f"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S025.json",
+      "bytes": 93377,
+      "sha256": "0a423c5a9404457c466241be3ae4d58fe9b360706bc082bf82bed992d734cea9"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S026.json",
+      "bytes": 93580,
+      "sha256": "f27c426bb81feda26a457b55e71965a952e8cd7c23422463fdaec7d6c4370916"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S027.json",
+      "bytes": 93413,
+      "sha256": "07bd5d045aa534f87b37405f43d0752dfe75775aa06491a0de50245d404fad62"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S028.json",
+      "bytes": 93874,
+      "sha256": "8d2ab20223670e46454b1cedb948b8ce35b2c37cf49b80ee2a5f93acccbf3c00"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S029.json",
+      "bytes": 94085,
+      "sha256": "c9ec89d21d588f16581130a76f7e6e634865240d19a9329a52e7bcaeb36e1db3"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S030.json",
+      "bytes": 93898,
+      "sha256": "07f4aefab7e49078a56d5edb2fb5365666819aa89113010c28570c93fc146770"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S031.json",
+      "bytes": 93718,
+      "sha256": "d52abb4f49f071f15b738c159e1628a4fe400e03c55829b5e1823083c1de932a"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S032.json",
+      "bytes": 93923,
+      "sha256": "a2bb12cc19b398ec167e62587d414f5d40b817a5249f557a88011037e54e308a"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S033.json",
+      "bytes": 93750,
+      "sha256": "ca460c59a13007444cc82deb6c8516b7e7f52345923248ff8efee68ac93da912"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S034.json",
+      "bytes": 93630,
+      "sha256": "85f0192fda9ba6513beb59ea029c63da895f96c4c1b0301d05b226a04f60f449"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S035.json",
+      "bytes": 93836,
+      "sha256": "f17366e0f9e377c438a1adc4c8d693209b10d0ff6ff893bceb8fcdf887742db8"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S036.json",
+      "bytes": 93645,
+      "sha256": "120209c00a79e9d5d6a86a75ef20f691dc9151dce78ed91f16b6738ae4965881"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S037.json",
+      "bytes": 93631,
+      "sha256": "c5149668970543f79d37509b4700778c0beff4e3e2af2a92825dfc2a756fe735"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S038.json",
+      "bytes": 93872,
+      "sha256": "d38194a87bb29a4eb36015021a86b68bdd5fa984ec77ca28add1de75c7928250"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S039.json",
+      "bytes": 93733,
+      "sha256": "69dbe70abf46f745b90ef7e30f55830f73185d4df90f19abbe069fb252097eaf"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S040.json",
+      "bytes": 93462,
+      "sha256": "c6386404ca27744b5e54120b2c4154f90000fb4930e407ac4b75f61b72d08c87"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S041.json",
+      "bytes": 93698,
+      "sha256": "1c9c4a36814ea8baa0bb35915ae6b34a3a8478a181d4c8fbacd8c3e4a988d06b"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S042.json",
+      "bytes": 93587,
+      "sha256": "5e57f2509b327e38e04075f2fbac39b64717e5b047ac8eacc66cb0c59d380022"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S043.json",
+      "bytes": 93401,
+      "sha256": "a87988c3bf391742e64e4b994289ed25680a26e0234bcf4c41394f416315c46e"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S044.json",
+      "bytes": 93637,
+      "sha256": "bb7600286dffba4e5c894e4f9c768882faa08422f1d6553f5faeaf9f82b31a86"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S045.json",
+      "bytes": 93488,
+      "sha256": "e62877263b854f0e9ed899b96a8cc376ee29c51e8da29eb1d885ab91bb968a7a"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S046.json",
+      "bytes": 93595,
+      "sha256": "94ce9751ade35c17aac491d47bb93eddb0b79d292f76970f428a323da4284b88"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S047.json",
+      "bytes": 93809,
+      "sha256": "8a79f7198954cfb64e9be54947332f3cf6e6b80d19fb36079927bbb2d2d9076a"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S048.json",
+      "bytes": 93639,
+      "sha256": "aed305f6ab65278307a90711352b67b8197e2ac57a19717ad460050b3cd2f539"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S049.json",
+      "bytes": 93442,
+      "sha256": "a2db5eda5e65bcf3cb8edeff773c1f4d2c50c29903ed58e393d0ccd518d82f02"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S050.json",
+      "bytes": 93643,
+      "sha256": "abfca35f7f1240edeaaacad3f9fc2c73a9dd37b693f47250158f573d0215e9d6"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S051.json",
+      "bytes": 93508,
+      "sha256": "2bcba138076cef0d3909f2f8c832643fb38c84b6a46b15c6eb25ad96f0d87709"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S052.json",
+      "bytes": 93377,
+      "sha256": "f5edbb74c3dc0b9a9502fca74b2f9020f2724d035d6ee15cda4218dd112fe3c1"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S053.json",
+      "bytes": 93580,
+      "sha256": "7b27dc7d790734e3a0ee88a9d8b1c722178e20f3586e33ae1d629b4ee51baee2"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S054.json",
+      "bytes": 93413,
+      "sha256": "1b605f6dd860d67c0bf2afe9364e3a9215fe3a1a7c3ced63a04f82b5080666f1"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S055.json",
+      "bytes": 93879,
+      "sha256": "23630b504660d295967926b58bd1fe24e0eb0d8d9f8a6f876fd4fb40b2b3b5f5"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S056.json",
+      "bytes": 94090,
+      "sha256": "ad60df9e97b6579328e57ebf36c99a51adf066c1044d83db2ddf3bb70eb00a51"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S057.json",
+      "bytes": 93903,
+      "sha256": "78ce898933014e8df60a61f0db9ab90fd3ee0fd9283535193d066953fdfd3c9d"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S058.json",
+      "bytes": 93723,
+      "sha256": "fb5a23201a0cdc1c063b7cc5a5e8696b1cc9c364ac50d5e6c8308d142ae07869"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S059.json",
+      "bytes": 93928,
+      "sha256": "fad1d8ff0ce0a99d8fb1b46e9906e61dabe31342553d9d6b637af07faf1f83cd"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S060.json",
+      "bytes": 93755,
+      "sha256": "63cefb1fad901445da7d50a5e19effe1478954d04f268db945107119e4f28d38"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S061.json",
+      "bytes": 93635,
+      "sha256": "91aacd0af7918a1d6e14500ab20d5c442c82d74cba05d5c5b683a7cd8ec32ca1"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S062.json",
+      "bytes": 93841,
+      "sha256": "921f0d6d91d3632d28d38af4146780deccf78d789b08240974855109a91e0169"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S063.json",
+      "bytes": 93650,
+      "sha256": "95895d037317187deddb8c8a3a6e9d9e5e5de8e99d29e50915884c32a751d36b"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S064.json",
+      "bytes": 93636,
+      "sha256": "bf70972b39cd56295e33cee67ff164d6a607f421a5eb6b653070410e769d6028"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S065.json",
+      "bytes": 93877,
+      "sha256": "234ad678f641a2da9a46a0f3b9bda09f7180b5dee86beb4a39e7d8e0785751c9"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S066.json",
+      "bytes": 93738,
+      "sha256": "5cd74acb461285bbc3bc33e410d2ec16957f6c7628fcfd7c0bf8d5f784cb78c0"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S067.json",
+      "bytes": 93467,
+      "sha256": "d5d5fab3f8a741d864cea0ab4cfd69c4986dd19f3f51229d3fce0370211486b5"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S068.json",
+      "bytes": 93703,
+      "sha256": "f72aed69066fef2927a908c89f8e89156f396c4ce6178d9e6087d12d0b2e45b2"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S069.json",
+      "bytes": 93592,
+      "sha256": "79db05853df8ec49b16bb92ded140cd4311811e5919aa988264aed1066c12e80"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S070.json",
+      "bytes": 93406,
+      "sha256": "f5fba50d4d29e9a02c4e2bd6eb2f12c6e13425a37face7d841c983e7d37f1206"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S071.json",
+      "bytes": 93642,
+      "sha256": "5d053d20a27b8c392ae0321d8d21059d3478b761902e8aac133b96ae094b959a"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S072.json",
+      "bytes": 93493,
+      "sha256": "2c2972106a3c19b2c565c5a63feaa70ac7aead598a29fa0b135bf8884e67aad9"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S073.json",
+      "bytes": 93600,
+      "sha256": "24574e786837e346a767750acc62a6953a9685960b1024a90833b2fa65fec14d"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S074.json",
+      "bytes": 93814,
+      "sha256": "89eb0501186edf5a3592c51ca9e4bdae306c67db83c5ff862ae85a9c5ecc27a1"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S075.json",
+      "bytes": 93644,
+      "sha256": "254fd3ab8f1c8d51271684eebd648b1f7b79c50e627af4171de81520abcc196f"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S076.json",
+      "bytes": 93447,
+      "sha256": "d703dfbaecb370b9569dfc5f0526cde3de0c51e2ccbf222a4bcad79d3c7bac35"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S077.json",
+      "bytes": 93648,
+      "sha256": "9a7c4167efa52d332a396ebfd7cf50e5d5aab7631c422282e99e6b987cc794bd"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S078.json",
+      "bytes": 93513,
+      "sha256": "7f300439b43cee61b8c8565653192408a2114206599ed4e0e307e17941f9c3de"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S079.json",
+      "bytes": 93382,
+      "sha256": "95ede7a256993a83a8eee0caf9528722a2fcbf374c78b9ac34f16f08dbd2e022"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S080.json",
+      "bytes": 93585,
+      "sha256": "5032ec3cd105369304603f191770b4d1cb80448b589b27e9129c527075cb3fe1"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S081.json",
+      "bytes": 93418,
+      "sha256": "620a7d70ee5bbff44c240af944356d5bb775d8a19303e01951ddf19dbf678445"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S082.json",
+      "bytes": 93950,
+      "sha256": "04685fdea22235d86ec7cb242eb05b7de1207383f6c77ae2b43c9f27307b14dd"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S083.json",
+      "bytes": 94160,
+      "sha256": "a2e2a4e669e74a7d08a2b066a5d8449b49a41ba2ad101cfdeed2d1c3c5112dca"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S084.json",
+      "bytes": 93973,
+      "sha256": "a5224650c54ce221e2cc4164e1516e08f946c4378eb2d16e43a9c3d45880294a"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S085.json",
+      "bytes": 93797,
+      "sha256": "4cb8606a567d92f01f185d86bd7b66c921fb2961a23f42689b0ee0bb008207d0"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S086.json",
+      "bytes": 94000,
+      "sha256": "d836b6faa4a8438dc9658c6a926b17b5ea5780b92e6573c1c97a89d1ff663637"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S087.json",
+      "bytes": 93826,
+      "sha256": "14209db8cecde543b70bc83b6855029c05083a06637fdb039928fa6d7ccdaf28"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S088.json",
+      "bytes": 93710,
+      "sha256": "113a1cddf5da8ff874141ea1696189f39f16072ce7775213917174d66ac0393c"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S089.json",
+      "bytes": 93914,
+      "sha256": "7f740a0926e50646d7449c7e91f7454365926be6409c7c1b4081ce0c88fd3e0d"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S090.json",
+      "bytes": 93721,
+      "sha256": "8da424043a1118ed71eb1a045566d0203d38dbcf67b8a9b011a785e4f6bd3157"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S091.json",
+      "bytes": 93653,
+      "sha256": "464049c7bbaab26ef34313746b0c3aedf86abc31c18d913f8656ab8bcc24d362"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S092.json",
+      "bytes": 93924,
+      "sha256": "75ca0eccf68355402a867f9917b94c7e2b284c8a1e1056aae1f3dc2828c9fe16"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S093.json",
+      "bytes": 93806,
+      "sha256": "1f2dc5883c7cd0439ff8b507ed78e4a641e7ae06276b3d78f747665667a0e4be"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S094.json",
+      "bytes": 93458,
+      "sha256": "9494cfdc1689d4e8e8ce767b2f39db650f7b3b68889f213838e4acf4cfbbdded"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S095.json",
+      "bytes": 93721,
+      "sha256": "f7fa2429c7df6add88dec1181ecdd64bb7ded7b7642e2ab20a81c438c22157e6"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S096.json",
+      "bytes": 93650,
+      "sha256": "cc152351f00126fdf655f824ac2b9829bdb6c62b9d45a8c2534b201f6740f096"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S097.json",
+      "bytes": 93423,
+      "sha256": "aaf779f92c57a7f122a9bc7638e50e5babdcd05e61dbe181ceece39f68f9e6ca"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S098.json",
+      "bytes": 93682,
+      "sha256": "c173d563019daebe70c200b5d05f6e38bdec4e07564f7e6b2348b871e7ba6313"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S099.json",
+      "bytes": 93564,
+      "sha256": "c3ae8e06fa8a0c250182272ce1abe7918f5d1af2dc76f1c1384e6d9a91d94a06"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S100.json",
+      "bytes": 93684,
+      "sha256": "86835f0e1d05f513b13a16434c377cdde9ff99c51f1c9d2ea9b8bac4b4ff8052"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S101.json",
+      "bytes": 93896,
+      "sha256": "7fb5b98be519866d3ff7c2cb87272cbee63b89a2f0fa92ce199326654a7b3349"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S102.json",
+      "bytes": 93709,
+      "sha256": "f1f5b647271a500ec776cc9af922ad7c566d46f9aaad5bd34ba11801257b2397"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S103.json",
+      "bytes": 93504,
+      "sha256": "48b45c32839c5e27aa7267bdb0d9ce7387077e77791c1748bb1dd92025ab6658"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S104.json",
+      "bytes": 93704,
+      "sha256": "1c18af040be0d5016a8dd3e2a44ff5127aa5f353e7efeb8164326882ce48573b"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S105.json",
+      "bytes": 93572,
+      "sha256": "37162e0695321da1c3d645b400e5a09699b971cc1c0f1e3bd7ac55c167feb12e"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S106.json",
+      "bytes": 93465,
+      "sha256": "9517a0fd0f1d678c99c039991d2ee06cf26d5dd47655b2f2c815d1e902349e9d"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S107.json",
+      "bytes": 93666,
+      "sha256": "d0f588b265a8840342e072be831039b5689dfcd1c85c4a93e4925799d37f8b4b"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S108.json",
+      "bytes": 93482,
+      "sha256": "324a749df84bf4dd2f4ae4fb8cb3dfcc26f435f7aeecfb3f25f01c554e2dca79"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S109.json",
+      "bytes": 93950,
+      "sha256": "de975f0a1630325ccaf8488bd50eb4e91c8f33ed78f82f83131ac304b422bac0"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S110.json",
+      "bytes": 94160,
+      "sha256": "201757ea02afd28e41c954ceda2c0ea7fc9f3a1b25275c74fffd22cda6f0f990"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S111.json",
+      "bytes": 93973,
+      "sha256": "3e5e9b3c8d156e4e9622dea47fb74121f81a5b6acd77c9464e1eceda690fac88"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S112.json",
+      "bytes": 93797,
+      "sha256": "64ed05c4337af93650a7933ca618f3f0fadf78a3232349eeee14270750537401"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S113.json",
+      "bytes": 94000,
+      "sha256": "09522a9c3a7fe9701ce247772570f881ef05307c73bfb4d3c572bb7e553f182f"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S114.json",
+      "bytes": 93826,
+      "sha256": "7cb65a02d0121fd171ca65987f7185e31644680dae2a3da4ec3a3fd55a9caac5"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S115.json",
+      "bytes": 93710,
+      "sha256": "6c4285adb8854ea3a2bf37b089332ebbebee1bcec6a2843cb5abefb5a05ee1ed"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S116.json",
+      "bytes": 93914,
+      "sha256": "8fb237c65d775e4afb1da11ee920b4e117b7ac8573a9ff24f1abb2bb8eac6054"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S117.json",
+      "bytes": 93721,
+      "sha256": "e0f8f2e2826734f2161c5506017b048bcf012ab0cd02e16a1ff29098785e4f1d"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S118.json",
+      "bytes": 93653,
+      "sha256": "c3134d36cd7859b064d749967ec7b53791ae3b7a3d86eb5d45c1cb8a55b25f90"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S119.json",
+      "bytes": 93924,
+      "sha256": "7f4c6226d16ad9a9eb428cf50bf8636f3ddbc7be100cdd7356c3f24297378c68"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S120.json",
+      "bytes": 93806,
+      "sha256": "d90e0ddd85650660cc4f1e688c4944d11998ed02864e35827f14507325ec2f95"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S121.json",
+      "bytes": 93453,
+      "sha256": "579639ddb99f50eb7f2ce64aee918bf35def487bf06a6d6b90e90d30c2a5af85"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S122.json",
+      "bytes": 93721,
+      "sha256": "deb466f4133cfc167da330f61d19c3656bd7d4d80209ba35c06dff3d6723c370"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S123.json",
+      "bytes": 93650,
+      "sha256": "116270864b6590d2d5a92512ef9f6c99f5df9225e1370f812311e39dffd0d3e6"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S124.json",
+      "bytes": 93423,
+      "sha256": "993cfdac107839801c1a7e71239ef641c1b8b0d59abaa8d7cc49a15c900fe9b3"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S125.json",
+      "bytes": 93682,
+      "sha256": "7e54fc96a430f25b6bfa76e4b4268c11ac9332d51246093372276769882dad0b"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S126.json",
+      "bytes": 93564,
+      "sha256": "93ba19668cdf6099f247d145cbd6ddcbe32feda9b0611cb632ccc653bfd9fbc5"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S127.json",
+      "bytes": 93684,
+      "sha256": "1a6ed042177711b35df5354fb2df6e01b0a566cb6d22462e6771ab216bb9d66a"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S128.json",
+      "bytes": 93896,
+      "sha256": "f020145cf0ccb3b2abb7fa711e09afc1aaf9480e1c81c1a798d5705c248562d3"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S129.json",
+      "bytes": 93709,
+      "sha256": "37aea6a4225c4779c5a07045af5da47ede7b571da0580e6acde098eb8eb4d4b3"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S130.json",
+      "bytes": 93504,
+      "sha256": "304add6ec1777209cfe99cbb309937531fdff4220442fc9fb6c04b1ee83033b3"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S131.json",
+      "bytes": 93704,
+      "sha256": "10f7f8225839b5e8aff57f7e5d6aaead9e7030a2b9e754dcaa29d88794235f70"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S132.json",
+      "bytes": 93572,
+      "sha256": "9fb2083e40570ee2926a3770e52902e1304048d1fbdf154b87299e3ae6f342ab"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S133.json",
+      "bytes": 93465,
+      "sha256": "72d091b8532af3852d0ef0003047c159332db99b0d2d10348df97b55b3fffad0"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S134.json",
+      "bytes": 93666,
+      "sha256": "7f1ffe5bc36ce4574c6d492ce72376a884a5613714f1803e83634fcf21692615"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S135.json",
+      "bytes": 93482,
+      "sha256": "8214f3ebebd79d8b41b8e43cee73d36e3424be14e590a4fc7c17069d5e3379d7"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S136.json",
+      "bytes": 93955,
+      "sha256": "65fc47cce907d4ec69383eafe1a10b18bfee65f2c98d1d11a2c02f45152c6247"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S137.json",
+      "bytes": 94165,
+      "sha256": "3855138c05b1638f5e1defc234085b221e5d8e2aaeb8940176cc1a7c68cb9f2d"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S138.json",
+      "bytes": 93978,
+      "sha256": "b3fb18925c6c67e230cf4ca696782f37c6d75194ca54ce9e8410b1e76edbcee2"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S139.json",
+      "bytes": 93802,
+      "sha256": "fea53176f5cb7858dbc128730eea52051471fc22a33c7e68d7ebb48dc6748f38"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S140.json",
+      "bytes": 94005,
+      "sha256": "7866bbb06c61b7c2d74b338d48411399d3f9fc8bbe028a061136ee748589f432"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S141.json",
+      "bytes": 93831,
+      "sha256": "a3c13f51e885e14e826df21ece5b32a7007219ca9d57c22f9afc11acc3358446"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S142.json",
+      "bytes": 93715,
+      "sha256": "fed32dd97dbb842a5b2ca2581db3370188ace34d90eb1fedd662ef65e0191c5e"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S143.json",
+      "bytes": 93919,
+      "sha256": "377b32a17c80c6b44aea7bb8275d830a2bc1c7b6523a6685ca3ca85c90e8bbea"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S144.json",
+      "bytes": 93726,
+      "sha256": "03d6875c7d3b27d643e68b2262614a2cf0069b83b55b8cdb9f606d09e14bf8f7"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S145.json",
+      "bytes": 93658,
+      "sha256": "22e975290b4c5d9d352c789dce09fe8c23524eb856af52488b3737902afe38f3"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S146.json",
+      "bytes": 93929,
+      "sha256": "b248e087cd516bc57a80bc42e1fc6c297bdd654bf7c2ae2a401b9eb0fdc6c715"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S147.json",
+      "bytes": 93811,
+      "sha256": "781f26f6120ae0df6af60b5a3f6b5c01315013727801c4c9f1e8878a69239660"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S148.json",
+      "bytes": 93463,
+      "sha256": "1282078b19fb42346e404087ad2d55ee659987fd182e9df8e646a2c64fba8495"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S149.json",
+      "bytes": 93726,
+      "sha256": "8436590ba9e0f0ffdedafe2a72bdbbddd8d4c45df0b5400456b832c8a0834432"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S150.json",
+      "bytes": 93655,
+      "sha256": "90a8d0b7c72bb21c5514bb0063677205e6166d114e43a1710d4fae13c4bdb552"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S151.json",
+      "bytes": 93428,
+      "sha256": "998508d8fbbc01e8f8affb384e61c43057a3815c4518148da2b4aa50c12a3f57"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S152.json",
+      "bytes": 93687,
+      "sha256": "0ead03e7ed5d0d78a5f188294eb40e1bf87acd78e107bfae4ca639767cd5a185"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S153.json",
+      "bytes": 93569,
+      "sha256": "975685916f7e082748042564b9dcfba8a7a91d34df3fd8275b14902e6754e4eb"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S154.json",
+      "bytes": 93689,
+      "sha256": "6dbe1dc054a5df101a9d509ef1d2535236a701090119c6a3b05e5d35a813ced3"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S155.json",
+      "bytes": 93901,
+      "sha256": "574e72138e811e1ca09c168bbccab25d4b7cd9561feacf4fcc6651dad623cc58"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S156.json",
+      "bytes": 93714,
+      "sha256": "226d8cf76b811d7ab9b96e8fe5776aa6ae3d7a552dd8c2350a132a4c08d2f011"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S157.json",
+      "bytes": 93509,
+      "sha256": "bf8e6e77897af9d198ef7eba8ed96fe0665245f672f44c3d992da096c6d007d7"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S158.json",
+      "bytes": 93709,
+      "sha256": "8c9f5de183ed84ceebf78462298a4e8bab18273fb246aebf80f65a0dac2e51e2"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S159.json",
+      "bytes": 93577,
+      "sha256": "53ed94d919c2cdf2be53e40c18a82572b63e3fa0cbd5423a6ac0ca81f4729e95"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S160.json",
+      "bytes": 93470,
+      "sha256": "5136821cc5d70f177dcd5dc284d9341218634f0b9eca7eeae523030af49ed6ab"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S161.json",
+      "bytes": 93671,
+      "sha256": "97fdab137512d3a20c0ed40a83b730f9aa4a0d0f48b50aecc33c3c1a6ee017b3"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S162.json",
+      "bytes": 93487,
+      "sha256": "25dad0cceb793ce803cec85109a7d82c20c8cae2ed720aa531f3902b209fbdd3"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S163.json",
+      "bytes": 94121,
+      "sha256": "4bf4e768ce0f2bc418b2478079126c875d02dc27d1ec884e09f1b10d8d247096"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S164.json",
+      "bytes": 94324,
+      "sha256": "2b82fea30e939af998192758fadc962582eecab11f29377217b5421f3ad93c5b"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S165.json",
+      "bytes": 94145,
+      "sha256": "60fe5664aa686a864c19ba6b37ce5efc4bc1ef98f68e582cfb0a5a445b45ea09"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S166.json",
+      "bytes": 93944,
+      "sha256": "87fa25265b532ea094ef4b522877f8f7c1abc3285a77d961611473a9d20a4a5f"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S167.json",
+      "bytes": 94149,
+      "sha256": "bbc39ce6e83cb4cc657299f6af4934d222e06242e435241a890f0817dc11cd91"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S168.json",
+      "bytes": 94000,
+      "sha256": "ce5eac25959e4d79984ef3a4b3b2edfc2e9861ae71961706f7179432b7f93142"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S169.json",
+      "bytes": 93874,
+      "sha256": "d46f836800bc9c79223a775bf7f10a9a6d4e75239aa67fd22ec0b36011faaf47"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S170.json",
+      "bytes": 94072,
+      "sha256": "626834ba0023015044c4c8173d6273bb8b5045eab4cd06ae932ed5b3dff15bd1"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S171.json",
+      "bytes": 93888,
+      "sha256": "24806bd270c72b7ac79d2379921b6e50034edfc78a5b952359aeeaa8bbb0b7d4"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S172.json",
+      "bytes": 93876,
+      "sha256": "c752256c99195f540751e869ce6d343e5e83be586dc739e36bce7cdee3b604c4"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S173.json",
+      "bytes": 94117,
+      "sha256": "a17dd7a1c2082ce3718b2b883c5042a4b448ccbcc24bee18d200094a250feba5"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S174.json",
+      "bytes": 93977,
+      "sha256": "9bd0861c63df31321c053268b8d8bdeac4ed53d720a7dca7b5d2d8d37257da12"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S175.json",
+      "bytes": 93721,
+      "sha256": "918cf9a906ad07c4019bd594c1648a2def9b76fa7e0dfc53d8e2d9468239a7bb"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S176.json",
+      "bytes": 93949,
+      "sha256": "7961806b1904d86e90129878060f272ea08150717ae9231e751d65d237ca5d0f"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S177.json",
+      "bytes": 93833,
+      "sha256": "5a36625b353328619179d8c2360c8cf583c75d6a5271f1ce4d83985dd6b950df"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S178.json",
+      "bytes": 93643,
+      "sha256": "29bbe2605d00055dcfdc925641a74f34721e625cd858bc216342600b20fe3a9b"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S179.json",
+      "bytes": 93871,
+      "sha256": "dbb0ba3c88a9a490c1864c625c249c700c3351b743486140bf794852bec91b3a"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S180.json",
+      "bytes": 93743,
+      "sha256": "c8c3a7a4445ed211c257946d9a86bf9fce311414ef840488686636977183187d"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S181.json",
+      "bytes": 93851,
+      "sha256": "c18d25dc63e614c612a2a058f0e5493a20d795140cd06da820ee212762ef7ba6"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S182.json",
+      "bytes": 94055,
+      "sha256": "88e72b4df8c972c2191c46dfeecade635c0de47dd288a65aebccf9c45b3928aa"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S183.json",
+      "bytes": 93886,
+      "sha256": "bca064dd504bdeefe2a800543faecfe86b3f04b59a53aa7b7aa7624010b08d7a"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S184.json",
+      "bytes": 93698,
+      "sha256": "2bb6bbbd77870f476bee1d77151d49c51bb65ef3fab17fe15456e5f3ab308868"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S185.json",
+      "bytes": 93892,
+      "sha256": "990083ee19db71bd8a4f450eb4fdecf35ebf0ceeba2077ecee5f385f54f6ee6c"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S186.json",
+      "bytes": 93760,
+      "sha256": "30b45a72521e9d6070e0ac95813e33326c40166f361e1a87176cb4af1050024b"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S187.json",
+      "bytes": 93636,
+      "sha256": "66a8aebb149938f93a7f835a68b80109399aa86f5583d95cfd27cb4bd41fe391"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S188.json",
+      "bytes": 93825,
+      "sha256": "b8851765d014d1d8befd19d1e94961edc58e08929e8803c9c5748fee988e8e40"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S189.json",
+      "bytes": 93670,
+      "sha256": "d2b64467a8cd8c1d0b46b351e93df9c607585a5436b23a61e93d74d59db0e565"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S190.json",
+      "bytes": 94121,
+      "sha256": "2a0537fc8f1d2607daf78485360ef429fb0db9d33ccbd89bc0b51d4f5ccdab4f"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S191.json",
+      "bytes": 94324,
+      "sha256": "d902490d4f006c28b567d39d997d9e69db9c231090eca1309a745cc32a48394f"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S192.json",
+      "bytes": 94145,
+      "sha256": "3ba985b4f79b7242539d4a32d773c3367b68bc9b635e944757dd0f0f9afb9f69"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S193.json",
+      "bytes": 93944,
+      "sha256": "74c24819998c14eabd8181bfbd02e3f6ec811645bb4c5c26cde21bdf3df4e1a3"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S194.json",
+      "bytes": 94149,
+      "sha256": "c6833978913526068480c81a6a64433c491ed83c8e7ae33398466f7a3958df37"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S195.json",
+      "bytes": 94000,
+      "sha256": "05e40afa9887a42c3f5dbe346a0ea2323c7d1ef0ec71b16f5a554265c294ca1c"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S196.json",
+      "bytes": 93874,
+      "sha256": "05906628ade5c104d69e42fa4225edf822248730402a104e0c265414a24228c0"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S197.json",
+      "bytes": 94072,
+      "sha256": "afd86cad536897a3062751a5ed88d8f8f096ef39d096cfba3fa6daf392ca0c9c"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S198.json",
+      "bytes": 93888,
+      "sha256": "615bbb48a634e9167bec745b33113810adb9282edb900c6141e3922a7ff7dd25"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S199.json",
+      "bytes": 93876,
+      "sha256": "efb7428317d5f3cfce4e89d8672a9443a496b43142c9b9b7d6b57c76a5c502a9"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S200.json",
+      "bytes": 94117,
+      "sha256": "c3d88cab5df73e520cee31b29b8f09715d41b32d9127ceaac940ae44c7f91a22"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S201.json",
+      "bytes": 93977,
+      "sha256": "c0e7d9f1da9a9e71d28ad7c661d9f6f7d32f684d75ed06c45b75f79e374c3f3d"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S202.json",
+      "bytes": 93721,
+      "sha256": "dd702be9b00ffa6fe16c5939337d075756ddf78df75c7b54921af7104c693325"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S203.json",
+      "bytes": 93949,
+      "sha256": "e0a1ba3212a5f3ebd4de49a7658d393977228e2baa3d44d80892af3475f53706"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S204.json",
+      "bytes": 93833,
+      "sha256": "a8cba91a55fa00887d47f8135a141b634c87a2f9848646be26d25519c55cabf0"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S205.json",
+      "bytes": 93643,
+      "sha256": "9acce232a121308582d56045f460f63abcfd09873fd6d795676915039ed91e83"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S206.json",
+      "bytes": 93871,
+      "sha256": "d4b24516b17387067ca20cdef69ffd98b3f40744d4d3b3a6992f167fef1a0161"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S207.json",
+      "bytes": 93743,
+      "sha256": "f2f76f4b605a4d7ca50d2828e3ab23061a9f8894ad6dda414197b7368d4fec94"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S208.json",
+      "bytes": 93851,
+      "sha256": "99a8080477bf38ca2e48d84c402920b09805e274ca8350baa79b9d229e389e54"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S209.json",
+      "bytes": 94055,
+      "sha256": "13b6b1688e33e6bb3d9ce57dc087df0776a8672368a432008ca512be8cb22dd3"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S210.json",
+      "bytes": 93886,
+      "sha256": "d5e7b61788742118c2bc6c07b438d2b19f6925b9f543c1e15258cf9dfb34ac36"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S211.json",
+      "bytes": 93698,
+      "sha256": "ce94607904b642de68c157a3144ce4cde0c3dea29ef4d4988da965bfbce807e7"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S212.json",
+      "bytes": 93892,
+      "sha256": "fa62d23abe43b555042e715d5318a5321709c1ccb3e72180628974281975d9b9"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S213.json",
+      "bytes": 93760,
+      "sha256": "c6aa5f05fca42247e5f328db1fdcb1de56d31480fd76ba3884d1ac322978a1fc"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S214.json",
+      "bytes": 93636,
+      "sha256": "ef5a60ca0ebd8bc5591255685ec83ce28d3b779a7f5e4a069c43e80796e6ccac"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S215.json",
+      "bytes": 93825,
+      "sha256": "82638da94f25e3a8c944b3d94e5633b74d5b93cfe6bad7e084ebcf5643a6a296"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S216.json",
+      "bytes": 93670,
+      "sha256": "6da70d6172ae0d326aa7962b42896db50aa1e23ce55c2614cc730f59a5ef75ac"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S217.json",
+      "bytes": 94126,
+      "sha256": "52fb0b0ac7f6340cf8fabb51cbb3f3dc8ce96fc9d5e7aed185075ebeb26281ad"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S218.json",
+      "bytes": 94329,
+      "sha256": "789a9722ca07349a654fb801c304b374235008c9ef00640afa71a283c581caaa"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S219.json",
+      "bytes": 94150,
+      "sha256": "0f23a6be2d0f954f80a0a8c21d4831157c0e62a4288073f878726d2d78898843"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S220.json",
+      "bytes": 93949,
+      "sha256": "a845c85624d14303497976a02d52125bff425a8d73b083cc24088b59c6a07b7c"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S221.json",
+      "bytes": 94154,
+      "sha256": "47d6dd405567a16212d3ab1f6d6c5283cd8d41cc5d55bbf4caadf5de9c362932"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S222.json",
+      "bytes": 94005,
+      "sha256": "1eb9bff4c049328f93bfdd01f1382d087017d5a717c256ab896399fbc8a5e427"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S223.json",
+      "bytes": 93879,
+      "sha256": "b3f0f8076f3d221961546ff853a7eaeb95f34a0253203b9d6272ebc0cc68e58b"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S224.json",
+      "bytes": 94077,
+      "sha256": "e3b854cefded6d8dd134b63ed634f6d0b729674f65713ed288448dae87696005"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S225.json",
+      "bytes": 93893,
+      "sha256": "a7107a54552cbc03f4f01fa387a24a7cd95f20a5b386f80265b8ff1d651eb4e3"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S226.json",
+      "bytes": 93881,
+      "sha256": "6d02f02bdfdbade8d0fbb8e69ab0625dcfdc2d198d6ff08f256f4cb72321f451"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S227.json",
+      "bytes": 94122,
+      "sha256": "33c4cf5747365d5bb55141e4e413544328c6505b2b3165a77934477d09a80292"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S228.json",
+      "bytes": 93982,
+      "sha256": "b12f296864f814d29da533971e5e14ed1f66e1a6ee965c3636178fe56fc02115"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S229.json",
+      "bytes": 93726,
+      "sha256": "78232b097f2c24caf47eaca78d05d87e9308e954d0cec1121a7c48def7e47029"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S230.json",
+      "bytes": 93954,
+      "sha256": "7f89e7298b218dbaffaa77d429e4d1d062b70af9f799da8272ce4a8c927298ce"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S231.json",
+      "bytes": 93838,
+      "sha256": "87d5b5a3237db6bc9cbf0c7b1bf643c96de14d9740440ffd8f629c8f049d8de6"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S232.json",
+      "bytes": 93648,
+      "sha256": "f001e39436e751d3dcbf306ec3657ef073bd50160e3be0d1ac4e52a3dbb21c53"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S233.json",
+      "bytes": 93876,
+      "sha256": "b359ab7a575e47deefb7ef102282a5caf44c9a6fe10c48d839c1f28a59ff53a7"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S234.json",
+      "bytes": 93748,
+      "sha256": "6c6e59d0739070e10a28ff3df54e6b7a72026486819ca7bca7960ca7a5cdcab0"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S235.json",
+      "bytes": 93856,
+      "sha256": "26686dfff2e5fbddcf9eea926bd25bb7e2d7171270c87c43804c9670aeef3925"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S236.json",
+      "bytes": 94060,
+      "sha256": "e778b5946a2937fbacf234a6de33bb755eb6bbaef9b22ac923faf793a63bdab6"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S237.json",
+      "bytes": 93891,
+      "sha256": "8d5a719852bc9a0ad1c8f01c07e1819441442edb1e394db3abd5f1b2c35fd736"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S238.json",
+      "bytes": 93703,
+      "sha256": "60708ee636764009a6349266379ee833c22ddd2e5701eac1f22851f064e2651b"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S239.json",
+      "bytes": 93897,
+      "sha256": "96d1b230eeb0f0e2066357453d09c22b4a47ade2264a949bd99d113830809f52"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S240.json",
+      "bytes": 93765,
+      "sha256": "f25ba71699bdbb20a239ccb4432f6af0f7a154ae9a463a7d70388c699781b378"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S241.json",
+      "bytes": 93641,
+      "sha256": "0af12840cc219ba1687ed160240c52c651929458ca59d3308f0f14ecd35d4c62"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S242.json",
+      "bytes": 93830,
+      "sha256": "86fbe1b77fa9b4a8bebd7ce54475875ab29028ed67e1be61943afc4e82a5de8e"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/by_id/S243.json",
+      "bytes": 93675,
+      "sha256": "1d4b756794c4445b0259c695e1ec9bd4259a0605db4805888d4393366a1b6f47"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/scenarios/index.json",
+      "bytes": 1395050,
+      "sha256": "02b192933d7d39ffc843bb5a87112bc456478286c27588c3228ff0265eacf1dc"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/summary.json",
+      "bytes": 1000741,
+      "sha256": "1526f2dc0bb28e87b6b2f377f3bee2cb10f2fd9511bf8626fd2062a94f450939"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/units/150m/absolute.geojson",
+      "bytes": 2990164,
+      "sha256": "a9ffaa76588f5436fccdbde321f5b7451545cb4895555c93d0970fa86bcdcfd3"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/units/150m/absolute_overlay.geojson",
+      "bytes": 2332831,
+      "sha256": "e5cfb2c50759c509b8816d52e1b8e69864dc0ca54a1d3b21f5f20c8454ab8cfd"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/units/150m/relative.geojson",
+      "bytes": 2988026,
+      "sha256": "aaa924b3a4e6ce2ba35a95c28943bf847bfee895b23777f02b761fbb61d3f946"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/units/150m/relative_overlay.geojson",
+      "bytes": 2331419,
+      "sha256": "6896c865ed8d48a72eeb3bb9d0e469e3e2e49e8e7dccf1a5bb60d37be87e3581"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/units/300m/absolute.geojson",
+      "bytes": 1127067,
+      "sha256": "6376f45801d22805501858b202df8e9d4a38fbdd2d492a45a984f6df8019f2cb"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/units/300m/relative.geojson",
+      "bytes": 1127067,
+      "sha256": "74aac6945a4e55a8b241213febc75a7160df3da3435b73006d0d9f3e644922b6"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/units/600m/absolute.geojson",
+      "bytes": 277828,
+      "sha256": "c802c2a207475bcf0afe0ab70fc63e0e58b10c0e816805a3ca6dc63129284c96"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/units/600m/relative.geojson",
+      "bytes": 277747,
+      "sha256": "38b550c90cccea80a4bd6a7e407f071671672e55525c0f03fea480aecf7ffc02"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/verification/atlas/atlas_01.png",
+      "bytes": 303274,
+      "sha256": "6721b83a5267ae18ba3bc7169fb15d9a230900e1e6b9182aece84d302e023fb2"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/verification/atlas/atlas_02.png",
+      "bytes": 311256,
+      "sha256": "180900f57ba0af69be08921013a87a721217e4feb542ffdc841d1582bea6611a"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/verification/atlas/atlas_03.png",
+      "bytes": 335179,
+      "sha256": "f99a6be3d4aa24bad7319bb76096216edb2ad2d2ba8556120bfbb8a118e37b21"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/verification/atlas/atlas_04.png",
+      "bytes": 317367,
+      "sha256": "99cf778bf82ea52eff223d64cc3250f22625e20cc474715fe65d6b09c03f8caa"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/verification/atlas/atlas_05.png",
+      "bytes": 381573,
+      "sha256": "ab660a7990446f23bf32a840d2c78cbc0787071b33299506a84fa7bf514ddf65"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/verification/atlas/atlas_06.png",
+      "bytes": 303019,
+      "sha256": "f5a8dd9eacd26c49bf277003628ea535c9d598ed37656f8dbe3fbf94a93780c1"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/verification/atlas/atlas_07.png",
+      "bytes": 259951,
+      "sha256": "8e36fcc63ae1687379ab959c24565b1159c7d5f1f682f6663f70b99d2a30419c"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/verification/atlas/atlas_08.png",
+      "bytes": 194360,
+      "sha256": "8a6550e5f650a69b9ba202e77bb47e0d9cee8883b8f737b659374727e5ac2173"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/verification/atlas/atlas_09.png",
+      "bytes": 236857,
+      "sha256": "57204464cf433f548349883d890db23c68b6defe35ac5f0d233d77dcaccce3b9"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/verification/atlas/atlas_10.png",
+      "bytes": 214423,
+      "sha256": "aed31ca2d60a4d2a6ddd94dd392767c73eb386523bc18514052d5e7afab0f51d"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/verification/atlas/atlas_11.png",
+      "bytes": 210469,
+      "sha256": "e00983f97d33ac758038bff0e148e3e1dcd2a7ad839b76ff909b74dd6c7a9ecd"
+    },
+    {
+      "path": "public/datasets/research-snapshot-2026-11-27-r2/verification/register.json",
+      "bytes": 102409,
+      "sha256": "0482bf60d5287bfee79dad3ff52a6a01b32f6bb419b2a941e5df6daa283461e2"
+    }
+  ],
+  "revision_of": "research-snapshot-2026-11-27",
+  "revision_note_id": "Revisi terarah: menurunkan summary.json -> baseline_300m.demo_unit (TB_300_980_33197) langsung dari sumber kanonis Stage 6F.1/6E/6E.5 dan menyelaraskan tautan versi aset tanpa mengubah hasil ilmiah maupun mengolah ulang raster Stage 6B.",
+  "preserved_snapshots": [
+    "research-snapshot-2026-11-27"
+  ]
+}

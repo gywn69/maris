@@ -18,7 +18,9 @@ __pycache__/
 /GEOSAC_SMR_STAGE6B_V2/
 /design/
 /research/archive/
-/public/datasets/
+/public/datasets/*
+!/public/datasets/dataset_manifest.json
+!/public/datasets/research-snapshot-2026-11-27-r2/
 repomix-output.*
 *.tif
 *.gpkg
