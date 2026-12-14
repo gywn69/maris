@@ -39,20 +39,16 @@ export function MapTopBar({
           className="flex shrink-0 items-center gap-2 rounded-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
         >
           <img
-            src="/brand/Logo_SMR.png"
-            alt="Logo SMR"
-            width={25}
-            height={30}
-            className="h-[30px] w-[25px] shrink-0 object-contain"
+            src="/brand/logo-maris.png"
+            alt="Logo MARIS"
+            width={444}
+            height={160}
+            className="h-7 w-auto shrink-0 object-contain"
           />
-          <div className="flex items-baseline gap-1.5 leading-tight">
-            <span className="font-sans text-[14px] font-bold tracking-tight text-ink">
-              SMR
-            </span>
-            <span className="hidden text-[12px] font-medium text-ink-secondary xl:inline">
-              Teluk Pakedai
-            </span>
-          </div>
+          <span className="sr-only">MARIS</span>
+          <span className="hidden text-[12px] font-medium text-ink-secondary xl:inline">
+            Teluk Pakedai
+          </span>
         </Link>
 
         <span className="h-4 w-px shrink-0 bg-ocean/15" aria-hidden="true" />

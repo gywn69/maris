@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="public/brand/logo-maris-full.png" alt="MARIS — Mangrove Assessment and Reconciliation Information System" width="380" />
+</p>
+
 # Spatial Mangrove Reconciliation (SMR) — Teluk Pakedai
 
 Aplikasi web dan WebGIS **skrining keputusan pesisir (*coastal decision screening*)** untuk perencanaan Nature-based Solutions (NbS) dan ekonomi hijau di **Kecamatan Teluk Pakedai, Kabupaten Kubu Raya, Kalimantan Barat** (prototipe kompetisi GEOSAC 2027).

@@ -1822,13 +1822,14 @@ export function PetaWorkspace({
               <div className="flex items-center justify-between border-b border-ocean/10 pb-2">
                 <div className="flex items-center gap-2">
                   <img
-                    src="/brand/Logo_SMR.png"
-                    alt="Logo SMR"
-                    width={22}
-                    height={26}
+                    src="/brand/logo-maris.png"
+                    alt="Logo MARIS"
+                    width={444}
+                    height={160}
+                    className="h-6 w-auto shrink-0 object-contain"
                   />
-                  <span className="text-[14px] font-bold text-ink">
-                    SMR Teluk Pakedai
+                  <span className="text-[12.5px] font-medium text-ink-secondary">
+                    Teluk Pakedai
                   </span>
                 </div>
                 <button

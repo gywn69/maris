@@ -51,21 +51,19 @@ export function FloatingNavbar({
           className="flex shrink-0 items-center gap-2 rounded-xs py-0.5 pr-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
         >
           <img
-            src="/brand/Logo_SMR.png"
-            alt="Logo SMR"
-            width={25}
-            height={30}
+            src="/brand/logo-maris.png"
+            alt="Logo MARIS"
+            width={444}
+            height={160}
             fetchPriority="high"
-            className="h-7 w-auto shrink-0 object-contain"
+            className="h-[26px] w-auto shrink-0 object-contain sm:h-7"
           />
-          <div className="flex items-baseline gap-1.5 leading-tight">
-            <span className="font-sans text-[14px] font-bold tracking-tight text-ink">
-              SMR
-            </span>
-            <span className="hidden text-[12px] font-medium text-ink-secondary xl:inline">
-              Teluk Pakedai
-            </span>
-          </div>
+          <span className="sr-only">
+            MARIS — Mangrove Assessment and Reconciliation Information System
+          </span>
+          <span className="hidden text-[12px] font-medium text-ink-secondary xl:inline">
+            Teluk Pakedai
+          </span>
         </Link>
 
         <span

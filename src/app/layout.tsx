@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   description:
     "Prototipe penelitian GEOSAC 2027 untuk skrining prioritas pemeriksaan mangrove, aset penghidupan pesisir, dan sensitivitas multi-skala di Desa Kuala Karang dan Tanjung Bunga, Kecamatan Teluk Pakedai.",
   icons: {
-    icon: "/brand/Logo_SMR.png",
+    icon: "/brand/favicon-maris.png",
   },
 };
 

@@ -75,7 +75,7 @@ async function main() {
     await page.waitForSelector("h1", { timeout: CHECK_TIMEOUT_MS });
     await page.waitForFunction(
       () => {
-        const logo = document.querySelector('img[src="/brand/Logo_SMR.png"]');
+        const logo = document.querySelector('img[src="/brand/logo-maris.png"]');
         return Boolean(logo instanceof HTMLImageElement && logo.complete && logo.naturalWidth > 0);
       },
       { timeout: CHECK_TIMEOUT_MS }
