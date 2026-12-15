@@ -28,7 +28,7 @@ export const AccessibleTabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      "inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-xl px-3.5 py-2 text-center text-support font-semibold text-ink-secondary transition-all hover:text-ink data-[state=active]:bg-[image:var(--g-estuary)] data-[state=active]:text-white data-[state=active]:shadow-sm focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal sm:flex-initial sm:rounded-full sm:px-4 sm:text-body",
+      "inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-xl px-3.5 py-2 text-center text-ui font-medium text-ink-secondary transition-all hover:text-ink data-[state=active]:bg-[image:var(--g-estuary)] data-[state=active]:font-semibold data-[state=active]:text-white data-[state=active]:shadow-sm focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal sm:flex-initial sm:rounded-full sm:px-4",
       className
     )}
     {...props}

@@ -58,10 +58,10 @@ export function MapTopBar({
                 prefetch={false}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "relative inline-flex min-h-[38px] items-center rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                  "relative inline-flex min-h-[38px] items-center rounded-full px-3 py-1.5 text-ui transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
                   isActive
-                    ? "bg-[image:var(--g-estuary)] text-white shadow-xs"
-                    : "text-ink-secondary hover:bg-ocean/[0.06] hover:text-ink"
+                    ? "bg-[image:var(--g-estuary)] font-semibold text-white shadow-xs"
+                    : "font-medium text-ink-secondary hover:bg-ocean/[0.06] hover:text-ink"
                 )}
               >
                 {item.shortLabel ?? item.label}
@@ -78,7 +78,7 @@ export function MapTopBar({
           onClick={onStartTour}
           aria-pressed={tourActive}
           className={cn(
-            "inline-flex h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+            "inline-flex h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[13.5px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
             tourActive
               ? "border-tidal bg-tidal text-white"
               : "border-ocean/15 bg-white/90 text-ink hover:bg-white"
@@ -92,7 +92,7 @@ export function MapTopBar({
           type="button"
           onClick={() => setDisplayOpen((v) => !v)}
           aria-expanded={displayOpen}
-          className="inline-flex h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-ocean/15 bg-white/90 px-3 text-[12.5px] font-semibold text-ink hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
+          className="inline-flex h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-ocean/15 bg-white/90 px-3 text-[13.5px] font-semibold text-ink hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
         >
           <Eye className="h-3.5 w-3.5 text-tidal" aria-hidden="true" />
           <span>Tampilan</span>

@@ -50,7 +50,7 @@ export function SegmentedControl<T extends string>({
       <span
         id={groupId}
         className={cn(
-          "text-support font-semibold text-ink-secondary",
+          "text-support font-medium text-ink-muted",
           hideLabel && "sr-only"
         )}
       >
@@ -74,11 +74,11 @@ export function SegmentedControl<T extends string>({
               tabIndex={active ? 0 : -1}
               onClick={() => onValueChange(opt.value)}
               className={cn(
-                "inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-xl px-3.5 py-1.5 text-center text-support font-semibold transition-all focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal disabled:cursor-not-allowed disabled:opacity-50 sm:flex-initial sm:rounded-full sm:px-4",
+                "inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-xl px-3.5 py-1.5 text-center text-ui transition-all focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal disabled:cursor-not-allowed disabled:opacity-50 sm:flex-initial sm:rounded-full sm:px-4",
                 opt.mono && "font-mono smr-tabular",
                 active
-                  ? "bg-[image:var(--g-estuary)] text-white shadow-sm"
-                  : "bg-transparent text-ink-secondary hover:bg-[#FFFDF8]/70 hover:text-ink"
+                  ? "bg-[image:var(--g-estuary)] font-semibold text-white shadow-sm"
+                  : "bg-transparent font-medium text-ink-secondary hover:bg-[#FFFDF8]/70 hover:text-ink"
               )}
             >
               {opt.label}

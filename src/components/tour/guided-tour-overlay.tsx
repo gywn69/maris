@@ -315,14 +315,14 @@ export function GuidedTourOverlay({
         </div>
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">
-            <span className="font-mono text-[12px] font-bold tracking-wide text-tidal-deep">
+            <span className="smr-eyebrow">
               {cfg.eyebrow}
             </span>
             <h2
               id="tour-coachmark-title"
               ref={headingRef}
               tabIndex={-1}
-              className="text-panel font-bold text-ink focus:outline-none"
+              className="text-panel text-ink focus:outline-none"
             >
               {cfg.title}
             </h2>

@@ -214,10 +214,10 @@ export function SensitivityExplorer({
                 label="Stabilitas Parameter != Validasi Lapangan"
               />
             </div>
-            <h2 className="text-panel font-bold text-ink">
+            <h2 className="text-panel text-ink">
               Penjelajah Sensitivitas Ambang ({formatNumberId(f2.total_scenarios)} Kombinasi Parameter)
             </h2>
-            <p className="max-w-3xl text-body leading-relaxed text-ink-secondary">
+            <p className="max-w-[62ch] text-body text-ink-secondary">
               Menguji apakah urutan prioritas lapangan berubah ketika lima aturan ambang digeser. Data tiap skenario dimuat secara bertahap sesuai pilihan Anda.
             </p>
           </div>
@@ -225,53 +225,55 @@ export function SensitivityExplorer({
 
         <dl className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <div className="border-l-2 border-ocean/25 pl-3.5">
-            <dt className="text-[12px] font-semibold text-ink-secondary">
+            <dt className="smr-kpi-label">
               Cakupan Tetap Sensitivitas (dari 792 total)
             </dt>
-            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
-              {formatNumberId(f2.fixed_adequate_units)} unit
+            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
+              {formatNumberId(f2.fixed_adequate_units)}{" "}
+              <span className="smr-kpi-unit">unit</span>
             </dd>
-            <p className="mt-1 text-[12px] text-ink-secondary">
+            <p className="mt-1 text-caption text-ink-secondary">
               {formatAreaHa(f2.fixed_adequate_area_ha)} · berbeda dari 756 baseline karena 23 unit tidak selalu lolos syarat.
             </p>
           </div>
 
           <div className="border-l-2 border-[#2D806C] pl-3.5">
-            <dt className="text-[12px] font-semibold text-ink-secondary">
+            <dt className="smr-kpi-label">
               Unit Stabil Lintas 243 Skenario
             </dt>
-            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
               {formatNumberId(f2.invariant_units)} unit ({formatPercentId(f2.invariant_unit_pct, 2)})
             </dd>
-            <p className="mt-1 text-[12px] text-ink-secondary">
+            <p className="mt-1 text-caption text-ink-secondary">
               Presisi penuh: {formatPercentId(f2.invariant_unit_pct, 6)} dari 733 unit.
             </p>
           </div>
 
           <div className="border-l-2 border-tidal pl-3.5">
-            <dt className="text-[12px] font-semibold text-ink-secondary">
+            <dt className="smr-kpi-label">
               Luas Terpotong Tetap Stabil
             </dt>
-            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
               {formatNumberId(f2.invariant_area_ha, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}{" "}
               ha ({formatPercentId(f2.invariant_area_pct, 2)})
             </dd>
-            <p className="mt-1 text-[12px] text-ink-secondary">
+            <p className="mt-1 text-caption text-ink-secondary">
               Eksak {formatNumberId(f2.invariant_area_ha, { minimumFractionDigits: 6, maximumFractionDigits: 6 })} ha dari {formatAreaHa(f2.fixed_adequate_area_ha)}.
             </p>
           </div>
 
           <div className="border-l-2 border-[#A94343] pl-3.5">
-            <dt className="text-[12px] font-semibold text-ink-secondary">
+            <dt className="smr-kpi-label">
               Unit Lahan Produktif Invarian
             </dt>
-            <dd className="mt-1 font-mono text-[22px] font-bold text-[#732424] smr-tabular">
-              {formatNumberId(meta.baselineAssetReviewInvariantCount)} / {formatNumberId(meta.baselineAssetReviewCount)} unit
+            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-[#732424] smr-tabular">
+              {formatNumberId(meta.baselineAssetReviewInvariantCount)} / {formatNumberId(meta.baselineAssetReviewCount)}{" "}
+              <span className="smr-kpi-unit">unit</span>
             </dd>
-            <p className="mt-1 text-[12px] text-ink-secondary">
+            <p className="mt-1 text-caption text-ink-secondary">
               Seluruh 28 unit prioritas lahan produktif tetap bertahan di kategori yang sama pada semua skenario.
             </p>
           </div>
@@ -415,7 +417,7 @@ export function SensitivityExplorer({
                 <div className="text-[12px] text-ink-secondary">Skenario Terpilih</div>
                 <div
                   data-testid="resolved-scenario-id"
-                  className="font-mono text-panel font-bold text-ink"
+                  className="font-mono text-panel font-semibold text-ink"
                 >
                   {resolvedScenarioId}{" "}
                   <span className="text-support font-normal text-ink-secondary">
@@ -492,40 +494,40 @@ export function SensitivityExplorer({
               {/* Hairline 3-column summary */}
               <div className="grid grid-cols-1 gap-4 border-y border-ocean/10 py-4 sm:grid-cols-3">
                 <div className="border-l-2 border-tidal pl-3">
-                  <div className="text-[12px] font-semibold text-ink-secondary">
+                  <div className="smr-kpi-label">
                     Unit SMR Berubah vs Baseline
                   </div>
                   <div
                     data-testid="scenario-smr-changed-units"
-                    className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular"
+                    className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular"
                   >
                     {formatNumberId(activeRow.SMR23_changed_vs_base_units)} unit
                   </div>
-                  <div className="font-mono text-[12px] text-ink-secondary">
+                  <div className="font-mono text-caption text-ink-muted">
                     {formatAreaHa(activeRow.SMR23_changed_vs_base_ha)} (luas terpotong)
                   </div>
                 </div>
                 <div className="border-l-2 border-[#3C6E7C] pl-3">
-                  <div className="text-[12px] font-semibold text-ink-secondary">
+                  <div className="smr-kpi-label">
                     Selisih GMW23 vs SMR23
                   </div>
-                  <div className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+                  <div className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
                     {formatNumberId(activeRow.GMW23_vs_SMR23_units)} /{" "}
                     {formatNumberId(activeRow.denominator_units)}
                   </div>
-                  <div className="font-mono text-[12px] text-ink-secondary">
+                  <div className="font-mono text-caption text-ink-muted">
                     {formatAreaHa(activeRow.GMW23_vs_SMR23_ha)} ({formatPercentId(activeRow.GMW23_vs_SMR23_pct, 2)})
                   </div>
                 </div>
                 <div className="border-l-2 border-[#58A68C] pl-3">
-                  <div className="text-[12px] font-semibold text-ink-secondary">
+                  <div className="smr-kpi-label">
                     Selisih CGMD23 vs SMR23
                   </div>
-                  <div className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+                  <div className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
                     {formatNumberId(activeRow.CGMD23_vs_SMR23_units)} /{" "}
                     {formatNumberId(activeRow.denominator_units)}
                   </div>
-                  <div className="font-mono text-[12px] text-ink-secondary">
+                  <div className="font-mono text-caption text-ink-muted">
                     {formatAreaHa(activeRow.CGMD23_vs_SMR23_ha)} ({formatPercentId(activeRow.CGMD23_vs_SMR23_pct, 2)})
                   </div>
                 </div>
@@ -603,7 +605,7 @@ export function SensitivityExplorer({
                               </div>
                             </div>
                             <div className="flex items-center gap-2.5">
-                              <span className="w-12 shrink-0 font-mono text-[11px] font-bold text-ink">
+                              <span className="w-12 shrink-0 font-mono text-caption font-semibold text-ink">
                                 {resolvedScenarioId}
                               </span>
                               <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-ocean/10">
@@ -653,7 +655,7 @@ export function SensitivityExplorer({
                             <td className="px-3 py-2 text-right font-mono smr-tabular">
                               {formatNumberId(baseVal)}
                             </td>
-                            <td className="px-3 py-2 text-right font-mono font-bold text-ink smr-tabular">
+                            <td className="px-3 py-2 text-right font-mono font-semibold text-ink smr-tabular">
                               {formatNumberId(activeVal)}
                             </td>
                             <td className="px-3 py-2 text-right font-mono smr-tabular">
@@ -700,11 +702,11 @@ export function SensitivityExplorer({
                   )}
                 >
                   <div className="flex w-full items-center justify-between gap-2 sm:w-64 sm:shrink-0">
-                    <span className="font-mono text-support font-bold text-ink">
+                    <span className="font-mono text-support font-semibold text-ink">
                       {row.scenario_id}
                       {row.is_baseline ? " (Base)" : ""}
                     </span>
-                    <span className="font-mono text-[12px] text-ink-secondary">
+                    <span className="font-mono text-caption text-ink-muted">
                       mp={row.min_pixels} · f={Math.round(row.fraction * 100)}% · agr={Math.round(row.agreement * 100)}% ·{" "}
                       {row.temporal === "REQUIRED_2025" ? "2025" : row.temporal === "OPTIONAL_2025_PRESENCE" ? "Ops25" : "2023"}
                     </span>
@@ -718,7 +720,7 @@ export function SensitivityExplorer({
                         }}
                       />
                     </div>
-                    <span className="w-36 shrink-0 text-right font-mono text-[12px] font-semibold text-ink smr-tabular">
+                    <span className="w-36 shrink-0 text-right font-mono text-caption font-medium text-ink smr-tabular">
                       {formatNumberId(row.SMR23_changed_vs_base_units)} unit ({formatAreaHa(row.SMR23_changed_vs_base_ha)})
                     </span>
                   </div>
@@ -730,14 +732,14 @@ export function SensitivityExplorer({
 
         <div className="space-y-4 lg:col-span-4">
           <div className="rounded-lg border border-ocean/[0.12] bg-white p-5">
-            <h3 className="text-panel font-bold text-ink">Kelas Stabilitas (792 Unit)</h3>
+            <h3 className="text-panel text-ink">Kelas Stabilitas (792 Unit)</h3>
             <ul className="mt-3 divide-y divide-ocean/10 text-support">
               {meta.stabilitySummary.map((st) => (
                 <li key={st.stability_class} className="flex items-center justify-between gap-2 py-2.5">
-                  <span className="font-mono text-[12px] font-bold text-ink">
+                  <span className="font-mono text-caption font-semibold text-ink">
                     {st.stability_class}
                   </span>
-                  <span className="font-mono text-[12px] text-ink-secondary smr-tabular">
+                  <span className="font-mono text-caption text-ink-secondary smr-tabular">
                     {formatNumberId(st.units)} unit · {formatAreaHa(st.unit_area_ha)}
                   </span>
                 </li>
@@ -746,14 +748,14 @@ export function SensitivityExplorer({
           </div>
 
           <div className="rounded-lg border border-ocean/[0.12] bg-white p-5">
-            <h3 className="text-panel font-bold text-ink">Rentang per Mode Temporal</h3>
-            <p className="mt-1 text-[12px] text-ink-secondary">
+            <h3 className="text-panel text-ink">Rentang per Mode Temporal</h3>
+            <p className="mt-1 text-caption text-ink-secondary">
               Cakupan tetap <span className="font-mono">FIXED_ADEQUATE (733)</span>.
             </p>
-            <div className="mt-3 divide-y divide-ocean/10 text-[12px]">
+            <div className="mt-3 divide-y divide-ocean/10 text-caption">
               {meta.fixedScopeRanges.map((fr) => (
                 <div key={fr.temporal} className="py-2.5 first:pt-1 last:pb-1">
-                  <div className="font-mono font-bold text-ink">{fr.temporal}</div>
+                  <div className="font-mono font-semibold text-ink">{fr.temporal}</div>
                   <div className="mt-1 text-ink-secondary">
                     Habitat:{" "}
                     <span className="font-mono font-semibold text-ink">

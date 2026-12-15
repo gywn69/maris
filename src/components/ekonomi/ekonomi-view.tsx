@@ -204,21 +204,22 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
       <section className="smr-card-warm p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2 text-[12px] sm:text-support">
-              <span className="inline-flex items-center rounded-full bg-[#ECE4D3] px-3 py-1 font-semibold text-ink">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-support">
+              <span className="smr-eyebrow">
                 Ekonomi Sawah Pesisir · Tanjung Bunga &amp; Kuala Karang
               </span>
+              <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">•</span>
               <EvidenceStatus
                 tone="hold"
                 label="Pendapatan bersih, NPV & BCR: data belum tersedia"
               />
             </div>
-            <h1 className="text-[24px] font-bold leading-tight text-ink sm:text-[32px]">
+            <h1 className="text-page text-ink">
               Kalkulator Nilai Bruto Bersyarat &amp; Titik Impas Verifikasi
             </h1>
-            <p className="max-w-3xl text-body leading-relaxed text-ink-secondary">
+            <p className="max-w-[62ch] text-lead text-ink-secondary">
               Memberi gambaran kasar nilai produksi bruto setara penggilingan untuk Lahan Baku Sawah (LBS) terpetakan di sekitar lokasi prioritas.{" "}
-              <strong className="text-ink">
+              <strong className="font-semibold text-ink">
                 Peta LBS bukan bukti sawah aktif digarap, hak milik, pendapatan bersih petani, atau kerugian bencana.
               </strong>
             </p>
@@ -242,49 +243,49 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
 
         <dl className="mt-5 grid grid-cols-1 gap-4 border-t border-ocean/10 pt-5 sm:grid-cols-2 lg:grid-cols-4">
           <div className="border-l-2 border-tidal pl-3.5">
-            <dt className="text-[12px] font-semibold text-ink-secondary">Total LBS Terpetakan (BIG)</dt>
-            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+            <dt className="smr-kpi-label">Total LBS Terpetakan (BIG)</dt>
+            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
               {formatNumberId(totalMappedLbsHa, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}{" "}
-              ha
+              <span className="smr-kpi-unit">ha</span>
             </dd>
-            <p className="mt-0.5 text-[12px] text-ink-secondary">
+            <p className="mt-0.5 text-caption text-ink-secondary">
               Eksak {formatNumberId(totalMappedLbsHa, { minimumFractionDigits: 6, maximumFractionDigits: 6 })} ha; seluruhnya di Tanjung Bunga.
             </p>
           </div>
 
           <div className="border-l-2 border-[#A94343] pl-3.5">
-            <dt className="text-[12px] font-semibold text-ink-secondary">LBS Unit Prioritas 300 m</dt>
-            <dd className="mt-1 font-mono text-[22px] font-bold text-[#732424] smr-tabular">
+            <dt className="smr-kpi-label">LBS Unit Prioritas 300 m</dt>
+            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-[#732424] smr-tabular">
               {formatNumberId(scale300?.lbs_big_ha ?? 0, {
                 minimumFractionDigits: 6,
                 maximumFractionDigits: 6,
               })}{" "}
-              ha
+              <span className="smr-kpi-unit">ha</span>
             </dd>
-            <p className="mt-0.5 text-[12px] text-ink-secondary">
+            <p className="mt-0.5 text-caption text-ink-secondary">
               Pada {formatNumberId(scale300?.mapped_lbs_units ?? 6)} dari 28 unit lahan produktif ({formatCurrencyIdr(scale300?.gross_idr_100 ?? 0)} bruto 100%).
             </p>
           </div>
 
           <div className="border-l-2 border-[#C99A43] pl-3.5">
-            <dt className="text-[12px] font-semibold text-ink-secondary">LBS Lintas Skala (150/300/600)</dt>
-            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
-              1,97 / 9,02 / 63,11 ha
+            <dt className="smr-kpi-label">LBS Lintas Skala (150/300/600)</dt>
+            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
+              1,97 / 9,02 / 63,11 <span className="smr-kpi-unit">ha</span>
             </dd>
-            <p className="mt-0.5 text-[12px] text-ink-secondary">
+            <p className="mt-0.5 text-caption text-ink-secondary">
               Pembesaran sel ~{formatNumberId(scaleInflationRatio ?? 31.98, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}×; irisan raster tetap 0,18 ha nominal.
             </p>
           </div>
 
           <div className="border-l-2 border-ocean/25 pl-3.5">
-            <dt className="text-[12px] font-semibold text-ink-secondary">Skenario Bruto Wilayah (50%)</dt>
-            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+            <dt className="smr-kpi-label">Skenario Bruto Wilayah (50%)</dt>
+            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
               {formatCurrencyIdr(conditionalGrossTotalsIdr.active_50_pct)}
             </dd>
-            <p className="mt-0.5 text-[12px] text-ink-secondary">
+            <p className="mt-0.5 text-caption text-ink-secondary">
               Rentang bersyarat: {formatCurrencyIdr(conditionalGrossTotalsIdr.active_25_pct)} s.d. {formatCurrencyIdr(conditionalGrossTotalsIdr.active_100_pct)}.
             </p>
           </div>
@@ -344,7 +345,7 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
                   </div>
                   <div
                     data-testid="economy-gross-idr-value"
-                    className="mt-1 break-words font-mono text-[25px] font-bold leading-tight text-ink smr-tabular min-[400px]:text-[29px] sm:text-[32px]"
+                    className="mt-1 break-words font-sans text-[28px] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink smr-tabular min-[400px]:text-[34px] sm:text-[40px]"
                   >
                     Rp
                     {formatNumberId(grossCalc.grossIdr, {
@@ -352,16 +353,16 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
                       maximumFractionDigits: 2,
                     })}
                   </div>
-                  <div className="mt-1 font-mono text-support text-ink-secondary smr-tabular">
+                  <div className="mt-1.5 text-support text-ink-secondary smr-tabular">
                     Setara{" "}
-                    <strong className="text-ink">
+                    <strong className="font-semibold text-ink">
                       {formatNumberId(grossCalc.gkgTon ?? 0, {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2,
                       })}{" "}
                       ton GKG/tahun
                     </strong>{" "}
-                    (asumsi <span className="font-semibold text-ink">f = {formatNumberId(activeFraction, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>)
+                    (asumsi <span className="font-mono font-medium text-ink">f = {formatNumberId(activeFraction, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>)
                   </div>
                 </div>
 
@@ -376,32 +377,32 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
               {/* Explicit Mapped LBS Area vs Assumed Active Area */}
               <div className="grid grid-cols-1 gap-4 border-y border-ocean/10 py-3.5 sm:grid-cols-2">
                 <div>
-                  <div className="text-[12px] font-semibold text-ink-secondary">
+                  <div className="smr-kpi-label">
                     Luas LBS Terpetakan dalam Cakupan
                   </div>
-                  <div className="mt-0.5 font-mono text-panel font-bold text-ink smr-tabular">
+                  <div className="mt-0.5 font-sans text-panel font-extrabold tracking-[-0.02em] text-ink smr-tabular">
                     {formatNumberId(grossCalc.lbsHa ?? 0, {
                       minimumFractionDigits: 6,
                       maximumFractionDigits: 6,
                     })}{" "}
-                    ha
+                    <span className="smr-kpi-unit">ha</span>
                   </div>
-                  <div className="text-[12px] text-ink-secondary">
+                  <div className="text-caption text-ink-muted">
                     Poligon LBS BIG pada grid terpilih
                   </div>
                 </div>
                 <div>
-                  <div className="text-[12px] font-semibold text-ink-secondary">
+                  <div className="smr-kpi-label">
                     Asumsi Luas Aktif Berproduksi ({Math.round(activeFraction * 100)}%)
                   </div>
-                  <div className="mt-0.5 font-mono text-panel font-bold text-tidal-deep smr-tabular">
+                  <div className="mt-0.5 font-sans text-panel font-extrabold tracking-[-0.02em] text-tidal-deep smr-tabular">
                     {formatNumberId(assumedActiveAreaHa ?? 0, {
                       minimumFractionDigits: 6,
                       maximumFractionDigits: 6,
                     })}{" "}
-                    ha
+                    <span className="smr-kpi-unit">ha</span>
                   </div>
-                  <div className="text-[12px] text-ink-secondary">
+                  <div className="text-caption text-ink-muted">
                     Bukan hasil survei luas tanam lapangan
                   </div>
                 </div>
@@ -409,7 +410,7 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
 
               {/* Visual Comparison of the 3 Supported Scenarios */}
               <div className="space-y-2.5">
-                <div className="text-[12px] font-bold text-ink">
+                <div className="text-caption font-semibold text-ink">
                   Perbandingan Tiga Skenario Terdukung (25% / 50% / 100%)
                 </div>
                 <div className="space-y-2">
@@ -418,7 +419,7 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
                     const widthPct = sc.fraction * 100;
                     return (
                       <div key={sc.fraction} className="space-y-1">
-                        <div className="flex items-center justify-between text-[12px]">
+                        <div className="flex items-center justify-between text-caption">
                           <span
                             className={cn(
                               "font-semibold",
@@ -427,7 +428,7 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
                           >
                             {sc.pctLabel} {isCurrent ? "(dipilih)" : ""}
                           </span>
-                          <span className="font-mono font-bold text-ink smr-tabular">
+                          <span className="font-sans font-bold text-ink smr-tabular">
                             {formatCurrencyIdr(sc.calc.grossIdr ?? 0)}
                           </span>
                         </div>
@@ -481,8 +482,8 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1.5">
-                  <div className="font-mono text-support font-bold text-ink">
-                    Nilai Moneter: null (Tidak ada LBS terpetakan, bukan Rp0 produksi aktual)
+                  <div className="font-sans text-support font-bold text-ink">
+                    Nilai Moneter: <span className="font-mono font-semibold">null</span> (Tidak ada LBS terpetakan, bukan Rp0 produksi aktual)
                   </div>
                   <p className="text-support leading-relaxed text-ink-secondary">
                     Konteks <strong className="text-ink">{activePreset.label}</strong> memiliki{" "}
@@ -551,11 +552,11 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
                   className="space-y-1.5 rounded-md border border-ocean/10 bg-cloud p-3.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-support">
-                    <span className="font-mono font-bold text-ink">
+                    <span className="font-sans font-semibold text-ink">
                       Skala {sc.scale_m} m ({formatNumberId(sc.units)} unit ·{" "}
                       {formatNumberId(sc.mapped_lbs_units)} ber-LBS)
                     </span>
-                    <span className="font-mono font-bold text-tidal-deep smr-tabular">
+                    <span className="font-sans font-bold text-tidal-deep smr-tabular">
                       {formatCurrencyIdr(sc.gross_idr_100 ?? 0)} (100%)
                     </span>
                   </div>
@@ -609,12 +610,12 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
                 key={addRow.baseline}
                 className="space-y-1 border-l-2 border-tidal pl-3.5"
               >
-                <div className="font-mono text-support font-bold text-ink">
-                  SMR vs {addRow.baseline}: +{formatNumberId(addRow.units)} unit
+                <div className="font-sans text-support font-semibold text-ink">
+                  SMR vs <span className="font-mono">{addRow.baseline}</span>: +{formatNumberId(addRow.units)} unit
                 </div>
-                <div className="text-[12px] text-ink-secondary">
+                <div className="text-caption text-ink-secondary">
                   LBS terpetakan ({formatNumberId(addRow.mapped_lbs_units)} unit):{" "}
-                  <strong className="font-mono text-ink">
+                  <strong className="font-mono font-medium text-ink">
                     {formatNumberId(addRow.lbs_big_ha, {
                       minimumFractionDigits: 4,
                       maximumFractionDigits: 4,
@@ -622,9 +623,9 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
                     ha
                   </strong>
                 </div>
-                <div className="font-mono text-body font-bold text-tidal-deep smr-tabular">
+                <div className="font-sans text-section font-extrabold tracking-[-0.015em] text-tidal-deep smr-tabular">
                   {formatCurrencyIdr(addRow.gross_idr_100 ?? 0)}{" "}
-                  <span className="text-[11px] font-normal text-ink-secondary">(bruto 100%)</span>
+                  <span className="text-caption font-normal text-ink-muted">(bruto 100%)</span>
                 </div>
               </div>
             ))}
@@ -787,7 +788,7 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
                         <td className="px-3 py-2 font-mono font-semibold text-ink">{param.variable}</td>
                         <td className="px-3 py-2 text-ink">{param.geography}</td>
                         <td className="px-3 py-2 font-mono text-ink-secondary">{param.reference_period}</td>
-                        <td className="px-3 py-2 text-right font-mono font-bold text-ink smr-tabular">
+                        <td className="px-3 py-2 text-right font-mono font-semibold text-ink smr-tabular">
                           {formatNumberId(param.value)}
                         </td>
                         <td className="px-3 py-2 text-ink-secondary">{param.unit}</td>

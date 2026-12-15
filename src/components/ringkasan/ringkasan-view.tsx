@@ -95,58 +95,59 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
       >
         <div className="flex flex-col justify-between space-y-5 lg:col-span-7">
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2 text-[12px] sm:text-support">
-              <span className="inline-flex items-center rounded-full bg-[#ECE4D3] px-3 py-1 font-semibold text-ink">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-support">
+              <span className="smr-eyebrow">
                 {pilotScope.kecamatan} · {pilotScope.kabupaten}, {pilotScope.provinsi}
               </span>
+              <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">•</span>
               <EvidenceStatus tone="hold" label="Belum diverifikasi secara independen" />
             </div>
 
-            <h1 className="text-[24px] font-bold leading-tight text-ink sm:text-[32px]">
+            <h1 className="text-page text-ink">
               Ringkasan Skrining Wilayah Pesisir Dua Desa Pilot
             </h1>
 
-            <p className="max-w-2xl text-body leading-relaxed text-ink-secondary">
-              Dari <strong className="text-ink">792 unit</strong> grid kajian pada{" "}
-              <strong className="text-ink">Desa Kuala Karang</strong> dan{" "}
-              <strong className="text-ink">Desa Tanjung Bunga</strong>, skrining menandai{" "}
-              <strong className="text-[#732424]">28 unit</strong> untuk pemeriksaan tumpang tindih lahan produktif dan{" "}
-              <strong className="text-[#195446]">144 unit</strong> untuk pemeriksaan habitat mangrove. Hasil ini menyusun urutan cek lapangan,{" "}
-              <strong className="text-ink">bukan</strong> bukti kerusakan maupun izin intervensi.
+            <p className="max-w-[60ch] text-lead text-ink-secondary">
+              Dari <strong className="font-semibold text-ink">792 unit</strong> grid kajian pada{" "}
+              <strong className="font-medium text-ink">Desa Kuala Karang</strong> dan{" "}
+              <strong className="font-medium text-ink">Desa Tanjung Bunga</strong>, skrining menandai{" "}
+              <strong className="font-semibold text-[#732424]">28 unit</strong> untuk pemeriksaan tumpang tindih lahan produktif dan{" "}
+              <strong className="font-semibold text-[#195446]">144 unit</strong> untuk pemeriksaan habitat mangrove. Hasil ini menyusun urutan cek lapangan,{" "}
+              <strong className="font-semibold text-ink">bukan</strong> bukti kerusakan maupun izin intervensi.
             </p>
           </div>
 
           {/* Hairline 4-KPI Strip */}
           <dl className="grid grid-cols-2 gap-4 border-y border-ocean/10 py-4 sm:grid-cols-4">
             <div>
-              <dt className="text-[12px] font-semibold text-ink-secondary">Luas Wilayah Kajian</dt>
-              <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+              <dt className="smr-kpi-label">Luas Wilayah Kajian</dt>
+              <dd className="mt-1 font-sans text-[22px] font-extrabold leading-tight tracking-[-0.025em] text-ink smr-tabular sm:text-[26px]">
                 {formatNumberId(pilotScope.total_area_ha, {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2,
                 })}{" "}
-                <span className="text-support font-medium text-ink-secondary">ha</span>
+                <span className="smr-kpi-unit">ha</span>
               </dd>
             </div>
             <div>
-              <dt className="text-[12px] font-semibold text-ink-secondary">Petak Analisis 300 m</dt>
-              <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+              <dt className="smr-kpi-label">Petak Analisis 300 m</dt>
+              <dd className="mt-1 font-sans text-[22px] font-extrabold leading-tight tracking-[-0.025em] text-ink smr-tabular sm:text-[26px]">
                 {formatNumberId(baseline300m.total_units)}{" "}
-                <span className="text-support font-medium text-ink-secondary">unit</span>
+                <span className="smr-kpi-unit">unit</span>
               </dd>
             </div>
             <div>
-              <dt className="text-[12px] font-semibold text-ink-secondary">Periksa Lahan Produktif</dt>
-              <dd className="mt-1 font-mono text-[22px] font-bold text-[#732424] smr-tabular">
+              <dt className="smr-kpi-label">Periksa Lahan Produktif</dt>
+              <dd className="mt-1 font-sans text-[22px] font-extrabold leading-tight tracking-[-0.025em] text-[#732424] smr-tabular sm:text-[26px]">
                 {formatNumberId(baseline300m.categories_smr23.ASSET_REVIEW)}{" "}
-                <span className="text-support font-medium text-ink-secondary">unit</span>
+                <span className="smr-kpi-unit">unit</span>
               </dd>
             </div>
             <div>
-              <dt className="text-[12px] font-semibold text-ink-secondary">Status Otorisasi</dt>
-              <dd className="mt-1 font-mono text-[18px] font-bold text-ink smr-tabular">
+              <dt className="smr-kpi-label">Status Otorisasi</dt>
+              <dd className="mt-1 font-sans text-[20px] font-extrabold leading-tight tracking-[-0.02em] text-ink smr-tabular sm:text-[22px]">
                 {formatNumberId(baseline300m.decision_routes.DEFER_VERIFY)} / 792
-                <span className="block text-[11px] font-sans font-normal text-ink-secondary">
+                <span className="mt-0.5 block text-caption font-normal tracking-normal text-ink-muted">
                   tunda dan cek bukti
                 </span>
               </dd>
@@ -180,7 +181,7 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
           aria-label="Konteks Citra Satelit Wilayah Kajian"
           className="flex flex-col justify-between overflow-hidden rounded-2xl border border-ocean/[0.1] bg-[#DCEBE7] p-4 lg:col-span-5"
         >
-          <div className="flex items-center justify-between gap-2 text-[12px] font-semibold text-ink">
+          <div className="flex items-center justify-between gap-2 text-caption font-medium text-ink">
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="h-3.5 w-3.5 text-tidal" aria-hidden="true" />
               <span>Cakupan Pilot Teluk Pakedai</span>
@@ -215,10 +216,10 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#8F6414]" aria-hidden="true" />
           <p className="leading-relaxed">
             <strong>Tidak ada indikasi dalam skrining bukan berarti aman.</strong> Sebanyak{" "}
-            <strong className="font-mono smr-tabular">
+            <strong className="font-semibold smr-tabular">
               {formatNumberId(baseline300m.categories_smr23.NO_SIGNAL)} unit
             </strong>{" "}
-            (<strong className="font-mono smr-tabular">40,91%</strong> unit) berstatus{" "}
+            (<strong className="font-semibold smr-tabular">40,91%</strong> unit) berstatus{" "}
             <em>Belum ditemukan indikasi</em> pada cakupan sumber mangrove 2023, GMW 2025, dan aset terpetakan. Lokasi tersebut tetap belum diuji secara ekologi, hidrologi, atau tenurial.
           </p>
         </div>
@@ -227,8 +228,8 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
           {/* Unit Denominator */}
           <div className="space-y-3 p-5 sm:p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-panel font-bold text-ink">Basis Jumlah Kotak Grid</h2>
-              <span className="font-mono text-support font-semibold text-tidal-deep smr-tabular">
+              <h2 className="text-panel text-ink">Basis Jumlah Kotak Grid</h2>
+              <span className="font-sans text-support font-semibold text-tidal-deep smr-tabular">
                 Penyebut: {formatNumberId(baseline300m.total_units)} unit
               </span>
             </div>
@@ -249,14 +250,14 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
 
             <div className="grid grid-cols-2 gap-4 text-support">
               <div>
-                <div className="text-ink-secondary">Data Cukup (Memadai)</div>
-                <div className="mt-0.5 font-mono text-body font-bold text-ink smr-tabular">
+                <div className="smr-kpi-label">Data Cukup (Memadai)</div>
+                <div className="mt-0.5 font-sans text-section font-bold tracking-[-0.015em] text-ink smr-tabular">
                   {formatNumberId(baseline300m.adequate_units)} unit ({formatPercentId(adequateUnitPct)})
                 </div>
               </div>
               <div>
-                <div className="text-ink-secondary">Data Belum Cukup</div>
-                <div className="mt-0.5 font-mono text-body font-bold text-ink smr-tabular">
+                <div className="smr-kpi-label">Data Belum Cukup</div>
+                <div className="mt-0.5 font-sans text-section font-bold tracking-[-0.015em] text-ink smr-tabular">
                   {formatNumberId(baseline300m.insufficient_units)} unit ({formatPercentId(insufficientUnitPct)})
                 </div>
               </div>
@@ -270,8 +271,8 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
           {/* Area Denominator */}
           <div className="space-y-3 p-5 sm:p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-panel font-bold text-ink">Basis Luas Daratan Terpotong</h2>
-              <span className="font-mono text-support font-semibold text-tidal-deep smr-tabular">
+              <h2 className="text-panel text-ink">Basis Luas Daratan Terpotong</h2>
+              <span className="font-sans text-support font-semibold text-tidal-deep smr-tabular">
                 Penyebut: {formatNumberId(pilotScope.total_area_ha, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ha
               </span>
             </div>
@@ -292,8 +293,8 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
 
             <div className="grid grid-cols-2 gap-4 text-support">
               <div>
-                <div className="text-ink-secondary">Luas Data Cukup</div>
-                <div className="mt-0.5 font-mono text-body font-bold text-ink smr-tabular">
+                <div className="smr-kpi-label">Luas Data Cukup</div>
+                <div className="mt-0.5 font-sans text-section font-bold tracking-[-0.015em] text-ink smr-tabular">
                   {formatNumberId(baseline300m.adequate_area_ha, {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
@@ -302,8 +303,8 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
                 </div>
               </div>
               <div>
-                <div className="text-ink-secondary">Luas Belum Cukup</div>
-                <div className="mt-0.5 font-mono text-body font-bold text-ink smr-tabular">
+                <div className="smr-kpi-label">Luas Belum Cukup</div>
+                <div className="mt-0.5 font-sans text-section font-bold tracking-[-0.015em] text-ink smr-tabular">
                   {formatNumberId(baseline300m.insufficient_area_ha, {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
@@ -314,8 +315,8 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
             </div>
 
             <p className="text-support text-ink-secondary">
-              36 unit kurang menyumbang <strong className="font-mono text-ink">4,55%</strong> jumlah kotak namun hanya{" "}
-              <strong className="font-mono text-ink">0,15%</strong> luas daratan karena berupa fragmen batas pesisir.
+              36 unit kurang menyumbang <strong className="font-semibold text-ink">4,55%</strong> jumlah kotak namun hanya{" "}
+              <strong className="font-semibold text-ink">0,15%</strong> luas daratan karena berupa fragmen batas pesisir.
             </p>
           </div>
         </div>
@@ -381,38 +382,39 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
               >
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ocean/10 pb-3">
-                    <h3 className="text-panel font-bold text-ink">Desa {village.desa}</h3>
-                    <span className="font-mono text-[12px] text-ink-secondary">
+                    <h3 className="text-panel text-ink">Desa {village.desa}</h3>
+                    <span className="font-mono text-caption text-ink-muted">
                       Kode Kemendagri {village.desa_id}
                     </span>
                   </div>
 
                   <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                     <div>
-                      <dt className="text-[12px] text-ink-secondary">Luas Terpotong</dt>
-                      <dd className="mt-0.5 font-mono text-body font-bold text-ink smr-tabular">
+                      <dt className="smr-kpi-label">Luas Terpotong</dt>
+                      <dd className="mt-0.5 font-sans text-section font-extrabold tracking-[-0.02em] text-ink smr-tabular">
                         {formatNumberId(village.area_ha, {
                           minimumFractionDigits: 2,
                           maximumFractionDigits: 2,
                         })}{" "}
-                        ha
+                        <span className="font-medium text-ink-muted">ha</span>
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[12px] text-ink-secondary">Total Unit 300 m</dt>
-                      <dd className="mt-0.5 font-mono text-body font-bold text-ink smr-tabular">
-                        {formatNumberId(village.units_by_scale["300"])} unit
+                      <dt className="smr-kpi-label">Total Unit 300 m</dt>
+                      <dd className="mt-0.5 font-sans text-section font-extrabold tracking-[-0.02em] text-ink smr-tabular">
+                        {formatNumberId(village.units_by_scale["300"])}{" "}
+                        <span className="font-medium text-ink-muted">unit</span>
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[12px] text-ink-secondary">Cukup / Kurang</dt>
-                      <dd className="mt-0.5 font-mono text-body font-bold text-ink smr-tabular">
+                      <dt className="smr-kpi-label">Cukup / Kurang</dt>
+                      <dd className="mt-0.5 font-sans text-section font-extrabold tracking-[-0.02em] text-ink smr-tabular">
                         {formatNumberId(vAdequate)} / {formatNumberId(vInsufficient)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[12px] text-ink-secondary">Lahan / Habitat</dt>
-                      <dd className="mt-0.5 font-mono text-body font-bold text-ink smr-tabular">
+                      <dt className="smr-kpi-label">Lahan / Habitat</dt>
+                      <dd className="mt-0.5 font-sans text-section font-extrabold tracking-[-0.02em] text-ink smr-tabular">
                         {formatNumberId(vAsset)} / {formatNumberId(vHabitat)}
                       </dd>
                     </div>
@@ -467,10 +469,10 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
             <div className="flex flex-col justify-between rounded-md border border-[#A94343]/30 bg-[#FCF6F6] p-4">
               <div>
-                <div className="font-mono text-panel font-bold text-[#732424] smr-tabular">
+                <div className="font-sans text-panel font-extrabold tracking-[-0.02em] text-[#732424] smr-tabular">
                   {formatNumberId(baseline300m.categories_smr23.ASSET_REVIEW)} unit
                 </div>
-                <h3 className="mt-0.5 text-body font-bold text-ink">Periksa lahan produktif</h3>
+                <h3 className="mt-0.5 text-section text-ink">Periksa lahan produktif</h3>
                 <p className="mt-1 text-support text-ink-secondary">
                   Sinyal mangrove beririsan dengan referensi sawah, tambak, atau kebun (BIG/RBI). Perlu cek hak guna dan aktivitas aktual sebelum tindakan apa pun.
                 </p>
@@ -490,10 +492,10 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
 
             <div className="flex flex-col justify-between rounded-md border border-[#2D806C]/30 bg-[#F2F9F6] p-4">
               <div>
-                <div className="font-mono text-panel font-bold text-[#195446] smr-tabular">
+                <div className="font-sans text-panel font-extrabold tracking-[-0.02em] text-[#195446] smr-tabular">
                   {formatNumberId(baseline300m.categories_smr23.HABITAT_REVIEW)} unit
                 </div>
-                <h3 className="mt-0.5 text-body font-bold text-ink">Periksa habitat mangrove</h3>
+                <h3 className="mt-0.5 text-section text-ink">Periksa habitat mangrove</h3>
                 <p className="mt-1 text-support text-ink-secondary">
                   Dua produk 2023 konsisten menangkap sinyal mangrove tanpa tumpang tindih aset terpetakan. Perlu verifikasi kondisi tutupan, pasang surut, dan tenurial.
                 </p>

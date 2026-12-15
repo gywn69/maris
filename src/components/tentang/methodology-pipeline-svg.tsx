@@ -186,25 +186,25 @@ export function MethodologyPipelineSvg() {
       {/* Mobile Compact Stacked Pipeline */}
       <ol className="space-y-2.5 md:hidden">
         <li className="rounded-md border border-ocean/15 bg-cloud p-3.5">
-          <div className="font-mono text-[11px] font-bold text-tidal-deep">1. SUMBER BUKTI</div>
-          <div className="mt-0.5 text-body font-bold text-ink">
+          <div className="font-sans text-caption font-semibold text-tidal-deep">1. Sumber bukti</div>
+          <div className="mt-0.5 text-ui font-semibold text-ink">
             GMW v4 + CGMD 2023 · Gerbang GMW 2025 · BIG LBS/RBI · Sentinel-2 10 m
           </div>
         </li>
         <li className="rounded-md border border-tidal/30 bg-[#EEF7F4] p-3.5">
-          <div className="font-mono text-[11px] font-bold text-tidal-deep">2. GRID &amp; GERBANG MUTU</div>
-          <div className="mt-0.5 text-body font-bold text-ink">
+          <div className="font-sans text-caption font-semibold text-tidal-deep">2. Grid &amp; gerbang mutu</div>
+          <div className="mt-0.5 text-ui font-semibold text-ink">
             Grid 300 m (792 unit) · syarat minimal 10 piksel &amp; cakupan 80%
           </div>
         </li>
         <li className="rounded-md border border-ocean/15 bg-white p-3.5">
-          <div className="font-mono text-[11px] font-bold text-tidal-deep">3. LIMA KATEGORI SKRINING</div>
+          <div className="font-sans text-caption font-semibold text-tidal-deep">3. Lima kategori skrining</div>
           <div className="mt-0.5 text-support text-ink-secondary">
             28 lahan produktif · 144 habitat · 260 bukti lemah · 36 data kurang · 324 belum ditemukan indikasi
           </div>
         </li>
         <li className="rounded-md bg-[#102F3A] p-3.5 text-white">
-          <div className="font-mono text-[11px] font-bold text-[#F7DF9C]">4. VERIFIKASI &amp; HOLD</div>
+          <div className="font-sans text-caption font-semibold text-[#F7DF9C]">4. Verifikasi &amp; HOLD</div>
           <div className="mt-0.5 text-support text-[#E3EFEA]">
             792/792 unit berstatus NOT_AUTHORIZED hingga validasi lapangan, hidrologi, dan tenurial tuntas.
           </div>

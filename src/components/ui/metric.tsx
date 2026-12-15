@@ -25,32 +25,28 @@ export function Metric({
 
   return (
     <div className={cn("flex flex-col gap-1", className)}>
-      <span className="text-support font-semibold text-ink-secondary">{label}</span>
+      <span className="smr-kpi-label">{label}</span>
       {isMissing ? (
-        <span className="min-h-[2.25rem] py-1 font-sans text-section font-semibold text-ink-secondary">
+        <span className="min-h-[2.25rem] py-1 font-sans text-ui font-medium text-ink-secondary">
           {nullFallback}
         </span>
       ) : (
         <div className="flex min-h-[2.25rem] flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
           <strong
             className={cn(
-              "font-mono font-medium text-ink smr-tabular",
+              "font-sans font-extrabold tracking-[-0.025em] text-ink smr-tabular",
               compact
-                ? "whitespace-nowrap text-[clamp(1.125rem,1.35vw,1.5rem)] leading-[1.25]"
-                : "text-metric leading-[1.2]"
+                ? "whitespace-nowrap text-[20px] sm:text-[22px] leading-[1.15]"
+                : "text-metric"
             )}
           >
             {value}
           </strong>
-          {unit ? (
-            <span className="font-mono text-support font-medium text-ink-secondary">
-              {unit}
-            </span>
-          ) : null}
+          {unit ? <span className="smr-kpi-unit">{unit}</span> : null}
         </div>
       )}
       {qualifier ? (
-        <span className="text-support leading-snug text-ink-secondary">{qualifier}</span>
+        <span className="text-support leading-snug text-ink-muted">{qualifier}</span>
       ) : null}
     </div>
   );

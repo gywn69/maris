@@ -21,8 +21,8 @@ const buttonVariants = cva(
       },
       size: {
         sm: "min-h-[44px] px-4 py-2 text-support rounded-full",
-        md: "min-h-[46px] px-5 py-2.5 text-body rounded-full",
-        lg: "min-h-[52px] px-6 py-3 text-section rounded-full",
+        md: "min-h-[46px] px-5 py-2.5 text-ui rounded-full",
+        lg: "min-h-[52px] px-6 py-3 text-[15.5px] tracking-[-0.01em] rounded-full",
       },
     },
     defaultVariants: {

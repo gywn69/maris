@@ -73,11 +73,11 @@ export function EvidenceStatus({ tone, label, detail, className }: EvidenceStatu
           className
         )}
       >
-        <div className={cn("flex items-center gap-2 text-support font-bold", cfg.text)}>
+        <div className={cn("flex items-center gap-2 text-support font-semibold", cfg.text)}>
           <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{label}</span>
         </div>
-        <p className="mt-1 text-support leading-relaxed text-ink">{detail}</p>
+        <p className="mt-1 text-support font-normal leading-relaxed text-ink">{detail}</p>
       </div>
     );
   }
@@ -85,7 +85,7 @@ export function EvidenceStatus({ tone, label, detail, className }: EvidenceStatu
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12.5px] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]",
+        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-caption font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]",
         cfg.bg,
         cfg.border,
         cfg.text,

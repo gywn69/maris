@@ -78,10 +78,10 @@ export function FloatingNavbar({
               prefetch={false}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "relative z-10 inline-flex min-h-[38px] items-center rounded-full px-3 py-1.5 text-[13.5px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                "relative z-10 inline-flex min-h-[38px] items-center rounded-full px-3 py-1.5 text-ui transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
                 isActive
-                  ? "text-white"
-                  : "text-ink-secondary hover:bg-ocean/[0.06] hover:text-ink"
+                  ? "font-semibold text-white"
+                  : "font-medium text-ink-secondary hover:bg-ocean/[0.06] hover:text-ink"
               )}
             >
               {isActive ? (
@@ -139,7 +139,7 @@ export function FloatingNavbar({
           <Link
             href="/peta"
             prefetch={false}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[image:var(--g-estuary)] px-3.5 text-[13px] font-semibold text-white shadow-[0_4px_12px_rgba(16,47,58,0.2)] transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal lg:min-h-[38px] lg:px-4"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[image:var(--g-estuary)] px-3.5 text-[13.5px] font-semibold text-white shadow-[0_4px_12px_rgba(16,47,58,0.2)] transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal lg:min-h-[38px] lg:px-4"
           >
             <MapPin className="h-3.5 w-3.5 shrink-0 lg:hidden" aria-hidden="true" />
             <span className="lg:hidden">Peta</span>
@@ -154,7 +154,7 @@ export function FloatingNavbar({
               <button
                 type="button"
                 aria-label="Buka menu navigasi"
-                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-ocean/15 bg-[#FFFDF8] px-3 text-[13px] font-semibold text-ink shadow-xs transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-ocean/15 bg-[#FFFDF8] px-3 text-[13.5px] font-semibold text-ink shadow-xs transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
               >
                 <Menu className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Menu</span>
@@ -189,10 +189,10 @@ export function FloatingNavbar({
                         href={item.href}
                         aria-current={isActive ? "page" : undefined}
                         className={cn(
-                          "flex min-h-[48px] items-center justify-between rounded-xl px-4 py-2.5 text-body font-semibold transition-colors",
+                          "flex min-h-[48px] items-center justify-between rounded-xl px-4 py-2.5 text-body transition-colors",
                           isActive
-                            ? "bg-[image:var(--g-estuary)] text-white shadow-xs"
-                            : "bg-[#F3EDE0] text-ink hover:bg-[#ECE4D3]"
+                            ? "bg-[image:var(--g-estuary)] font-semibold text-white shadow-xs"
+                            : "bg-[#F3EDE0] font-medium text-ink hover:bg-[#ECE4D3]"
                         )}
                       >
                         <span>{item.label}</span>

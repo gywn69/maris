@@ -116,13 +116,13 @@ export function ModelComparisonChart({
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ocean/10 pb-4">
         <div className="space-y-1">
-          <h2 className="text-panel font-bold text-ink">
+          <h2 className="text-panel text-ink">
             Distribusi Kategori per Model (GMW 2023, CGMD 2023, SMR)
           </h2>
-          <p className="text-support text-ink-secondary">
+          <p className="text-ui text-ink-secondary">
             Bagaimana sebaran lima kategori berubah ketika memakai satu produk 2023 dibanding gabungan bukti SMR?
           </p>
-          <p className="font-mono text-support font-medium text-tidal-deep smr-tabular">
+          <p className="font-sans text-support font-medium text-tidal-deep smr-tabular">
             {scopeLabel} · {desa === "ALL" ? "Dua Desa Pilot" : `Desa ${desa}`} · {denominatorLabel}
           </p>
         </div>

@@ -102,31 +102,31 @@ export function NdviObservationCard({
           </text>
         </svg>
 
-        <dl className="mt-2 grid grid-cols-3 gap-2 border-t border-ocean/10 pt-2.5 text-[12px]">
+        <dl className="mt-2 grid grid-cols-3 gap-2 border-t border-ocean/10 pt-2.5 text-caption">
           <div>
-            <dt className="text-ink-secondary">Median NDVI 2025</dt>
-            <dd className="font-mono font-bold text-[#195446] smr-tabular">
+            <dt className="text-ink-muted">Median NDVI 2025</dt>
+            <dd className="font-mono text-support font-semibold text-[#195446] smr-tabular">
               {formatNumberId(ndviMedian2025, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}
             </dd>
-            <dd className="font-mono text-[10.5px] text-ink-muted smr-tabular">
+            <dd className="font-mono text-[11px] text-ink-muted smr-tabular">
               ({formatNumberId(ndviMedian2025, { minimumFractionDigits: 6, maximumFractionDigits: 6 })})
             </dd>
           </div>
           <div>
-            <dt className="text-ink-secondary">Median NDVI 2026</dt>
-            <dd className="font-mono font-bold text-[#732424] smr-tabular">
+            <dt className="text-ink-muted">Median NDVI 2026</dt>
+            <dd className="font-mono text-support font-semibold text-[#732424] smr-tabular">
               {formatNumberId(ndviMedian2026, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}
             </dd>
-            <dd className="font-mono text-[10.5px] text-ink-muted smr-tabular">
+            <dd className="font-mono text-[11px] text-ink-muted smr-tabular">
               ({formatNumberId(ndviMedian2026, { minimumFractionDigits: 6, maximumFractionDigits: 6 })})
             </dd>
           </div>
           <div>
-            <dt className="text-ink-secondary">Selisih Median</dt>
-            <dd className="font-mono font-bold text-ink smr-tabular">
+            <dt className="text-ink-muted">Selisih Median</dt>
+            <dd className="font-mono text-support font-semibold text-ink smr-tabular">
               {formatNumberId(ndviMedianDifference, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}
             </dd>
-            <dd className="text-[10.5px] text-ink-muted">2 komposit tahunan</dd>
+            <dd className="text-[11px] text-ink-muted">2 komposit tahunan</dd>
           </div>
         </dl>
       </div>

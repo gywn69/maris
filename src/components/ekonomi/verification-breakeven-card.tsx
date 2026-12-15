@@ -58,7 +58,7 @@ export function VerificationBreakevenCard({
     <section className="smr-card-warm p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ocean/10 pb-4">
         <div className="space-y-1">
-          <h2 className="text-panel font-bold text-ink">
+          <h2 className="text-panel text-ink">
             Titik Impas Verifikasi Tambahan ({breakEvenFormula.expression})
           </h2>
           <p className="max-w-3xl text-support text-ink-secondary">
@@ -88,8 +88,8 @@ export function VerificationBreakevenCard({
           />
 
           <div className="space-y-1.5">
-            <div className="text-support font-semibold text-ink-secondary">
-              Jumlah Temuan yang Dapat Ditindaklanjuti (<span className="font-mono">k</span> = 0..{extraUnits})
+            <div className="text-support font-medium text-ink-muted">
+              Jumlah Temuan yang Dapat Ditindaklanjuti (<span className="font-mono text-ink">k</span> = 0..{extraUnits})
             </div>
             <div
               className="flex flex-wrap gap-1.5"
@@ -103,7 +103,7 @@ export function VerificationBreakevenCard({
                   aria-pressed={effectiveK === kVal}
                   onClick={() => setKFindings(kVal)}
                   className={cn(
-                    "min-h-[44px] min-w-[46px] cursor-pointer rounded-xs border px-3 font-mono text-support font-bold transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal",
+                    "min-h-[44px] min-w-[46px] cursor-pointer rounded-xs border px-3 font-mono text-support font-semibold transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal",
                     effectiveK === kVal
                       ? "border-tidal bg-tidal text-white"
                       : "border-ocean/15 bg-cloud text-ink hover:border-ocean/30"
@@ -118,17 +118,17 @@ export function VerificationBreakevenCard({
 
         <div className="space-y-3 lg:col-span-6">
           <div className="rounded-lg border border-ocean/15 bg-cloud p-5">
-            <div className="text-[12px] text-ink-secondary">
+            <div className="smr-kpi-label">
               Total Asumsi Biaya Pemeriksaan Tambahan ({formatNumberId(extraUnits)} unit ×{" "}
               {formatCurrencyIdr(marginalCostIdr, { compact: false })})
             </div>
-            <div className="mt-1 font-mono text-panel font-bold text-ink smr-tabular">
+            <div className="mt-1 font-sans text-panel font-extrabold tracking-[-0.02em] text-ink smr-tabular">
               {formatCurrencyIdr(breakEvenResult.totalIncrementalCostIdr, { compact: false })}
             </div>
 
             <div className="mt-4 border-t border-ocean/15 pt-4">
-              <div className="text-support font-semibold text-ink-secondary">
-                Ambang Nilai Bersih Minimal per Temuan (<span className="font-mono">k = {effectiveK}</span>)
+              <div className="text-support font-medium text-ink-muted">
+                Ambang Nilai Bersih Minimal per Temuan (<span className="font-mono text-ink">k = {effectiveK}</span>)
               </div>
 
               {breakEvenResult.status === "UNDEFINED_NULL" ||
@@ -137,7 +137,7 @@ export function VerificationBreakevenCard({
                   data-testid="breakeven-undefined-state"
                   className="mt-2 rounded-md border border-[#A94343]/30 bg-[#FCF1F1] p-3.5 text-support text-[#732424]"
                 >
-                  <div className="flex items-center gap-1.5 font-mono font-bold">
+                  <div className="flex items-center gap-1.5 font-sans font-bold">
                     <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>Tidak terdefinisi (null · k = 0)</span>
                   </div>
@@ -145,13 +145,13 @@ export function VerificationBreakevenCard({
                 </div>
               ) : (
                 <div data-testid="breakeven-defined-state" className="mt-1">
-                  <div className="break-words font-mono text-[24px] font-bold text-tidal-deep smr-tabular sm:text-[28px]">
+                  <div className="break-words font-sans text-[26px] font-extrabold leading-tight tracking-[-0.025em] text-tidal-deep smr-tabular sm:text-[32px]">
                     {formatCurrencyIdr(breakEvenResult.requiredNetValuePerFindingIdr, {
                       compact: false,
                     })}{" "}
-                    / temuan
+                    <span className="smr-kpi-unit">/ temuan</span>
                   </div>
-                  <p className="mt-1 text-[12px] text-ink-secondary">
+                  <p className="mt-1 text-caption text-ink-secondary">
                     Ambang matematis ilustratif pada {benchmarkRowCount} kombinasi Stage 6G (bukan penawaran tarif survei lokal).
                   </p>
                 </div>

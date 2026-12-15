@@ -389,13 +389,13 @@ export function EvidenceInspector({
       {!compactHeader ? (
         <div className="flex items-start justify-between gap-2 border-b border-ocean/10 pb-3">
           <div className="min-w-0">
-            <span className="text-[12px] font-semibold text-tidal-deep">
+            <h2 className="text-[16px] font-bold tracking-[-0.015em] text-ink">
               Detail Lokasi · Desa {desa}
-            </span>
-            <h2 className="mt-0.5 font-mono text-[15px] font-bold text-ink">
-              {selectedUnitId}
             </h2>
-            <p className="mt-0.5 text-[12px] text-ink-secondary">
+            <div className="mt-0.5 font-mono text-support font-medium text-tidal-deep">
+              {selectedUnitId}
+            </div>
+            <p className="mt-0.5 text-caption text-ink-muted">
               Skala {scale} m ({protocol === "absolute" ? "Protokol Absolut" : "Protokol Relatif"}) ·{" "}
               {formatAreaHa(areaHa, { areaType: "unit" })}
             </p>
@@ -414,10 +414,10 @@ export function EvidenceInspector({
       {activeScenario && scale === 300 ? (
         <div
           data-testid="inspector-scenario-banner"
-          className="rounded-md border border-tidal/35 bg-cloud px-3 py-2.5 text-[12px] leading-snug text-ink"
+          className="rounded-md border border-tidal/35 bg-cloud px-3 py-2.5 text-caption leading-snug text-ink"
         >
-          <div className="font-mono font-bold text-tidal-deep">
-            Skenario Sensitivitas {activeScenario.id} · {MODEL_LABELS_ID[activeModel].label}: {selectedMapLabel.label}
+          <div className="font-sans text-support font-semibold text-tidal-deep">
+            Skenario Sensitivitas <span className="font-mono">{activeScenario.id}</span> · {MODEL_LABELS_ID[activeModel].label}: {selectedMapLabel.label}
           </div>
           <p className="mt-1 text-ink-secondary">
             {selectedCat !== baselineSelectedCat ? (

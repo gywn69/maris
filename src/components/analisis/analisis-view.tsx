@@ -213,18 +213,19 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
       <section className="smr-card-warm p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2 text-[12px] sm:text-support">
-              <span className="inline-flex items-center rounded-full bg-[#ECE4D3] px-3 py-1 font-semibold text-ink">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-support">
+              <span className="smr-eyebrow">
                 756 Unit · 243 Skenario · 3 Skala
               </span>
+              <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">•</span>
               <EvidenceStatus tone="hold" label="Validasi lapangan: belum dilakukan" />
             </div>
-            <h1 className="text-[24px] font-bold leading-tight text-ink sm:text-[32px]">
+            <h1 className="text-page text-ink">
               Analisis Spasial: Perbandingan Model, Sensitivitas &amp; Multiskala
             </h1>
-            <p className="max-w-3xl text-body leading-relaxed text-ink-secondary">
-              Evaluasi konsistensi antarsumber mangrove 2023 (<strong className="text-ink">GMW 2023</strong>,{" "}
-              <strong className="text-ink">CGMD 2023</strong>, dan <strong className="text-ink">SMR</strong>), kepekaan aturan ambang, serta dampak ukuran grid (MAUP). Pengukuran ini menelaah perilaku metode, bukan akurasi lapangan.
+            <p className="max-w-[62ch] text-lead text-ink-secondary">
+              Evaluasi konsistensi antarsumber mangrove 2023 (<span className="font-medium text-ink">GMW 2023</span>,{" "}
+              <span className="font-medium text-ink">CGMD 2023</span>, dan <span className="font-medium text-ink">SMR</span>), kepekaan aturan ambang, serta dampak ukuran grid (MAUP). Pengukuran ini menelaah perilaku metode, bukan akurasi lapangan.
             </p>
           </div>
 
@@ -280,18 +281,18 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
             className="smr-card-warm p-4 sm:p-6"
           >
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-ocean/10 pb-3">
-              <h2 className="text-panel font-bold text-ink">
+              <h2 className="text-panel text-ink">
                 Cakupan Data Cukup Bersama (756 Unit · 6.172,25 ha)
               </h2>
-              <span className="font-mono text-support text-ink-secondary smr-tabular">
+              <span className="font-sans text-support font-normal text-ink-muted smr-tabular">
                 36 fragmen batas berdata belum cukup dipisahkan dari penyebut
               </span>
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
               <div className="border-l-2 border-[#2D806C] pl-3.5">
-                <div className="text-[12px] font-semibold text-ink-secondary">Kesesuaian 3 Model</div>
-                <div className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+                <div className="smr-kpi-label">Kesesuaian 3 Model</div>
+                <div className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
                   {formatNumberId(adequateComparisons756.all_three_agree_adequate_units)} / 756
                 </div>
                 <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-ocean/10">
@@ -300,7 +301,7 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
                     style={{ width: `${adequateAgreementPct}%` }}
                   />
                 </div>
-                <p className="mt-1.5 text-[12px] text-ink-secondary">
+                <p className="mt-1.5 text-caption text-ink-secondary">
                   {formatPercentId(adequateAgreementPct)} unit sama; {formatNumberId(adequateComparisons756.any_model_differs_adequate_units)} berbeda
                 </p>
               </div>
@@ -341,8 +342,8 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
                         : "border-ocean/15 bg-white hover:border-ocean/30"
                     )}
                   >
-                    <div className="text-[12px] font-semibold text-ink-secondary">{pair.label}</div>
-                    <div className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+                    <div className="smr-kpi-label">{pair.label}</div>
+                    <div className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
                       {formatNumberId(pair.stat.changed_units)} / 756
                     </div>
                     <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-ocean/10">
@@ -354,7 +355,7 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
                         }}
                       />
                     </div>
-                    <p className="mt-1.5 text-[12px] text-ink-secondary">
+                    <p className="mt-1.5 text-caption text-ink-secondary">
                       {formatPercentId(pair.stat.changed_unit_pct)} beda ·{" "}
                       {formatAreaHa(pair.stat.changed_area_ha, { areaType: "unit" })}
                     </p>
@@ -363,14 +364,14 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
               })}
 
               <div className="border-l-2 border-[#A94343] pl-3.5">
-                <div className="text-[12px] font-semibold text-ink-secondary">
+                <div className="smr-kpi-label">
                   Gabungan vs Irisan Lahan
                 </div>
-                <div className="mt-1 font-mono text-[22px] font-bold text-[#732424] smr-tabular">
+                <div className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-[#732424] smr-tabular">
                   {formatNumberId(assetReviewUnion.smr_total)} /{" "}
                   {formatNumberId(assetReviewUnion.both_gmw_and_cgmd)}
                 </div>
-                <p className="mt-2 text-[12px] leading-snug text-ink-secondary">
+                <p className="mt-2 text-caption leading-snug text-ink-secondary">
                   {formatNumberId(assetReviewUnion.smr_total)} gabungan SMR ·{" "}
                   {formatNumberId(assetReviewUnion.both_gmw_and_cgmd)} irisan GMW∩CGMD · +
                   {formatNumberId(assetReviewUnion.cgmd_only_not_flagged_by_gmw)} CGMD saja · +
@@ -434,20 +435,20 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
                 {activeChangeRow ? (
                   <div className="flex flex-wrap items-center gap-6 text-support">
                     <div>
-                      <div className="text-[12px] font-semibold text-ink-secondary">
+                      <div className="smr-kpi-label">
                         Unit Berbeda Kategori
                       </div>
-                      <div className="font-mono font-bold text-ink smr-tabular">
+                      <div className="font-sans text-section font-bold text-ink smr-tabular">
                         {formatNumberId(activeChangeRow.changed_units)} /{" "}
                         {formatNumberId(activeChangeRow.denominator_units)} unit (
                         {formatPercentId(activeChangeRow.changed_unit_share * 100)})
                       </div>
                     </div>
                     <div>
-                      <div className="text-[12px] font-semibold text-ink-secondary">
+                      <div className="smr-kpi-label">
                         Luas Unit Terpotong Berbeda
                       </div>
-                      <div className="font-mono font-bold text-ink smr-tabular">
+                      <div className="font-sans text-section font-bold text-ink smr-tabular">
                         {formatNumberId(activeChangeRow.changed_unit_area_ha, {
                           minimumFractionDigits: 2,
                           maximumFractionDigits: 2,
@@ -522,29 +523,29 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
 
               <div className="grid grid-cols-1 gap-4 border-t border-ocean/10 pt-3 sm:grid-cols-3">
                 <div className="border-l-[3px] border-[#A94343] pl-3">
-                  <div className="text-[12px] font-bold text-[#732424]">Irisan Bersama</div>
-                  <div className="font-mono text-panel font-bold text-[#732424] smr-tabular">
+                  <div className="text-caption font-semibold text-[#732424]">Irisan Bersama</div>
+                  <div className="font-sans text-panel font-extrabold tracking-[-0.02em] text-[#732424] smr-tabular">
                     {formatNumberId(assetReviewUnion.both_gmw_and_cgmd)} unit
                   </div>
-                  <p className="mt-0.5 text-[12px] text-ink-secondary">
+                  <p className="mt-0.5 text-caption text-ink-secondary">
                     Ditandai oleh GMW 2023 dan CGMD 2023 sekaligus.
                   </p>
                 </div>
                 <div className="border-l-[3px] border-[#58A68C] pl-3">
-                  <div className="text-[12px] font-bold text-[#195446]">CGMD 2023 Saja</div>
-                  <div className="font-mono text-panel font-bold text-[#195446] smr-tabular">
+                  <div className="text-caption font-semibold text-[#195446]">CGMD 2023 Saja</div>
+                  <div className="font-sans text-panel font-extrabold tracking-[-0.02em] text-[#195446] smr-tabular">
                     {formatNumberId(assetReviewUnion.cgmd_only_not_flagged_by_gmw)} unit
                   </div>
-                  <p className="mt-0.5 text-[12px] text-ink-secondary">
+                  <p className="mt-0.5 text-caption text-ink-secondary">
                     Tidak tertandai pada model tunggal GMW 2023.
                   </p>
                 </div>
                 <div className="border-l-[3px] border-[#3C6E7C] pl-3">
-                  <div className="text-[12px] font-bold text-ink">GMW 2023 Saja</div>
-                  <div className="font-mono text-panel font-bold text-ink smr-tabular">
+                  <div className="text-caption font-semibold text-ink">GMW 2023 Saja</div>
+                  <div className="font-sans text-panel font-extrabold tracking-[-0.02em] text-ink smr-tabular">
                     {formatNumberId(assetReviewUnion.gmw_only_not_flagged_by_cgmd)} unit
                   </div>
-                  <p className="mt-0.5 text-[12px] text-ink-secondary">
+                  <p className="mt-0.5 text-caption text-ink-secondary">
                     Tidak tertandai pada model tunggal CGMD 2023.
                   </p>
                 </div>

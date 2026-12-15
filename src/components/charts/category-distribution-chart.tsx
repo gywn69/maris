@@ -89,9 +89,9 @@ export function CategoryDistributionChart({
     >
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-ocean/10 pb-4">
         <div className="space-y-1">
-          <h2 className="text-panel font-bold text-ink">{title}</h2>
-          <p className="text-support text-ink-secondary">{questionCaption}</p>
-          <p className="font-mono text-support font-medium text-tidal-deep smr-tabular">
+          <h2 className="text-panel text-ink">{title}</h2>
+          <p className="text-ui text-ink-secondary">{questionCaption}</p>
+          <p className="font-sans text-support font-medium text-tidal-deep smr-tabular">
             {MODEL_LABELS_ID[model].label} · {basisDenominatorText}
           </p>
         </div>
@@ -170,11 +170,11 @@ export function CategoryDistributionChart({
                             : "1px solid rgba(16,47,58,0.22)",
                         }}
                       />
-                      <span className="text-body font-semibold text-ink">{humanMeta.label}</span>
+                      <span className="text-body font-medium text-ink">{humanMeta.label}</span>
                     </button>
 
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-support font-semibold text-ink smr-tabular">
+                      <span className="font-sans text-support font-bold text-ink smr-tabular">
                         {primaryMetricLabel}
                       </span>
                       <Link

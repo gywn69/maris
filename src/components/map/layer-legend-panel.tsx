@@ -127,10 +127,10 @@ export function LayerLegendPanel({
       {/* Compact Header */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-[13.5px] font-bold leading-snug text-ink">
+          <h2 className="text-[15px] font-bold leading-snug tracking-[-0.015em] text-ink">
             Lapisan &amp; legenda
           </h2>
-          <p className="text-[11.5px] text-ink-secondary">
+          <p className="text-caption text-ink-muted">
             {loading
               ? `Memuat petak skala ${state.scale} m...`
               : `${formatNumberId(villageUnitCount)} unit · ${formatAreaHa(villageAreaHa)}`}
@@ -239,7 +239,7 @@ export function LayerLegendPanel({
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <CategoryMark category={cat} />
-                  <span className="text-[12px] font-medium leading-tight text-ink">
+                  <span className="text-support font-medium leading-tight text-ink">
                     {mapLabel.label}
                   </span>
                 </span>
@@ -249,7 +249,7 @@ export function LayerLegendPanel({
                     className="smr-v2-skeleton h-3.5 w-8 shrink-0 rounded-xs"
                   />
                 ) : (
-                  <span className="font-mono text-[11.5px] font-semibold text-ink-secondary smr-tabular">
+                  <span className="font-sans text-support font-bold text-ink smr-tabular">
                     {formatNumberId(counts[cat])}
                   </span>
                 )}

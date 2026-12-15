@@ -43,7 +43,7 @@ export function Select({
       <label
         htmlFor={selectId}
         className={cn(
-          "text-support font-semibold text-ink-secondary",
+          "text-support font-medium text-ink-muted",
           hideLabel && "sr-only"
         )}
       >

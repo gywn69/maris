@@ -44,7 +44,7 @@ export function SourceMetadata({
     >
       <Collapsible.Trigger
         type="button"
-        className="flex min-h-[44px] w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-support font-bold text-ink hover:bg-white/80 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
+        className="flex min-h-[44px] w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-ui font-semibold text-ink hover:bg-white/80 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
       >
         <span className="flex items-center gap-2">
           <Database className="h-4 w-4 shrink-0 text-tidal" aria-hidden="true" />
@@ -62,20 +62,20 @@ export function SourceMetadata({
       <Collapsible.Content className="border-t border-ocean/12 px-3.5 py-3 text-support">
         <dl className="space-y-2">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <dt className="text-ink-secondary">Versi paket data</dt>
-            <dd className="font-mono font-medium text-ink">{datasetVersion}</dd>
+            <dt className="text-ink-muted">Versi paket data</dt>
+            <dd className="font-mono text-caption font-medium text-ink">{datasetVersion}</dd>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <dt className="text-ink-secondary">Tanggal pembekuan data</dt>
+            <dt className="text-ink-muted">Tanggal pembekuan data</dt>
             <dd className="font-medium text-ink">{formatIsoDateId(releaseDate)}</dd>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <dt className="text-ink-secondary">CRS luasan otoritatif</dt>
-            <dd className="font-mono font-medium text-ink">{authoritativeCrs}</dd>
+            <dt className="text-ink-muted">CRS luasan otoritatif</dt>
+            <dd className="font-mono text-caption font-medium text-ink">{authoritativeCrs}</dd>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <dt className="text-ink-secondary">Versi aturan skrining</dt>
-            <dd className="font-mono font-medium text-ink">{ruleVersion}</dd>
+            <dt className="text-ink-muted">Versi aturan skrining</dt>
+            <dd className="font-mono text-caption font-medium text-ink">{ruleVersion}</dd>
           </div>
         </dl>
 
@@ -90,7 +90,7 @@ export function SourceMetadata({
 
         <p className="mt-3 rounded-xs bg-cloud px-2.5 py-2 text-support leading-relaxed text-ink-secondary">
           Status validasi independen lapangan, hidrologi, tenurial, laju garis pantai, dan NPV ekonomi lokal berstatus{" "}
-          <strong className="font-mono text-ink">HOLD</strong>. Kategori menunjukkan urutan pemeriksaan, bukan persetujuan intervensi.
+          <span className="font-mono text-caption font-semibold text-ink">HOLD</span>. Kategori menunjukkan urutan pemeriksaan, bukan persetujuan intervensi.
         </p>
       </Collapsible.Content>
     </Collapsible.Root>

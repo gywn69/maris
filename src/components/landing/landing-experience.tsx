@@ -254,24 +254,26 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               data-stage-phase="hero"
               className="space-y-5 lg:w-[44%] xl:w-[41%]"
             >
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center rounded-full bg-[#ECE4D3] px-3 py-1 text-[12px] font-semibold text-ink">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+                <span className="smr-eyebrow">
                   Teluk Pakedai · Kubu Raya, Kalbar
                 </span>
+                <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">•</span>
                 <EvidenceStatus
                   tone="hold"
                   label="Belum diverifikasi secara independen"
                 />
               </div>
 
-              <h1 className="font-sans text-[clamp(2rem,4.5vw,3.6rem)] font-bold leading-[1.06] tracking-[-0.03em] text-ink">
-                Memahami pesisir. Menjaga masa depan.
+              <h1 className="font-sans text-display text-ink">
+                <span>Memahami pesisir.</span>{" "}
+                <span className="block text-tidal-deep">Menjaga masa depan.</span>
               </h1>
 
-              <p className="max-w-xl text-[15.5px] leading-[1.65] text-ink-secondary sm:text-[17px]">
+              <p className="max-w-[54ch] text-lead text-ink-secondary">
                 Spatial Mangrove Reconciliation (SMR) memadukan data mangrove dan peta lahan produktif di{" "}
-                <strong className="font-semibold text-ink">Desa Kuala Karang</strong> dan{" "}
-                <strong className="font-semibold text-ink">Desa Tanjung Bunga</strong> untuk menyusun urutan pemeriksaan lapangan yang transparan, sebelum keputusan intervensi diambil.
+                <strong className="font-medium text-ink">Desa Kuala Karang</strong> dan{" "}
+                <strong className="font-medium text-ink">Desa Tanjung Bunga</strong> untuk menyusun urutan pemeriksaan lapangan yang transparan, sebelum keputusan intervensi diambil.
               </p>
 
               <div className="flex flex-col gap-2.5 pt-1 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center">
@@ -292,32 +294,40 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               {/* 3-stat warm sand bar */}
               <dl className="grid grid-cols-3 gap-2 rounded-2xl border border-ocean/10 bg-[#FFFDF8]/95 p-3.5 shadow-[0_6px_22px_rgba(16,47,58,0.06)] sm:gap-4 sm:p-4">
                 <div>
-                  <dt className="text-[11.5px] font-semibold text-ink-secondary">Wilayah pilot</dt>
-                  <dd className="mt-1 whitespace-nowrap font-mono text-[14px] font-bold text-ink smr-tabular min-[390px]:text-[15.5px] sm:text-[20px]">
-                    2 desa
+                  <dt className="smr-kpi-label">Wilayah pilot</dt>
+                  <dd className="mt-1 whitespace-nowrap font-sans text-[18px] font-extrabold leading-tight tracking-[-0.025em] text-ink smr-tabular min-[390px]:text-[20px] sm:text-[24px]">
+                    2{" "}
+                    <span className="text-[12.5px] font-medium tracking-normal text-ink-muted sm:text-[14px]">
+                      desa
+                    </span>
                   </dd>
                 </div>
                 <div className="border-l border-ocean/10 pl-2.5 sm:pl-4">
-                  <dt className="text-[11.5px] font-semibold text-ink-secondary">Luas kajian</dt>
-                  <dd className="mt-1 whitespace-nowrap font-mono text-[14px] font-bold text-ink smr-tabular min-[390px]:text-[15.5px] sm:text-[20px]">
+                  <dt className="smr-kpi-label">Luas kajian</dt>
+                  <dd className="mt-1 whitespace-nowrap font-sans text-[18px] font-extrabold leading-tight tracking-[-0.025em] text-ink smr-tabular min-[390px]:text-[20px] sm:text-[24px]">
                     {formatNumberId(data.totalAreaHa, {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
                     })}{" "}
-                    ha
+                    <span className="text-[12.5px] font-medium tracking-normal text-ink-muted sm:text-[14px]">
+                      ha
+                    </span>
                   </dd>
                 </div>
                 <div className="border-l border-ocean/10 pl-2.5 sm:pl-4">
-                  <dt className="text-[11.5px] font-semibold text-ink-secondary">Petak analisis</dt>
-                  <dd className="mt-1 whitespace-nowrap font-mono text-[14px] font-bold text-ink smr-tabular min-[390px]:text-[15.5px] sm:text-[20px]">
-                    {formatNumberId(data.totalUnits)} unit
+                  <dt className="smr-kpi-label">Petak analisis</dt>
+                  <dd className="mt-1 whitespace-nowrap font-sans text-[18px] font-extrabold leading-tight tracking-[-0.025em] text-ink smr-tabular min-[390px]:text-[20px] sm:text-[24px]">
+                    {formatNumberId(data.totalUnits)}{" "}
+                    <span className="text-[12.5px] font-medium tracking-normal text-ink-muted sm:text-[14px]">
+                      unit
+                    </span>
                   </dd>
                 </div>
               </dl>
 
               <a
                 href="#permasalahan"
-                className="inline-flex min-h-[44px] items-center gap-2 text-[13.5px] font-semibold text-tidal-deep transition-colors hover:text-ink"
+                className="inline-flex min-h-[44px] items-center gap-2 text-ui font-medium text-tidal-deep transition-colors hover:text-ink"
               >
                 <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Gulir untuk menelusuri alur bukti skrining</span>
@@ -358,37 +368,37 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               data-stage-phase="disagreement"
               className="smr-card-warm space-y-5 p-5 sm:p-7 lg:w-[44%] xl:w-[41%]"
             >
-              <span className="inline-flex items-center rounded-full bg-[image:var(--g-estuary)] px-3.5 py-1 text-[12px] font-semibold text-white">
+              <span className="inline-flex items-center rounded-full bg-[image:var(--g-estuary)] px-3.5 py-1 text-caption font-semibold text-white">
                 Masalahnya
               </span>
 
-              <h2 className="text-page font-bold leading-tight text-ink sm:text-[32px]">
+              <h2 className="text-page text-ink">
                 Satu wilayah. Informasi berbeda.
               </h2>
 
-              <p className="text-body leading-relaxed text-ink-secondary">
+              <p className="text-body text-ink-secondary">
                 Pemilihan sumber peta mangrove dapat mengubah lokasi yang dianggap prioritas. Mengandalkan satu peta saja berisiko melewatkan tumpang tindih lahan warga maupun area yang perlu cek ulang.
               </p>
 
-              <div className="rounded-2xl border border-[#C99A43]/35 bg-[#FCF7EC] p-4">
-                <div className="font-mono text-[28px] font-bold leading-none text-ink smr-tabular sm:text-[32px]">
+              <div className="rounded-2xl border border-[#C99A43]/35 bg-[#FCF7EC] p-4 sm:p-5">
+                <div className="font-sans text-[30px] font-extrabold leading-none tracking-[-0.03em] text-ink smr-tabular sm:text-[38px]">
                   {formatNumberId(data.gmwVsCgmdDiffUnits)} dari 756
                 </div>
-                <p className="mt-2 text-body font-medium leading-snug text-ink">
+                <p className="mt-2 text-body font-normal leading-snug text-ink">
                   unit berdata cukup ({formatPercentId(data.gmwVsCgmdDiffPct)} unit ·{" "}
-                  <span className="font-mono">
+                  <span className="font-mono text-support font-medium text-ink">
                     {formatAreaHa(data.gmwVsCgmdDiffAreaHa, { areaType: "unit" })}
                   </span>
                   ) berbeda kategori antara Model GMW 2023 dan Model CGMD 2023.
                 </p>
-                <p className="mt-1.5 text-[12.5px] leading-snug text-[#5C400D]">
+                <p className="mt-1.5 text-support leading-snug text-[#5C400D]">
                   Keduanya memakai dukungan temporal bersama <strong>GMW 2025</strong>; perbedaan antarmodel bukan bukti kerusakan atau akurasi lapangan.
                 </p>
               </div>
 
               {/* Direct Stage Layer Switcher */}
               <div className="space-y-2">
-                <div className="text-[12.5px] font-semibold text-ink-secondary">
+                <div className="text-support font-medium text-ink-muted">
                   Sorot lapisan di peta:
                 </div>
                 <div
@@ -409,10 +419,10 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                           setActivePhase("disagreement");
                         }}
                         className={cn(
-                          "min-h-[44px] cursor-pointer rounded-full border px-3 py-1.5 text-center text-[12px] font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                          "min-h-[44px] cursor-pointer rounded-full border px-3 py-1.5 text-center text-caption transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
                           active
-                            ? "border-ocean bg-[image:var(--g-estuary)] text-white shadow-xs"
-                            : "border-ocean/15 bg-[#F7F3EA] text-ink hover:border-tidal/45"
+                            ? "border-ocean bg-[image:var(--g-estuary)] font-semibold text-white shadow-xs"
+                            : "border-ocean/15 bg-[#F7F3EA] font-medium text-ink hover:border-tidal/45"
                         )}
                       >
                         {opt.label}
@@ -442,13 +452,13 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
           >
             <div className="space-y-5 lg:w-[44%] xl:w-[41%]">
               <div className="smr-card-warm space-y-2.5 p-5 sm:p-6">
-                <span className="inline-flex items-center rounded-full bg-[#ECE4D3] px-3 py-1 text-[12px] font-semibold text-ink">
+                <span className="smr-eyebrow">
                   Cara kerja
                 </span>
-                <h2 className="text-page font-bold leading-tight text-ink sm:text-[32px]">
+                <h2 className="text-page text-ink">
                   Mempertemukan berbagai bukti.
                 </h2>
-                <p className="text-body leading-relaxed text-ink-secondary">
+                <p className="text-body text-ink-secondary">
                   SMR menyusun bukti secara bertahap pada setiap petak 300 m sebelum menyarankan urutan pemeriksaan lapangan. Gulir atau pilih langkah untuk melihat lapisan bukti di peta.
                 </p>
 
@@ -471,7 +481,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                           setActivePhase(step.phase);
                         }}
                         className={cn(
-                          "min-h-[44px] cursor-pointer rounded-full border font-mono text-[12px] font-bold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                          "min-h-[44px] cursor-pointer rounded-full border font-mono text-caption font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
                           active
                             ? "border-ocean bg-[image:var(--g-estuary)] text-white shadow-xs"
                             : "border-ocean/15 bg-[#F7F3EA] text-ink"
@@ -487,16 +497,16 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               {/* Mobile active card preview */}
               <div className="smr-card-warm space-y-2.5 p-4 lg:hidden">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-[image:var(--g-estuary)] px-2.5 py-0.5 font-mono text-[11.5px] font-bold text-white">
+                  <span className="rounded-full bg-[image:var(--g-estuary)] px-2.5 py-0.5 font-mono text-caption font-semibold text-white">
                     Langkah {activeStep.num}
                   </span>
-                  <span className="text-[12px] font-semibold text-ink-secondary">
+                  <span className="text-caption font-medium text-ink-muted">
                     {activeCaraKerjaIdx + 1} dari 5
                   </span>
                 </div>
-                <h3 className="text-panel font-bold text-ink">{activeStep.title}</h3>
-                <p className="text-body leading-relaxed text-ink-secondary">{activeStep.summary}</p>
-                <p className="rounded-xl bg-[#F3EDE0] px-3 py-2 text-[12.5px] text-ink-secondary">
+                <h3 className="text-panel text-ink">{activeStep.title}</h3>
+                <p className="text-body text-ink-secondary">{activeStep.summary}</p>
+                <p className="rounded-xl bg-[#F3EDE0] px-3 py-2 text-support text-ink-secondary">
                   <strong className="font-semibold text-ink">Batasan:</strong> {activeStep.caveat}
                 </p>
                 <div className="grid grid-cols-2 gap-2 pt-1">
@@ -557,7 +567,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                       <div className="flex items-center gap-3">
                         <span
                           className={cn(
-                            "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-[12px] font-bold",
+                            "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-caption font-semibold",
                             isActive
                               ? "bg-[image:var(--g-estuary)] text-white"
                               : "bg-[#ECE4D3] text-ink"
@@ -565,9 +575,9 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                         >
                           {step.num}
                         </span>
-                        <h3 className="text-panel font-bold text-ink">{step.title}</h3>
+                        <h3 className="text-panel text-ink">{step.title}</h3>
                       </div>
-                      <p className="mt-3 text-body leading-relaxed text-ink-secondary">
+                      <p className="mt-3 text-body text-ink-secondary">
                         {step.summary}
                       </p>
                       <p className="mt-3 rounded-xl bg-[#F3EDE0]/80 px-3.5 py-2 text-support text-ink-secondary">
@@ -598,28 +608,28 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
       >
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-start gap-8 px-3.5 sm:gap-10 sm:px-6 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-6">
-            <span className="inline-flex items-center rounded-full bg-[#ECE4D3] px-3.5 py-1 text-[12px] font-semibold text-ink">
+            <span className="smr-eyebrow">
               Temuan utama
             </span>
-            <h2 className="text-page font-bold leading-tight text-ink sm:text-[36px]">
+            <h2 className="text-page text-ink">
               Dari data menjadi prioritas pemeriksaan.
             </h2>
 
             <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2 border-b border-ocean/10 pb-4">
               <div>
-                <span className="font-mono text-[30px] font-bold text-ink smr-tabular">
+                <span className="font-sans text-[30px] font-extrabold tracking-[-0.03em] text-ink smr-tabular sm:text-[36px]">
                   {formatNumberId(data.totalUnits)}
                 </span>{" "}
-                <span className="text-body font-medium text-ink-secondary">unit spasial (300 m)</span>
+                <span className="text-ui font-medium text-ink-muted">unit spasial (300 m)</span>
               </div>
               <div>
-                <span className="font-mono text-[30px] font-bold text-ink smr-tabular">
+                <span className="font-sans text-[30px] font-extrabold tracking-[-0.03em] text-ink smr-tabular sm:text-[36px]">
                   {formatNumberId(data.totalAreaHa, {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
                   })}
                 </span>{" "}
-                <span className="text-body font-medium text-ink-secondary">
+                <span className="text-ui font-medium text-ink-muted">
                   ha (EPSG:32749)
                 </span>
               </div>
@@ -648,8 +658,8 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
 
                 return (
                   <div key={row.category} className="space-y-1.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-body">
-                      <span className="inline-flex items-center gap-2 font-semibold text-ink">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-ui">
+                      <span className="inline-flex items-center gap-2 font-medium text-ink">
                         <span
                           aria-hidden="true"
                           className="h-3 w-3 shrink-0 rounded-[4px]"
@@ -662,7 +672,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                         />
                         <span>{humanLabel}</span>
                       </span>
-                      <span className="font-mono text-support font-bold text-ink smr-tabular">
+                      <span className="font-sans text-support font-bold text-ink smr-tabular">
                         {valueDisplay}
                       </span>
                     </div>
@@ -710,8 +720,8 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
           <div className="lg:col-span-6">
             <div className="smr-card-warm p-5 sm:p-6">
               <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-ocean/10 pb-3">
-                <span className="text-section font-bold text-ink">Hasil Skrining SMR (300 m)</span>
-                <span className="font-mono text-[12px] text-ink-secondary smr-tabular">
+                <span className="text-section font-semibold text-ink">Hasil Skrining SMR (300 m)</span>
+                <span className="font-sans text-caption font-medium text-ink-muted smr-tabular">
                   {formatNumberId(data.totalUnits)} unit ·{" "}
                   {formatNumberId(data.totalAreaHa, {
                     minimumFractionDigits: 2,
@@ -732,7 +742,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ocean/10 pt-3.5">
                 <div>
-                  <span className="font-mono text-panel font-bold text-[#732424]">
+                  <span className="font-sans text-panel font-extrabold tracking-[-0.02em] text-[#732424]">
                     28 unit aset
                   </span>
                   <p className="text-support text-ink-secondary">
@@ -764,10 +774,10 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
           {/* 4 Tactile Role Cards */}
           <div>
             <div className="max-w-xl space-y-2">
-              <span className="inline-flex items-center rounded-full bg-[#ECE4D3] px-3 py-1 text-[12px] font-semibold text-ink">
+              <span className="smr-eyebrow">
                 Mulai sesuai kebutuhan
               </span>
-              <h2 className="text-page font-bold leading-tight text-ink sm:text-[32px]">
+              <h2 className="text-page text-ink">
                 Pilih jalur pembacaan yang sesuai.
               </h2>
             </div>
@@ -785,12 +795,12 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                       <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#ECE4D3] text-tidal-deep transition-colors group-hover:bg-[image:var(--g-estuary)] group-hover:text-white">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </span>
-                      <h3 className="text-[17px] font-bold text-ink">{card.title}</h3>
-                      <p className="text-support leading-relaxed text-ink-secondary">
+                      <h3 className="text-[17.5px] font-bold tracking-[-0.015em] text-ink">{card.title}</h3>
+                      <p className="text-ui leading-relaxed text-ink-secondary">
                         {card.desc}
                       </p>
                     </div>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-tidal-deep group-hover:underline">
+                    <span className="mt-4 inline-flex items-center gap-1.5 text-support font-semibold text-tidal-deep group-hover:underline">
                       <span>{card.cta}</span>
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
@@ -803,13 +813,13 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
           {/* 5 Accessible Collapsible FAQ Cards */}
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
             <div className="space-y-2.5 lg:col-span-4">
-              <span className="inline-flex items-center rounded-full bg-[image:var(--g-estuary)] px-3 py-1 text-[12px] font-semibold text-white">
+              <span className="smr-eyebrow">
                 Tanya jawab
               </span>
-              <h2 className="text-page font-bold leading-tight text-ink sm:text-[32px]">
+              <h2 className="text-page text-ink">
                 Pertanyaan yang paling sering muncul.
               </h2>
-              <p className="text-body leading-relaxed text-ink-secondary">
+              <p className="text-body text-ink-secondary">
                 Penjelasan singkat untuk menjaga batas tafsir data sebelum survei lapangan dilakukan.
               </p>
             </div>
@@ -821,14 +831,14 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                   open={idx === 0}
                   className="smr-card-warm group px-5 py-4"
                 >
-                  <summary className="flex min-h-[36px] cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-bold text-ink">
+                  <summary className="flex min-h-[36px] cursor-pointer list-none items-center justify-between gap-3 text-section font-semibold text-ink">
                     <span>{item.q}</span>
                     <ChevronDown
                       className="h-4 w-4 shrink-0 text-ink-secondary transition-transform group-open:rotate-180"
                       aria-hidden="true"
                     />
                   </summary>
-                  <p className="mt-2.5 border-t border-ocean/10 pt-2.5 text-body leading-relaxed text-ink-secondary">
+                  <p className="mt-2.5 border-t border-ocean/10 pt-2.5 text-body text-ink-secondary">
                     {item.a}
                   </p>
                 </details>
@@ -855,38 +865,38 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
 
           <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
             <div className="space-y-6 lg:col-span-7">
-              <span className="inline-flex items-center rounded-full bg-white/12 px-3.5 py-1 text-[12px] font-semibold text-[#D5E6E0]">
+              <span className="inline-flex items-center rounded-full bg-white/12 px-3.5 py-1 text-caption font-medium text-[#D5E6E0]">
                 Nilai dan manfaat
               </span>
-              <h2 className="text-page font-bold leading-tight text-white sm:text-[38px]">
+              <h2 className="font-sans text-[28px] font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-[40px]">
                 Menjaga ekosistem. Memahami penghidupan.
               </h2>
-              <p className="max-w-2xl text-section leading-relaxed text-[#E3EFEA]">
+              <p className="max-w-2xl text-lead text-[#E3EFEA]">
                 Skrining berbasis bukti membantu berbagai pihak menyepakati titik mulai pemeriksaan lapangan sebelum keputusan tata ruang atau intervensi fisik diambil.
               </p>
 
               <div className="grid grid-cols-1 gap-x-8 gap-y-5 border-y border-white/15 py-6 sm:grid-cols-2">
                 <div>
-                  <h3 className="text-body font-bold text-white">Pemahaman Masyarakat</h3>
-                  <p className="mt-1 text-support leading-relaxed text-[#CFE3DC]">
+                  <h3 className="text-section font-bold text-white">Pemahaman Masyarakat</h3>
+                  <p className="mt-1 text-ui leading-relaxed text-[#CFE3DC]">
                     Menjelaskan posisi potensi tumpang tindih lahan produktif secara terbuka tanpa label risiko sepihak.
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-body font-bold text-white">Perencanaan Verifikasi</h3>
-                  <p className="mt-1 text-support leading-relaxed text-[#CFE3DC]">
+                  <h3 className="text-section font-bold text-white">Perencanaan Verifikasi</h3>
+                  <p className="mt-1 text-ui leading-relaxed text-[#CFE3DC]">
                     Memfokuskan survei awal pada 28 unit prioritas aset dan bukti citra bertanggal sebelum penilaian lanjutan.
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-body font-bold text-white">Koordinasi Pemangku Kepentingan</h3>
-                  <p className="mt-1 text-support leading-relaxed text-[#CFE3DC]">
+                  <h3 className="text-section font-bold text-white">Koordinasi Pemangku Kepentingan</h3>
+                  <p className="mt-1 text-ui leading-relaxed text-[#CFE3DC]">
                     Menyediakan rujukan spasial bersama bagi pengelola pesisir, peneliti, dan pendamping lokal.
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-body font-bold text-white">Dukungan Keputusan Pemerintah</h3>
-                  <p className="mt-1 text-support leading-relaxed text-[#CFE3DC]">
+                  <h3 className="text-section font-bold text-white">Dukungan Keputusan Pemerintah</h3>
+                  <p className="mt-1 text-ui leading-relaxed text-[#CFE3DC]">
                     Menjaga kehati-hatian perencanaan dengan memisahkan skrining awal dari persetujuan intervensi.
                   </p>
                 </div>
@@ -895,14 +905,14 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               <div className="flex flex-col gap-2.5 pt-1 min-[440px]:flex-row min-[440px]:flex-wrap min-[440px]:items-center">
                 <Link
                   href="/peta"
-                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-body font-bold text-[#102F3A] shadow-glass-md transition-colors hover:bg-[#E8F2EE] focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white min-[440px]:w-auto"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-ui font-semibold text-[#102F3A] shadow-glass-md transition-colors hover:bg-[#E8F2EE] focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white min-[440px]:w-auto"
                 >
                   <span>Jelajahi peta</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/peta?tour=1"
-                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-white/35 bg-white/10 px-6 py-3 text-body font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white min-[440px]:w-auto"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-white/35 bg-white/10 px-6 py-3 text-ui font-medium text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white min-[440px]:w-auto"
                 >
                   <Compass className="h-4 w-4" aria-hidden="true" />
                   <span>Ikuti panduan interaktif</span>
@@ -914,7 +924,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                   Belum ada intervensi yang disetujui, dilaksanakan, atau terbukti efektif (792/792 unit{" "}
                   <span className="font-mono text-white">NOT_AUTHORIZED</span>). Tidak ada klaim manfaat ekonomi maupun kerugian yang dihindari pada ringkasan ini.
                 </p>
-                <p className="font-mono text-[12px] text-[#B7D5CB]/90">
+                <p className="font-mono text-caption text-[#B7D5CB]/90">
                   Paket data {data.datasetVersion} ({formatIsoDateId(data.releaseDate)}) · Sentinel-2 2026 10 m · GMW/CGMD 2023 · BIG/RBI
                 </p>
               </div>

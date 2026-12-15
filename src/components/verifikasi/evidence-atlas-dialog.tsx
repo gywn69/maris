@@ -67,7 +67,7 @@ export function EvidenceAtlasDialog({
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 <span>Lembar Sebelumnya</span>
               </Button>
-              <span className="font-mono text-support font-bold text-ink smr-tabular">
+              <span className="font-mono text-support font-semibold text-ink smr-tabular">
                 Lembar {activePage} / {totalPages}
               </span>
               <Button
@@ -146,7 +146,7 @@ export function EvidenceAtlasDialog({
                         : "border-ocean/15 bg-white hover:border-ocean/30"
                     )}
                   >
-                    <span className="font-mono text-support font-bold text-ink">
+                    <span className="font-mono text-support font-semibold text-ink">
                       {rec.review_id} · {rec.unit_id}
                     </span>
                     <span className="text-[12px] text-ink-secondary">

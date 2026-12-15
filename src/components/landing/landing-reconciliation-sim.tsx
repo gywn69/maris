@@ -147,13 +147,13 @@ export function LandingReconciliationSim() {
     >
       <div className="mx-auto max-w-[1440px] px-3.5 sm:px-6">
         <div className="max-w-2xl space-y-2.5">
-          <span className="inline-flex items-center rounded-full bg-[image:var(--g-estuary)] px-3.5 py-1 text-[12.5px] font-semibold text-white">
+          <span className="smr-eyebrow">
             Simulasi singkat
           </span>
-          <h2 className="text-page font-bold leading-tight text-ink sm:text-[36px]">
+          <h2 className="text-page text-ink">
             Lihat bagaimana setiap bukti mengubah urutan periksa.
           </h2>
-          <p className="text-body leading-relaxed text-ink-secondary">
+          <p className="text-body text-ink-secondary">
             Pilih satu lokasi nyata di Teluk Pakedai, lalu nyalakan atau matikan lapisan bukti untuk melihat mengapa skrining gabungan SMR berbeda dari satu peta saja.
           </p>
         </div>
@@ -163,11 +163,12 @@ export function LandingReconciliationSim() {
           <div className="smr-card-warm p-4 sm:p-6 lg:col-span-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ocean/10 pb-3.5">
               <div>
-                <div className="text-[12px] font-semibold text-tidal-deep">
+                <div className="text-caption font-medium text-ink-muted">
                   1. Pilih petak contoh (skala 300 m)
                 </div>
-                <div className="font-mono text-[13px] font-bold text-ink">
-                  {preset.id} · {preset.areaLabel}
+                <div className="mt-0.5 text-support font-semibold text-ink">
+                  <span className="font-mono text-ink">{preset.id}</span> ·{" "}
+                  <span className="font-sans text-ink-secondary">{preset.areaLabel}</span>
                 </div>
               </div>
               <Button
@@ -207,10 +208,10 @@ export function LandingReconciliationSim() {
                         : "border-ocean/12 bg-[#F7F3EA] text-ink hover:border-tidal/40"
                     )}
                   >
-                    <span className="font-mono text-[11px] font-bold opacity-85">
+                    <span className="font-sans text-caption font-medium opacity-80">
                       {item.desa}
                     </span>
-                    <span className="mt-0.5 text-[12px] font-semibold leading-tight">
+                    <span className="mt-0.5 text-support font-semibold leading-snug">
                       {item.shortTitle.replace(`${item.desa} · `, "")}
                     </span>
                   </button>
@@ -220,12 +221,12 @@ export function LandingReconciliationSim() {
 
             {/* 3 Evidence Toggle Switches */}
             <div className="mt-5 space-y-2.5">
-              <div className="flex items-center justify-between text-[12.5px] font-semibold text-ink-secondary">
+              <div className="flex items-center justify-between text-support font-medium text-ink-muted">
                 <span>2. Nyalakan lapisan bukti di petak ini</span>
                 <button
                   type="button"
                   onClick={() => setLayersEnabled({ gmw: true, cgmd: true, assets: true })}
-                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold text-tidal-deep hover:bg-ocean/5"
+                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full px-2.5 text-caption font-semibold text-tidal-deep hover:bg-ocean/5"
                 >
                   <RotateCcw className="h-3 w-3" aria-hidden="true" />
                   <span>Semua aktif</span>
@@ -276,14 +277,14 @@ export function LandingReconciliationSim() {
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="rounded-full bg-[#ECE4D3] px-2 py-0.5 font-mono text-[10.5px] font-bold text-ink">
+                        <span className="rounded-full bg-[#ECE4D3] px-2.5 py-0.5 font-sans text-caption font-semibold text-ink">
                           {layer.num}
                         </span>
-                        <span className="text-[13.5px] font-bold text-ink">
+                        <span className="text-ui font-semibold text-ink">
                           {layer.title}
                         </span>
                       </div>
-                      <p className="mt-1 text-[12.5px] leading-snug text-ink-secondary">
+                      <p className="mt-1 text-support font-normal leading-snug text-ink-secondary">
                         {layer.desc}
                       </p>
                     </div>
@@ -307,7 +308,7 @@ export function LandingReconciliationSim() {
           {/* Right: Animated Live Screening Decision Board */}
           <div className="smr-card-warm p-5 sm:p-6 lg:col-span-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ocean/10 pb-3.5">
-              <span className="text-[12.5px] font-bold text-ink-secondary">
+              <span className="text-support font-medium text-ink-muted">
                 Hasil Urutan Pemeriksaan pada Petak Ini
               </span>
               <EvidenceStatus
@@ -340,20 +341,20 @@ export function LandingReconciliationSim() {
                     }}
                   />
                   <span
-                    className="text-[19px] font-bold leading-tight sm:text-[21px]"
+                    className="font-sans text-[21px] font-extrabold leading-tight tracking-[-0.02em] sm:text-[24px]"
                     style={{ color: outcomeMeta.inkHex }}
                   >
                     {outcomeHuman.label}
                   </span>
                 </div>
-                <span className="font-mono text-[12px] font-semibold text-ink-secondary">
+                <span className="font-mono text-caption font-medium text-ink-muted">
                   {layersEnabled.gmw && layersEnabled.cgmd && layersEnabled.assets
                     ? "Semua 3 bukti aktif"
                     : "Simulasi parsial"}
                 </span>
               </div>
 
-              <p className="mt-2.5 text-body leading-relaxed text-ink">
+              <p className="mt-2.5 text-body text-ink-secondary">
                 {layersEnabled.gmw && layersEnabled.cgmd && layersEnabled.assets
                   ? preset.plainReason
                   : !layersEnabled.assets && preset.hasAssets
@@ -361,13 +362,13 @@ export function LandingReconciliationSim() {
                     : "Dengan hanya sebagian lapisan aktif, perbedaan antarmodel tidak terbaca utuh sehingga ketidakpastian belum terlihat lengkap."}
               </p>
 
-              <div className="mt-3.5 rounded-xl bg-white/80 px-3.5 py-2.5 text-[13px] text-ink">
-                <strong className="font-bold">Langkah lapangan berikutnya:</strong>{" "}
+              <div className="mt-3.5 rounded-xl bg-white/80 px-3.5 py-2.5 text-support text-ink-secondary">
+                <strong className="font-semibold text-ink">Langkah lapangan berikutnya:</strong>{" "}
                 {preset.fieldAction}
               </div>
             </motion.div>
 
-            <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#C99A43]/40 bg-[#FCF7EC] px-4 py-3 text-[12.5px] leading-snug text-[#5C400D]">
+            <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#C99A43]/40 bg-[#FCF7EC] px-4 py-3 text-support leading-snug text-[#5C400D]">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#8F6414]" aria-hidden="true" />
               <p>
                 Simulasi ini menampilkan catatan riil dari paket data kajian. Kategori skrining membantu urutan cek lapangan dan <strong>bukan</strong> izin perubahan fungsi lahan.
@@ -375,9 +376,9 @@ export function LandingReconciliationSim() {
             </div>
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <div className="text-[12.5px] text-ink-secondary">
-                Desa <strong className="text-ink">{preset.desa}</strong> · ID{" "}
-                <span className="font-mono text-ink">{preset.id}</span>
+              <div className="text-support text-ink-muted">
+                Desa <strong className="font-semibold text-ink">{preset.desa}</strong> · ID{" "}
+                <span className="font-mono font-medium text-ink">{preset.id}</span>
               </div>
               <Button variant="primary" size="md" asChild className="w-full sm:w-auto">
                 <Link href={`/peta?unit=${preset.id}&assets=1`}>

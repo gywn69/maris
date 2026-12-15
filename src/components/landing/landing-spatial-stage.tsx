@@ -768,16 +768,16 @@ export function LandingSpatialStage({
       {/* CALDERA-style Dark Estuary HUD Pill */}
       <div className="pointer-events-auto absolute bottom-3 right-3 z-10 max-w-[calc(100%-1.5rem)] rounded-2xl border border-white/15 bg-[image:var(--g-estuary)] px-3.5 py-2.5 text-white shadow-[0_12px_32px_rgba(13,43,53,0.36)] sm:bottom-5 sm:right-6 sm:px-4 sm:py-3">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[11px] font-semibold text-[#B7D5CB]">{hud.badge}</span>
-          <span className="font-mono text-[11px] font-medium text-[#E3C08D] smr-tabular">
+          <span className="text-caption font-medium text-[#B7D5CB]">{hud.badge}</span>
+          <span className="font-mono text-caption font-medium text-[#E3C08D] smr-tabular">
             {hud.metric}
           </span>
         </div>
-        <div className="mt-0.5 text-[13px] font-bold leading-snug text-white sm:text-[14px]">
+        <div className="mt-0.5 text-[14.5px] font-bold leading-snug tracking-[-0.01em] text-white sm:text-[15px]">
           {hud.title}
         </div>
         {hud.dots && hud.dots.length > 0 ? (
-          <div className="mt-1.5 hidden flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#DCEAE5] sm:flex">
+          <div className="mt-1.5 hidden flex-wrap items-center gap-x-3 gap-y-1 text-caption font-normal text-[#DCEAE5] sm:flex">
             {hud.dots.map((d) => (
               <span key={d.label} className="inline-flex items-center gap-1.5">
                 <span

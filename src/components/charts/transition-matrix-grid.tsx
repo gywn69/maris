@@ -299,15 +299,15 @@ export function TransitionMatrixGrid({
         {selectedCell ? (
           <div className="mt-2.5 grid grid-cols-1 gap-3 border-t border-ocean/10 pt-2.5 sm:grid-cols-3">
             <div>
-              <div className="text-ink-secondary">Jumlah Unit</div>
-              <div className="font-mono font-bold text-ink smr-tabular">
+              <div className="smr-kpi-label">Jumlah Unit</div>
+              <div className="font-sans text-section font-bold text-ink smr-tabular">
                 {formatNumberId(selectedCell.units)} / {formatNumberId(denominatorUnits)} unit (
                 {formatPercentId((selectedCell.units / Math.max(1, denominatorUnits)) * 100)})
               </div>
             </div>
             <div>
-              <div className="text-ink-secondary">Luas Unit Terpotong</div>
-              <div className="font-mono font-bold text-ink smr-tabular">
+              <div className="smr-kpi-label">Luas Unit Terpotong</div>
+              <div className="font-sans text-section font-bold text-ink smr-tabular">
                 {formatAreaHa(selectedCell.unit_area_ha, { areaType: "unit" })} (
                 {formatPercentId(
                   (selectedCell.unit_area_ha / Math.max(0.01, denominatorAreaHa)) * 100
@@ -316,7 +316,7 @@ export function TransitionMatrixGrid({
               </div>
             </div>
             <div>
-              <div className="text-ink-secondary">Catatan Metode</div>
+              <div className="smr-kpi-label">Catatan Metode</div>
               <div className="text-ink">
                 {selectedPair.from === selectedPair.to
                   ? "Kesepakatan model belum memvalidasi kondisi ekologi lapangan."

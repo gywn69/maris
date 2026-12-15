@@ -496,16 +496,17 @@ export function VerifikasiView({
       <section className="smr-card-warm px-4 py-3.5 sm:px-5 sm:py-4">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="min-w-0 space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2 text-[12px]">
-              <span className="inline-flex items-center rounded-full bg-[#ECE4D3] px-3 py-1 font-semibold text-ink">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-support">
+              <span className="smr-eyebrow">
                 Verifikasi Lapangan · Dua Desa Pilot
               </span>
+              <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">•</span>
               <EvidenceStatus
                 tone="pending"
                 label="Belum diverifikasi secara independen (0/792 disetujui)"
               />
             </div>
-            <h1 className="text-[21px] font-bold leading-tight text-ink sm:text-[24px]">
+            <h1 className="font-sans text-[24px] font-extrabold leading-[1.12] tracking-[-0.028em] text-ink sm:text-[30px]">
               Ruang Investigasi Bukti &amp; Register Verifikasi
             </h1>
           </div>
@@ -521,14 +522,14 @@ export function VerifikasiView({
         </div>
 
         {/* Compact Single-Row Scope Separation Strip (28 baseline / 44 visual / 11 atlas / 0 authorized) */}
-        <dl className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-ocean/10 pt-2 lg:grid-cols-4">
+        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-ocean/10 pt-3 lg:grid-cols-4">
           <div className="border-l-2 border-[#A94343] pl-2.5">
-            <dt className="text-[11px] font-semibold text-ink-secondary">
+            <dt className="text-caption font-medium text-ink-muted">
               Prioritas Lahan Baseline
             </dt>
-            <dd className="font-mono text-[16px] font-bold text-[#732424] smr-tabular">
+            <dd className="mt-0.5 font-sans text-[18px] font-extrabold tracking-[-0.02em] text-[#732424] smr-tabular sm:text-[20px]">
               {formatNumberId(register.counts.baseline_asset_review_total)} unit{" "}
-              <span className="font-sans text-[11px] font-normal text-ink-secondary">
+              <span className="text-caption font-normal tracking-normal text-ink-secondary">
                 ({formatNumberId(register.counts.baseline_p1_asset_disagreement)} P1 +{" "}
                 {formatNumberId(register.counts.baseline_p1b_asset_consensus)} P1B)
               </span>
@@ -536,12 +537,12 @@ export function VerifikasiView({
           </div>
 
           <div className="border-l-2 border-tidal pl-2.5">
-            <dt className="text-[11px] font-semibold text-ink-secondary">
+            <dt className="text-caption font-medium text-ink-muted">
               Audit Visual Deskriptif
             </dt>
-            <dd className="font-mono text-[16px] font-bold text-ink smr-tabular">
+            <dd className="mt-0.5 font-sans text-[18px] font-extrabold tracking-[-0.02em] text-ink smr-tabular sm:text-[20px]">
               {formatNumberId(register.counts.visual_crosscheck_total)} rekaman{" "}
-              <span className="font-sans text-[11px] font-normal text-ink-secondary">
+              <span className="text-caption font-normal tracking-normal text-ink-secondary">
                 ({formatNumberId(register.counts.visual_crosscheck_p1_all_mapped_disagreement)} P1 +{" "}
                 {formatNumberId(register.counts.visual_crosscheck_descriptive_comparators)} pembanding)
               </span>
@@ -549,24 +550,24 @@ export function VerifikasiView({
           </div>
 
           <div className="border-l-2 border-ocean/30 pl-2.5">
-            <dt className="text-[11px] font-semibold text-ink-secondary">
+            <dt className="text-caption font-medium text-ink-muted">
               Lembar Atlas Komposit Asli
             </dt>
-            <dd className="font-mono text-[16px] font-bold text-ink smr-tabular">
+            <dd className="mt-0.5 font-sans text-[18px] font-extrabold tracking-[-0.02em] text-ink smr-tabular sm:text-[20px]">
               {formatNumberId(register.counts.atlas_pages)} lembar{" "}
-              <span className="font-sans text-[11px] font-normal text-ink-secondary">
+              <span className="text-caption font-normal tracking-normal text-ink-secondary">
                 (4 unit/lembar · 2025 &amp; 2026)
               </span>
             </dd>
           </div>
 
           <div className="border-l-2 border-[#C99A43] pl-2.5">
-            <dt className="text-[11px] font-semibold text-ink-secondary">
+            <dt className="text-caption font-medium text-ink-muted">
               Status Otorisasi &amp; Validasi
             </dt>
-            <dd className="font-mono text-[16px] font-bold text-ink smr-tabular">
+            <dd className="mt-0.5 font-sans text-[18px] font-extrabold tracking-[-0.02em] text-ink smr-tabular sm:text-[20px]">
               0 / 792 unit{" "}
-              <span className="font-sans text-[11px] font-normal text-ink-secondary">
+              <span className="text-caption font-normal tracking-normal text-ink-secondary">
                 (<span className="font-mono">PENDING</span> ·{" "}
                 <span className="font-mono">NOT_AUTHORIZED</span>)
               </span>
@@ -838,11 +839,11 @@ export function VerifikasiView({
                                   type="button"
                                   onClick={() => setSelectedUnitId(row.unit_id)}
                                   aria-pressed={isSelected}
-                                  className="min-h-[34px] text-left font-mono text-support font-bold text-tidal-deep underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
+                                  className="min-h-[34px] text-left font-mono text-support font-semibold text-tidal-deep underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
                                 >
                                   {row.unit_id}
                                 </button>
-                                <div className="font-mono text-[11px] text-ink-muted">
+                                <div className="font-mono text-caption text-ink-muted">
                                   {row.review_id} · {formatNumberId(row.area_ha, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ha
                                 </div>
                               </td>
@@ -898,7 +899,7 @@ export function VerifikasiView({
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <div className="font-mono text-body font-bold text-ink">
+                              <div className="font-mono text-body font-semibold text-ink">
                                 {row.unit_id}
                               </div>
                               <div className="text-[12px] text-ink-secondary">
@@ -1115,7 +1116,7 @@ export function VerifikasiView({
                                 isSelected ? "bg-[#EEF7F4]" : "hover:bg-cloud/70"
                               )}
                             >
-                              <td className="px-3 py-2.5 font-mono text-support font-bold text-ink">
+                              <td className="px-3 py-2.5 font-mono text-support font-semibold text-ink">
                                 {row.review_id}
                               </td>
                               <td className="px-3 py-2.5">
@@ -1123,7 +1124,7 @@ export function VerifikasiView({
                                   type="button"
                                   onClick={() => setSelectedUnitId(row.unit_id)}
                                   aria-pressed={isSelected}
-                                  className="min-h-[34px] text-left font-mono text-support font-bold text-tidal-deep underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
+                                  className="min-h-[34px] text-left font-mono text-support font-semibold text-tidal-deep underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
                                 >
                                   {row.unit_id}
                                 </button>
@@ -1198,7 +1199,7 @@ export function VerifikasiView({
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <div className="font-mono text-body font-bold text-ink">
+                              <div className="font-mono text-body font-semibold text-ink">
                                 {row.review_id} · {row.unit_id}
                               </div>
                               <div className="text-[12px] text-ink-secondary">
@@ -1279,7 +1280,7 @@ export function VerifikasiView({
               </div>
 
               <div>
-                <h2 className="font-mono text-panel font-bold text-ink">{selectedUnitId}</h2>
+                <h2 className="font-mono text-panel font-semibold text-ink">{selectedUnitId}</h2>
                 <p className="mt-1 text-support text-ink-secondary">
                   Desa <strong className="text-ink">{selectedDesa}</strong> · Kategori SMR:{" "}
                   <strong className="text-ink">{MAP_CATEGORY_LABELS_ID[selectedCategory].label}</strong>
@@ -1321,33 +1322,33 @@ export function VerifikasiView({
               </h3>
               <dl className="grid grid-cols-3 gap-2 text-support">
                 <div>
-                  <dt className="text-[11.5px] text-ink-secondary">Perkebunan</dt>
-                  <dd className="font-mono font-bold text-ink smr-tabular">
+                  <dt className="smr-kpi-label">Perkebunan</dt>
+                  <dd className="font-sans text-section font-extrabold text-ink smr-tabular">
                     {formatNumberId(perkebunanHa ?? 0, {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
                     })}{" "}
-                    ha
+                    <span className="font-medium text-ink-muted">ha</span>
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11.5px] text-ink-secondary">Tambak</dt>
-                  <dd className="font-mono font-bold text-ink smr-tabular">
+                  <dt className="smr-kpi-label">Tambak</dt>
+                  <dd className="font-sans text-section font-extrabold text-ink smr-tabular">
                     {formatNumberId(tambakHa ?? 0, {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
                     })}{" "}
-                    ha
+                    <span className="font-medium text-ink-muted">ha</span>
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11.5px] text-ink-secondary">Lahan baku sawah</dt>
-                  <dd className="font-mono font-bold text-ink smr-tabular">
+                  <dt className="smr-kpi-label">Lahan baku sawah</dt>
+                  <dd className="font-sans text-section font-extrabold text-ink smr-tabular">
                     {formatNumberId(lbsHa ?? 0, {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
                     })}{" "}
-                    ha
+                    <span className="font-medium text-ink-muted">ha</span>
                   </dd>
                 </div>
               </dl>
@@ -1443,13 +1444,13 @@ export function VerifikasiView({
               <dl className="mt-2 space-y-1.5">
                 <div className="flex items-baseline justify-between gap-2">
                   <dt className="text-ink-secondary">Verifikasi independen (6E.5)</dt>
-                  <dd className="font-mono font-bold text-ink">
+                  <dd className="font-mono font-semibold text-ink">
                     {activeCrossRecord?.independent_verification ?? "PENDING"}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-2">
                   <dt className="text-ink-secondary">Otorisasi intervensi</dt>
-                  <dd className="font-mono font-bold text-[#732424]">
+                  <dd className="font-mono font-semibold text-[#732424]">
                     {activeAssetRecord?.intervention_status ?? "NOT_AUTHORIZED"}
                   </dd>
                 </div>

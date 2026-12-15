@@ -62,19 +62,20 @@ export default async function TentangPage() {
         <section className="smr-card-warm p-4 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2 text-[12px] sm:text-support">
-                <span className="inline-flex items-center rounded-full bg-[#ECE4D3] px-3 py-1 font-semibold text-ink">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-support">
+                <span className="smr-eyebrow">
                   Metodologi &amp; Keterbukaan Ilmiah · Teluk Pakedai
                 </span>
+                <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">•</span>
                 <EvidenceStatus tone="hold" label="Validasi lapangan: belum dilakukan" />
               </div>
-              <h1 className="text-[24px] font-bold leading-tight text-ink sm:text-[32px]">
+              <h1 className="text-page text-ink">
                 Tentang SMR, Metodologi &amp; Batasan Ilmiah
               </h1>
-              <p className="max-w-3xl text-body leading-relaxed text-ink-secondary">
+              <p className="max-w-[62ch] text-lead text-ink-secondary">
                 <em>Spatial Mangrove Reconciliation</em> (SMR) adalah kerangka pendukung prioritas pemeriksaan lapangan berbasis keterbukaan ketidakpastian untuk pengelolaan pesisir di{" "}
-                <strong className="text-ink">Desa Kuala Karang</strong> dan{" "}
-                <strong className="text-ink">Desa Tanjung Bunga</strong>, Kabupaten Kubu Raya, Kalimantan Barat.
+                <strong className="font-medium text-ink">Desa Kuala Karang</strong> dan{" "}
+                <strong className="font-medium text-ink">Desa Tanjung Bunga</strong>, Kabupaten Kubu Raya, Kalimantan Barat.
               </p>
             </div>
 
@@ -104,21 +105,21 @@ export default async function TentangPage() {
               <h2 className="text-panel font-bold text-ink">
                 Apa yang Dilakukan SMR dan Ruang Lingkupnya
               </h2>
-              <div className="mt-4 divide-y divide-ocean/10 text-body leading-relaxed text-ink-secondary">
+              <div className="mt-4 divide-y divide-ocean/10 text-body text-ink-secondary">
                 <div className="pb-3.5">
-                  <h3 className="font-bold text-ink">1. Skrining keputusan, bukan peta bahaya atau izin</h3>
+                  <h3 className="text-section text-ink">1. Skrining keputusan, bukan peta bahaya atau izin</h3>
                   <p className="mt-1">
                     SMR menyusun urutan pemeriksaan bukti awal di dua desa pilot (792 unit 300 m, seluas 6.181,68 ha). Kategori tidak menetapkan kelayakan restorasi, zona kerawanan bencana, status kepemilikan lahan, ataupun izin perubahan fungsi.
                   </p>
                 </div>
                 <div className="py-3.5">
-                  <h3 className="font-bold text-ink">2. Integrasi sumber data terbuka &amp; gerbang mutu</h3>
+                  <h3 className="text-section text-ink">2. Integrasi sumber data terbuka &amp; gerbang mutu</h3>
                   <p className="mt-1">
-                    Produk Global Mangrove Watch (GMW v4) dan CGMD 2023 dipertemukan pada masker piksel 30 m valid bersama dengan gerbang dukungan temporal <strong className="text-ink">GMW 2025</strong>, poligon aset produktif <strong className="text-ink">BIG/RBI</strong>, dan komposit tahunan <strong className="text-ink">Sentinel-2 10 m</strong>. Setiap kotak mensyaratkan minimal 10 piksel 30 m valid dan cakupan minimal 80%.
+                    Produk Global Mangrove Watch (GMW v4) dan CGMD 2023 dipertemukan pada masker piksel 30 m valid bersama dengan gerbang dukungan temporal <strong className="font-medium text-ink">GMW 2025</strong>, poligon aset produktif <strong className="font-medium text-ink">BIG/RBI</strong>, dan komposit tahunan <strong className="font-medium text-ink">Sentinel-2 10 m</strong>. Setiap kotak mensyaratkan minimal 10 piksel 30 m valid dan cakupan minimal 80%.
                   </p>
                 </div>
                 <div className="pt-3.5">
-                  <h3 className="font-bold text-ink">3. Pemisahan ukuran &amp; alur verifikasi</h3>
+                  <h3 className="text-section text-ink">3. Pemisahan ukuran &amp; alur verifikasi</h3>
                   <p className="mt-1">
                     Luas unit daratan dihitung planar pada <span className="font-mono text-ink">EPSG:32749</span> menggunakan aturan skrining <span className="font-mono text-ink">6E-v0.1-screening</span>, sementara irisan piksel 30 m dicatat sebagai hektar nominal. Ketiadaan data atau nilai moneter disimpan sebagai <span className="font-mono text-ink">null</span> (bukan nol). Unit prioritas berlanjut ke tinjauan bukti visual sebelum survei lapangan dilakukan.
                   </p>
@@ -129,10 +130,10 @@ export default async function TentangPage() {
             {/* 4. 9 Scientific Boundaries Specification Table */}
             <section className="smr-card-warm p-4 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ocean/10 pb-3">
-                <h2 className="text-panel font-bold text-ink">
+                <h2 className="text-panel text-ink">
                   Matriks 9 Batas Tafsir Ilmiah SMR
                 </h2>
-                <span className="rounded-xs bg-[#FCF1F1] px-2.5 py-1 font-mono text-[12px] font-bold text-[#732424]">
+                <span className="rounded-full bg-[#FCF1F1] px-3 py-1 font-mono text-caption font-semibold text-[#732424]">
                   792 / 792 unit: NOT_AUTHORIZED
                 </span>
               </div>

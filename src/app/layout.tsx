@@ -6,6 +6,7 @@ const CRITICAL_FONTS = [
   "/fonts/plus-jakarta-sans-latin-400-normal.woff2",
   "/fonts/plus-jakarta-sans-latin-600-normal.woff2",
   "/fonts/plus-jakarta-sans-latin-700-normal.woff2",
+  "/fonts/plus-jakarta-sans-latin-800-normal.woff2",
   "/fonts/ibm-plex-mono-latin-400-normal.woff2",
   "/fonts/ibm-plex-mono-latin-500-normal.woff2",
 ] as const;

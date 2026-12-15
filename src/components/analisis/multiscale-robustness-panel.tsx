@@ -148,28 +148,28 @@ export function MultiscaleRobustnessPanel({
 
         <dl className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <div className="border-l-2 border-ocean/25 pl-3.5">
-            <dt className="text-[12px] font-semibold text-ink-secondary">
+            <dt className="smr-kpi-label">
               Jumlah Kotak (150 / 300 / 600 m)
             </dt>
-            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
               {formatNumberId(data.unitsByScale["150"])} / {formatNumberId(data.unitsByScale["300"])} /{" "}
               {formatNumberId(data.unitsByScale["600"])}
             </dd>
-            <p className="mt-1 text-[12px] text-ink-secondary">
+            <p className="mt-1 text-caption text-ink-secondary">
               1 sel 600 m (36 ha) sama dengan 4 sel 300 m (9 ha) atau 16 sel 150 m (2,25 ha).
             </p>
           </div>
 
           <div className="border-l-2 border-[#A94343] pl-3.5">
-            <dt className="text-[12px] font-semibold text-ink-secondary">
+            <dt className="smr-kpi-label">
               Unit Lahan Produktif (Absolut)
             </dt>
-            <dd className="mt-1 font-mono text-[22px] font-bold text-[#732424] smr-tabular">
+            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-[#732424] smr-tabular">
               {formatNumberId(asset150?.flagged_units ?? 47)} /{" "}
               {formatNumberId(asset300?.flagged_units ?? 28)} /{" "}
               {formatNumberId(asset600?.flagged_units ?? 20)}
             </dd>
-            <p className="mt-1 text-[12px] text-ink-secondary">
+            <p className="mt-1 text-caption text-ink-secondary">
               Jejak luas terflag membesar: {formatAreaHa(asset150?.flagged_unit_area_ha ?? 0)} →{" "}
               {formatAreaHa(asset300?.flagged_unit_area_ha ?? 0)} →{" "}
               {formatAreaHa(asset600?.flagged_unit_area_ha ?? 0)}.
@@ -177,29 +177,29 @@ export function MultiscaleRobustnessPanel({
           </div>
 
           <div className="border-l-2 border-tidal pl-3.5">
-            <dt className="text-[12px] font-semibold text-ink-secondary">
+            <dt className="smr-kpi-label">
               Luas Cukup Bersama ({protocol === "ABSOLUTE" ? "Absolut" : "Relatif"})
             </dt>
-            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
               {formatNumberId(commonSummary.denominator_ha, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}{" "}
-              ha
+              <span className="smr-kpi-unit">ha</span>
             </dd>
-            <p className="mt-1 text-[12px] text-ink-secondary">
+            <p className="mt-1 text-caption text-ink-secondary">
               Eksak {formatNumberId(commonSummary.denominator_ha, { minimumFractionDigits: 6, maximumFractionDigits: 6 })} ha pada ketiga skala.
             </p>
           </div>
 
           <div className="border-l-2 border-[#2D806C] pl-3.5">
-            <dt className="text-[12px] font-semibold text-ink-secondary">
+            <dt className="smr-kpi-label">
               Stabilitas 3 Skala SMR23
             </dt>
-            <dd className="mt-1 font-mono text-[22px] font-bold text-ink smr-tabular">
+            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
               {formatPercentId(commonSummary.smr23_stable_pct, 2)}
             </dd>
-            <p className="mt-1 text-[12px] text-ink-secondary">
+            <p className="mt-1 text-caption text-ink-secondary">
               {formatAreaHa(commonSummary.smr23_stable_ha)} tetap sama; sekitar {formatAreaHa(commonSummary.smr23_changed_ha)} bergeser ({formatPercentId(commonSummary.smr23_stable_pct, 6)}).
             </p>
           </div>
@@ -274,8 +274,8 @@ export function MultiscaleRobustnessPanel({
                   <div key={sc} className="space-y-2 py-4 first:pt-1 last:pb-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-baseline gap-2">
-                        <span className="font-mono text-body font-bold text-ink">Grid {sc} m</span>
-                        <span className="font-mono text-support text-ink-secondary">
+                        <span className="font-sans text-section font-bold text-ink">Grid {sc} m</span>
+                        <span className="font-mono text-support text-ink-muted">
                           {formatNumberId(denUnits)} unit · {formatAreaHa(denHa)}
                         </span>
                       </div>
@@ -370,7 +370,7 @@ export function MultiscaleRobustnessPanel({
                       if (!row) return null;
                       return (
                         <tr key={`${sc}-${cat}`} className="border-b border-ocean/10">
-                          <td className="px-3 py-2 font-mono font-bold text-ink">{sc} m</td>
+                          <td className="px-3 py-2 font-mono font-semibold text-ink">{sc} m</td>
                           <td className="px-3 py-2 text-ink">{MAP_CATEGORY_LABELS_ID[cat].label}</td>
                           <td className="px-3 py-2 text-right font-mono smr-tabular">
                             {formatAreaHa(row.area_ha)}
@@ -410,10 +410,10 @@ export function MultiscaleRobustnessPanel({
                 className="space-y-1.5 rounded-md border border-ocean/10 bg-cloud p-3.5"
               >
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-mono text-body font-bold text-ink">
+                  <span className="font-mono text-body font-semibold text-ink">
                     {pw.scale_a} m ↔ {pw.scale_b} m
                   </span>
-                  <span className="font-mono text-panel font-bold text-tidal-deep smr-tabular">
+                  <span className="font-sans text-panel font-extrabold tracking-[-0.02em] text-tidal-deep smr-tabular">
                     {formatPercentId(pw.agreement_pct, 2)}
                   </span>
                 </div>
@@ -470,13 +470,13 @@ export function MultiscaleRobustnessPanel({
                   const fp = footprintByScale.get(sc);
                   return (
                     <tr key={sc} className="border-b border-ocean/10 last:border-none">
-                      <td className="px-3 py-2 font-mono font-bold text-ink">
-                        {sc} m <span className="text-[11px] font-normal text-ink-secondary">(min {sup?.min_pixels} px)</span>
+                      <td className="px-3 py-2 font-mono font-semibold text-ink">
+                        {sc} m <span className="text-caption font-normal text-ink-muted">(min {sup?.min_pixels} px)</span>
                       </td>
                       <td className="px-3 py-2 text-right font-mono smr-tabular">
                         {formatNumberId(sup?.adequate_units ?? 0)} / {formatNumberId(sup?.total_units ?? 0)}
                       </td>
-                      <td className="px-3 py-2 text-right font-mono font-bold text-[#732424] smr-tabular">
+                      <td className="px-3 py-2 text-right font-mono font-semibold text-[#732424] smr-tabular">
                         {formatNumberId(fp?.flagged_units ?? 0)}
                       </td>
                       <td className="px-3 py-2 text-right font-mono smr-tabular">
