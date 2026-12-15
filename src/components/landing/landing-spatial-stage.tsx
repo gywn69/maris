@@ -1,0 +1,796 @@
+"use client";
+
+import * as React from "react";
+import type * as maplibregl from "maplibre-gl";
+import type { LayerSpecification, SourceSpecification, StyleSpecification } from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import {
+  getLocalPmtilesUrl,
+  hasAuthorizedEsriBasemap,
+  withArcGisToken,
+} from "@/components/map/basemap-config";
+import {
+  SpatialGridSvg,
+  type SpatialGridMode,
+} from "@/components/landing/spatial-grid-svg";
+import { type CompactLandingSvgCell } from "@/lib/data/landing";
+import { DEFAULT_DATASET_VERSION } from "@/lib/data/version";
+import { isExplicitOfflineActive, syncOfflineFromUrl } from "@/lib/offline/offline-mode";
+import { cn } from "@/lib/utils";
+
+export type LandingStagePhase =
+  | "hero"
+  | "disagreement"
+  | "step-0"
+  | "step-1"
+  | "step-2"
+  | "step-3"
+  | "step-4";
+
+export type DisagreementModelView = "diff" | "gmw23" | "cgmd23";
+
+export interface LandingSpatialStageProps {
+  datasetVersion?: string;
+  activePhase: LandingStagePhase;
+  disagreementModelView: DisagreementModelView;
+  imagery2026RgbUrl: string;
+  imagery2026RgbMobileUrl: string;
+  imagery2026Coordinates?: [
+    [number, number],
+    [number, number],
+    [number, number],
+    [number, number],
+  ];
+  svgViewBox: string;
+  cells: readonly CompactLandingSvgCell[];
+  reducedMotion?: boolean;
+  className?: string;
+}
+
+const HUD_PHASE_META: Record<
+  LandingStagePhase,
+  {
+    badge: string;
+    title: string;
+    metric: string;
+    dots?: ReadonlyArray<{ hex: string; label: string }>;
+  }
+> = {
+  hero: {
+    badge: "Wilayah Kajian · Teluk Pakedai",
+    title: "Kuala Karang & Tanjung Bunga",
+    metric: "792 petak · 6.181,68 ha",
+    dots: [
+      { hex: "#A94343", label: "Periksa lahan" },
+      { hex: "#2D806C", label: "Periksa habitat" },
+      { hex: "#C99A43", label: "Perlu cek ulang" },
+    ],
+  },
+  disagreement: {
+    badge: "Perbandingan Sumber 2023",
+    title: "148 dari 756 petak berbeda kategori",
+    metric: "19,58% unit · 1.225,53 ha",
+    dots: [
+      { hex: "#E0A83B", label: "Berbeda (GMW vs CGMD)" },
+      { hex: "#2D806C", label: "Selaras" },
+    ],
+  },
+  "step-0": {
+    badge: "Lapisan 01 / 05",
+    title: "Sinyal Mangrove GMW & CGMD 2023",
+    metric: "Masker valid 30 m + GMW 2025",
+    dots: [{ hex: "#2D806C", label: "Ada indikasi mangrove" }],
+  },
+  "step-1": {
+    badge: "Lapisan 02 / 05",
+    title: "Komposit Tahunan Sentinel-2 2026",
+    metric: "Resolusi 10 m · Potongan AOI",
+  },
+  "step-2": {
+    badge: "Lapisan 03 / 05",
+    title: "Ketidakpastian & Perbedaan Sumber",
+    metric: "260 unit bukti belum meyakinkan",
+    dots: [{ hex: "#C99A43", label: "Perlu verifikasi tambahan" }],
+  },
+  "step-3": {
+    badge: "Lapisan 04 / 05",
+    title: "Aset Produktif BIG / RBI",
+    metric: "231,22 ha sawah LBS + tambak & kebun",
+    dots: [
+      { hex: "#E3C08D", label: "Poligon aset rujukan" },
+      { hex: "#176B70", label: "Petak beririsan aset" },
+    ],
+  },
+  "step-4": {
+    badge: "Lapisan 05 / 05",
+    title: "Prioritas Skrining SMR (300 m)",
+    metric: "28 prioritas lahan · 144 habitat · HOLD",
+    dots: [
+      { hex: "#A94343", label: "28 Aset" },
+      { hex: "#2D806C", label: "144 Habitat" },
+      { hex: "#C99A43", label: "260 Lemah" },
+    ],
+  },
+};
+
+function supportsWebGL(): boolean {
+  if (typeof document === "undefined") return false;
+  if (typeof navigator !== "undefined" && /jsdom/i.test(navigator.userAgent)) {
+    return false;
+  }
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(
+      canvas.getContext("webgl2") ||
+        canvas.getContext("webgl") ||
+        canvas.getContext("experimental-webgl")
+    );
+  } catch {
+    return false;
+  }
+}
+
+function buildCategoryMatchExpression(prop: "SMR23" | "GMW23" | "CGMD23") {
+  return [
+    "match",
+    ["get", prop],
+    "ASSET_REVIEW",
+    "#A94343",
+    "HABITAT_REVIEW",
+    "#2D806C",
+    "WEAK_REVIEW",
+    "#C99A43",
+    "INSUFFICIENT",
+    "#858C95",
+    "#D8E1DF",
+  ];
+}
+
+function getFallbackSvgMode(
+  phase: LandingStagePhase,
+  disagreementModelView: DisagreementModelView
+): SpatialGridMode | "imagery" {
+  if (phase === "step-1") return "imagery";
+  if (phase === "step-0") return "layer_mangrove";
+  if (phase === "step-2") return "layer_disagreement";
+  if (phase === "step-3") return "layer_assets";
+  if (phase === "disagreement") {
+    if (disagreementModelView === "gmw23") return "gmw23";
+    if (disagreementModelView === "cgmd23") return "cgmd23";
+    return "layer_disagreement";
+  }
+  return "smr23";
+}
+
+function buildStageStyle(options: {
+  online: boolean;
+  datasetVersion: string;
+  imageryUrl: string;
+  imageryCoordinates?: [[number, number], [number, number], [number, number], [number, number]];
+}): StyleSpecification {
+  const { online, datasetVersion, imageryUrl, imageryCoordinates } = options;
+
+  const sources: Record<string, SourceSpecification> = {
+    "src-stage-aoi": {
+      type: "geojson",
+      data: `/datasets/${datasetVersion}/reference/pilot_aoi.geojson`,
+    },
+    "src-stage-units": {
+      type: "geojson",
+      data: `/datasets/${datasetVersion}/units/300m/absolute.geojson`,
+    },
+    "src-stage-assets": {
+      type: "geojson",
+      data: `/datasets/${datasetVersion}/reference/productive_assets.geojson`,
+    },
+  };
+
+  if (online) {
+    sources["src-stage-sat-base"] = {
+      type: "raster",
+      tiles: [
+        withArcGisToken(
+          "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+        ),
+      ],
+      tileSize: 256,
+      maxzoom: 18,
+    };
+    sources["src-stage-sat-ref"] = {
+      type: "raster",
+      tiles: [
+        withArcGisToken(
+          "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+        ),
+      ],
+      tileSize: 256,
+      maxzoom: 18,
+    };
+  } else {
+    sources["src-stage-pmtiles"] = {
+      type: "vector",
+      url: `pmtiles://${getLocalPmtilesUrl()}`,
+    };
+  }
+
+  if (imageryCoordinates) {
+    sources["src-stage-s2"] = {
+      type: "image",
+      url: imageryUrl,
+      coordinates: imageryCoordinates,
+    };
+  }
+
+  const layers: LayerSpecification[] = [
+    {
+      id: "stage-bg",
+      type: "background",
+      paint: { "background-color": "#0D2B35" },
+    },
+  ];
+
+  if (online) {
+    layers.push(
+      {
+        id: "stage-sat-base",
+        type: "raster",
+        source: "src-stage-sat-base",
+        paint: {
+          "raster-saturation": -0.05,
+          "raster-brightness-max": 0.94,
+          "raster-fade-duration": 0,
+        },
+      },
+      {
+        id: "stage-sat-ref",
+        type: "raster",
+        source: "src-stage-sat-ref",
+        paint: {
+          "raster-opacity": 0.72,
+          "raster-fade-duration": 0,
+        },
+      }
+    );
+  } else {
+    layers.push(
+      {
+        id: "stage-pm-earth",
+        type: "fill",
+        source: "src-stage-pmtiles",
+        "source-layer": "earth",
+        filter: ["==", ["geometry-type"], "Polygon"],
+        paint: { "fill-color": "#193F48" },
+      },
+      {
+        id: "stage-pm-water",
+        type: "fill",
+        source: "src-stage-pmtiles",
+        "source-layer": "water",
+        filter: ["==", ["geometry-type"], "Polygon"],
+        paint: { "fill-color": "#0D2B35" },
+      },
+      {
+        id: "stage-pm-waterways",
+        type: "line",
+        source: "src-stage-pmtiles",
+        "source-layer": "water",
+        filter: ["==", ["geometry-type"], "LineString"],
+        paint: { "line-color": "#266070", "line-width": 1.3 },
+      },
+      {
+        id: "stage-pm-roads",
+        type: "line",
+        source: "src-stage-pmtiles",
+        "source-layer": "roads",
+        paint: { "line-color": "#376B71", "line-width": 0.9 },
+      }
+    );
+  }
+
+  if (imageryCoordinates) {
+    layers.push({
+      id: "stage-s2-composite",
+      type: "raster",
+      source: "src-stage-s2",
+      paint: {
+        "raster-opacity": 0,
+        "raster-fade-duration": 200,
+      },
+    });
+  }
+
+  layers.push(
+    {
+      id: "stage-units-fill",
+      type: "fill",
+      source: "src-stage-units",
+      paint: {
+        "fill-color": buildCategoryMatchExpression("SMR23") as unknown as string,
+        "fill-opacity": 0.36,
+      },
+    },
+    {
+      id: "stage-units-line",
+      type: "line",
+      source: "src-stage-units",
+      paint: {
+        "line-color": "rgba(255, 253, 248, 0.25)",
+        "line-width": 0.65,
+      },
+    },
+    {
+      id: "stage-assets-fill",
+      type: "fill",
+      source: "src-stage-assets",
+      paint: {
+        "fill-color": "#E3C08D",
+        "fill-opacity": 0,
+      },
+    },
+    {
+      id: "stage-assets-line",
+      type: "line",
+      source: "src-stage-assets",
+      paint: {
+        "line-color": "#FFF6E3",
+        "line-width": 1.2,
+        "line-opacity": 0,
+      },
+    },
+    {
+      id: "stage-aoi-glow",
+      type: "line",
+      source: "src-stage-aoi",
+      paint: {
+        "line-color": "#58A68C",
+        "line-width": 5,
+        "line-opacity": 0.24,
+      },
+    },
+    {
+      id: "stage-aoi-outline",
+      type: "line",
+      source: "src-stage-aoi",
+      paint: {
+        "line-color": "#F7F3EA",
+        "line-width": 1.8,
+        "line-opacity": 0.9,
+      },
+    }
+  );
+
+  return {
+    version: 8,
+    name: "MARIS Scrollytelling Coastal Stage",
+    sources,
+    layers,
+  };
+}
+
+function applyStageChoreography(
+  map: maplibregl.Map,
+  phase: LandingStagePhase,
+  disagreementView: DisagreementModelView,
+  reducedMotion: boolean
+) {
+  const setPaint = (layerId: string, prop: string, value: unknown) => {
+    try {
+      if (map.getLayer(layerId)) {
+        (
+          map as unknown as {
+            setPaintProperty: (l: string, p: string, v: unknown) => void;
+          }
+        ).setPaintProperty(layerId, prop, value);
+      }
+    } catch {
+      // Ignore transitional style updates
+    }
+  };
+
+  let fillColor: unknown = buildCategoryMatchExpression("SMR23");
+  let fillOpacity: unknown = 0.34;
+  let lineColor: unknown = "rgba(255, 253, 248, 0.22)";
+  let s2Opacity = 0;
+  let assetsOpacity = 0;
+  let assetsLineOpacity = 0;
+
+  if (phase === "hero") {
+    fillColor = buildCategoryMatchExpression("SMR23");
+    fillOpacity = 0.32;
+    lineColor = "rgba(255, 253, 248, 0.2)";
+  } else if (phase === "disagreement") {
+    if (disagreementView === "diff") {
+      fillColor = [
+        "case",
+        [
+          "all",
+          ["!=", ["get", "GMW23"], "INSUFFICIENT"],
+          ["!=", ["get", "CGMD23"], "INSUFFICIENT"],
+          ["!=", ["get", "GMW23"], ["get", "CGMD23"]],
+        ],
+        "#E0A83B",
+        "#2D806C",
+      ];
+      fillOpacity = [
+        "case",
+        [
+          "all",
+          ["!=", ["get", "GMW23"], "INSUFFICIENT"],
+          ["!=", ["get", "CGMD23"], "INSUFFICIENT"],
+          ["!=", ["get", "GMW23"], ["get", "CGMD23"]],
+        ],
+        0.84,
+        0.16,
+      ];
+      lineColor = [
+        "case",
+        ["!=", ["get", "GMW23"], ["get", "CGMD23"]],
+        "rgba(255, 250, 235, 0.65)",
+        "rgba(255, 253, 248, 0.14)",
+      ];
+    } else if (disagreementView === "gmw23") {
+      fillColor = buildCategoryMatchExpression("GMW23");
+      fillOpacity = 0.72;
+    } else {
+      fillColor = buildCategoryMatchExpression("CGMD23");
+      fillOpacity = 0.72;
+    }
+  } else if (phase === "step-0") {
+    fillColor = [
+      "case",
+      ["any", [">", ["get", "mang_gmw23_ha"], 0], [">", ["get", "mang_cgmd23_ha"], 0]],
+      "#2D806C",
+      "#163842",
+    ];
+    fillOpacity = [
+      "case",
+      ["any", [">", ["get", "mang_gmw23_ha"], 0], [">", ["get", "mang_cgmd23_ha"], 0]],
+      0.78,
+      0.16,
+    ];
+  } else if (phase === "step-1") {
+    s2Opacity = 0.94;
+    fillOpacity = 0.08;
+    lineColor = "rgba(255, 253, 248, 0.25)";
+  } else if (phase === "step-2") {
+    fillColor = [
+      "case",
+      [">", ["get", "mang_disagree23_ha"], 0],
+      "#C99A43",
+      "#163842",
+    ];
+    fillOpacity = [
+      "case",
+      [">", ["get", "mang_disagree23_ha"], 0],
+      0.78,
+      0.16,
+    ];
+  } else if (phase === "step-3") {
+    fillColor = [
+      "case",
+      [">", ["get", "productive_union_ha"], 0],
+      "#176B70",
+      "#163842",
+    ];
+    fillOpacity = [
+      "case",
+      [">", ["get", "productive_union_ha"], 0],
+      0.66,
+      0.14,
+    ];
+    assetsOpacity = 0.85;
+    assetsLineOpacity = 0.95;
+  } else if (phase === "step-4") {
+    fillColor = buildCategoryMatchExpression("SMR23");
+    fillOpacity = 0.74;
+    lineColor = [
+      "case",
+      ["==", ["get", "SMR23"], "ASSET_REVIEW"],
+      "rgba(255, 255, 255, 0.9)",
+      "rgba(255, 253, 248, 0.25)",
+    ];
+  }
+
+  setPaint("stage-s2-composite", "raster-opacity", s2Opacity);
+  setPaint("stage-units-fill", "fill-color", fillColor);
+  setPaint("stage-units-fill", "fill-opacity", fillOpacity);
+  setPaint("stage-units-line", "line-color", lineColor);
+  setPaint("stage-assets-fill", "fill-opacity", assetsOpacity);
+  setPaint("stage-assets-line", "line-opacity", assetsLineOpacity);
+
+  const isDesktop = typeof window !== "undefined" && window.innerWidth >= 1024;
+  const duration = reducedMotion ? 0 : 950;
+
+  let center: [number, number] = isDesktop ? [109.084, -0.418] : [109.133, -0.42];
+  let zoom = isDesktop ? 10.95 : 10.45;
+  let pitch = isDesktop ? 24 : 10;
+  let bearing = isDesktop ? -6 : 0;
+
+  if (phase === "disagreement") {
+    center = isDesktop ? [109.092, -0.418] : [109.133, -0.418];
+    zoom = isDesktop ? 11.2 : 10.6;
+    pitch = isDesktop ? 28 : 12;
+  } else if (phase === "step-1") {
+    center = isDesktop ? [109.095, -0.418] : [109.133, -0.418];
+    zoom = isDesktop ? 11.35 : 10.7;
+    pitch = isDesktop ? 18 : 6;
+  } else if (phase === "step-3") {
+    // Focus gently onto Tanjung Bunga productive assets cluster
+    center = isDesktop ? [109.106, -0.39] : [109.132, -0.388];
+    zoom = isDesktop ? 11.95 : 11.25;
+    pitch = isDesktop ? 32 : 14;
+    bearing = isDesktop ? -10 : 0;
+  } else if (phase === "step-4") {
+    center = isDesktop ? [109.092, -0.418] : [109.133, -0.418];
+    zoom = isDesktop ? 11.25 : 10.6;
+    pitch = isDesktop ? 26 : 12;
+  }
+
+  try {
+    map.easeTo({
+      center,
+      zoom,
+      pitch,
+      bearing,
+      duration,
+      essential: true,
+    });
+  } catch {
+    // Ignore early camera error
+  }
+}
+
+let stagePmtilesRegistered = false;
+
+export function LandingSpatialStage({
+  datasetVersion = DEFAULT_DATASET_VERSION,
+  activePhase,
+  disagreementModelView,
+  imagery2026RgbUrl,
+  imagery2026RgbMobileUrl,
+  imagery2026Coordinates,
+  svgViewBox,
+  cells,
+  reducedMotion = false,
+  className,
+}: LandingSpatialStageProps) {
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const mapRef = React.useRef<maplibregl.Map | null>(null);
+  const styleLoadedRef = React.useRef(false);
+
+  const [useMapLibre, setUseMapLibre] = React.useState(false);
+  const [mapReady, setMapReady] = React.useState(false);
+  const [useOnlineTiles, setUseOnlineTiles] = React.useState(true);
+  const [offlineTick, setOfflineTick] = React.useState(0);
+
+  const phaseRef = React.useRef(activePhase);
+  const diffViewRef = React.useRef(disagreementModelView);
+  const reducedMotionRef = React.useRef(reducedMotion);
+  phaseRef.current = activePhase;
+  diffViewRef.current = disagreementModelView;
+  reducedMotionRef.current = reducedMotion;
+
+  React.useEffect(() => {
+    const onOffline = () => setOfflineTick((t) => t + 1);
+    window.addEventListener("smr:offline-change", onOffline);
+    return () => window.removeEventListener("smr:offline-change", onOffline);
+  }, []);
+
+  React.useEffect(() => {
+    syncOfflineFromUrl();
+    if (!supportsWebGL()) {
+      setUseMapLibre(false);
+      setMapReady(false);
+      return;
+    }
+
+    const canUseOnline =
+      hasAuthorizedEsriBasemap() &&
+      process.env.NEXT_PUBLIC_SMR_OFFLINE_DEFAULT !== "1" &&
+      !isExplicitOfflineActive() &&
+      useOnlineTiles;
+
+    setUseMapLibre(true);
+    setMapReady(false);
+    styleLoadedRef.current = false;
+
+    let cancelled = false;
+    let mapInstance: maplibregl.Map | null = null;
+    let tileErrorCount = 0;
+
+    async function mountMap() {
+      if (!containerRef.current || cancelled) return;
+      try {
+        const [maplibreglModule, pmtilesModule] = await Promise.all([
+          import("maplibre-gl"),
+          import("pmtiles"),
+        ]);
+        const maplibreglLib =
+          (maplibreglModule as unknown as { default?: typeof maplibreglModule }).default ??
+          maplibreglModule;
+        if (cancelled || !containerRef.current) return;
+
+        if (!stagePmtilesRegistered) {
+          try {
+            const protocol = new pmtilesModule.Protocol();
+            maplibreglLib.addProtocol("pmtiles", protocol.tile);
+            stagePmtilesRegistered = true;
+          } catch {
+            stagePmtilesRegistered = true;
+          }
+        }
+        maplibreglLib.setWorkerUrl("/vendor/maplibre-gl-worker.mjs");
+
+        const isDesktop = typeof window !== "undefined" && window.innerWidth >= 1024;
+        const map = new maplibreglLib.Map({
+          container: containerRef.current,
+          style: buildStageStyle({
+            online: canUseOnline,
+            datasetVersion,
+            imageryUrl: imagery2026RgbUrl,
+            imageryCoordinates: imagery2026Coordinates,
+          }),
+          center: isDesktop ? [109.084, -0.418] : [109.133, -0.42],
+          zoom: isDesktop ? 10.95 : 10.45,
+          pitch: isDesktop ? 24 : 10,
+          bearing: isDesktop ? -6 : 0,
+          interactive: false,
+          attributionControl: false,
+          fadeDuration: 0,
+        });
+
+        mapInstance = map;
+        mapRef.current = map;
+
+        map.once("load", () => {
+          if (cancelled) return;
+          styleLoadedRef.current = true;
+          setMapReady(true);
+          applyStageChoreography(
+            map,
+            phaseRef.current,
+            diffViewRef.current,
+            true
+          );
+        });
+
+        map.on("error", () => {
+          if (canUseOnline) {
+            tileErrorCount += 1;
+            if (!cancelled && tileErrorCount >= 5) {
+              setUseOnlineTiles(false);
+            }
+          }
+        });
+      } catch {
+        if (!cancelled) setUseMapLibre(false);
+      }
+    }
+
+    mountMap();
+
+    return () => {
+      cancelled = true;
+      styleLoadedRef.current = false;
+      mapRef.current = null;
+      if (mapInstance) {
+        try {
+          mapInstance.remove();
+        } catch {
+          // Safe unmount
+        }
+      }
+    };
+  }, [
+    datasetVersion,
+    imagery2026RgbUrl,
+    imagery2026Coordinates,
+    offlineTick,
+    useOnlineTiles,
+  ]);
+
+  React.useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !styleLoadedRef.current) return;
+    applyStageChoreography(map, activePhase, disagreementModelView, reducedMotion);
+  }, [activePhase, disagreementModelView, reducedMotion]);
+
+  const hud = HUD_PHASE_META[activePhase];
+  const fallbackMode = getFallbackSvgMode(activePhase, disagreementModelView);
+
+  return (
+    <div
+      className={cn(
+        "relative h-full w-full overflow-hidden bg-[#0D2B35]",
+        className
+      )}
+    >
+      {/* Live interactive MapLibre canvas when WebGL is available */}
+      <div
+        ref={containerRef}
+        aria-hidden="true"
+        data-testid={useMapLibre ? "landing-map-backdrop" : undefined}
+        data-map-ready={mapReady ? "true" : "false"}
+        className={cn(
+          "absolute inset-0 transition-opacity duration-300",
+          useMapLibre && mapReady ? "opacity-100" : "opacity-0"
+        )}
+      />
+
+      {/* Non-WebGL / Fast Static Initial SVG + Sentinel-2 Backdrop */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-0 flex items-center justify-center bg-[radial-gradient(ellipse_at_70%_42%,rgba(88,166,140,0.22)_0%,transparent_58%),#0D2B35] p-6 transition-opacity duration-300 lg:justify-end lg:pr-16",
+          useMapLibre && mapReady ? "pointer-events-none opacity-0" : "opacity-100"
+        )}
+      >
+        {fallbackMode === "imagery" ? (
+          <img
+            src={imagery2026RgbUrl}
+            srcSet={`${imagery2026RgbMobileUrl} 360w, ${imagery2026RgbUrl} 776w`}
+            sizes="(max-width: 1023px) 260px, 420px"
+            alt=""
+            width={776}
+            height={1613}
+            className="max-h-[82%] w-auto select-none object-contain drop-shadow-[0_18px_40px_rgba(0,0,0,0.45)]"
+          />
+        ) : (
+          <SpatialGridSvg
+            viewBox={svgViewBox}
+            cells={cells}
+            mode={fallbackMode}
+            ariaLabel={hud.title}
+            className="max-h-[84%] w-auto max-w-[320px] drop-shadow-[0_16px_36px_rgba(0,0,0,0.35)] lg:max-w-[380px]"
+            deferUntilMounted
+          />
+        )}
+      </div>
+
+      {/* Desktop warm coastal paper blend on left so scrolled cards sit cleanly beside open map */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 hidden lg:block"
+        style={{
+          background:
+            "linear-gradient(90deg, #F7F3EA 0%, rgba(247,243,234,0.96) 35%, rgba(247,243,234,0.58) 49%, rgba(247,243,234,0.06) 66%, rgba(13,43,53,0.14) 100%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 hidden lg:block"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(247,243,234,0.68) 0%, rgba(247,243,234,0) 14%, rgba(247,243,234,0) 86%, #F7F3EA 100%)",
+        }}
+      />
+
+      {/* CALDERA-style Dark Estuary HUD Pill */}
+      <div className="pointer-events-auto absolute bottom-3 right-3 z-10 max-w-[calc(100%-1.5rem)] rounded-2xl border border-white/15 bg-[image:var(--g-estuary)] px-3.5 py-2.5 text-white shadow-[0_12px_32px_rgba(13,43,53,0.36)] sm:bottom-5 sm:right-6 sm:px-4 sm:py-3">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[11px] font-semibold text-[#B7D5CB]">{hud.badge}</span>
+          <span className="font-mono text-[11px] font-medium text-[#E3C08D] smr-tabular">
+            {hud.metric}
+          </span>
+        </div>
+        <div className="mt-0.5 text-[13px] font-bold leading-snug text-white sm:text-[14px]">
+          {hud.title}
+        </div>
+        {hud.dots && hud.dots.length > 0 ? (
+          <div className="mt-1.5 hidden flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#DCEAE5] sm:flex">
+            {hud.dots.map((d) => (
+              <span key={d.label} className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: d.hex }}
+                />
+                <span>{d.label}</span>
+              </span>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}

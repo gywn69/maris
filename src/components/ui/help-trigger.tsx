@@ -15,8 +15,12 @@ export function HelpTrigger({ compact = false }: HelpTriggerProps) {
     <Dialog>
       <DialogTrigger asChild>
         {compact ? (
-          <IconButton ariaLabel="Bantuan membaca kategori skrining SMR" variant="glass">
-            <HelpCircle className="h-5 w-5 text-tidal-deep" aria-hidden="true" />
+          <IconButton
+            ariaLabel="Bantuan membaca kategori skrining SMR"
+            variant="glass"
+            className="h-[44px] w-[44px] border border-ocean/15 bg-white/85 lg:h-[38px] lg:w-[38px]"
+          >
+            <HelpCircle className="h-4 w-4 text-tidal-deep" aria-hidden="true" />
           </IconButton>
         ) : (
           <Button variant="secondary" size="sm">
@@ -31,7 +35,7 @@ export function HelpTrigger({ compact = false }: HelpTriggerProps) {
         description="Prinsip kehati-hatian ilmiah untuk Kuala Karang dan Tanjung Bunga (Teluk Pakedai)."
       >
         <div className="space-y-3 text-body leading-relaxed text-ink">
-          <div className="rounded-sm border border-ocean/15 bg-cloud p-3.5">
+          <div className="rounded-2xl border border-ocean/12 bg-[#F7F3EA] p-4">
             <p className="font-semibold text-ink">
               1. Prioritas pemeriksaan, bukan izin intervensi
             </p>
@@ -41,7 +45,7 @@ export function HelpTrigger({ compact = false }: HelpTriggerProps) {
             </p>
           </div>
 
-          <div className="rounded-sm border border-ocean/15 bg-cloud p-3.5">
+          <div className="rounded-2xl border border-ocean/12 bg-[#F7F3EA] p-4">
             <p className="font-semibold text-ink">
               2. Tidak ada indikasi bukan berarti aman
             </p>
@@ -50,7 +54,7 @@ export function HelpTrigger({ compact = false }: HelpTriggerProps) {
             </p>
           </div>
 
-          <div className="rounded-sm border border-ocean/15 bg-cloud p-3.5">
+          <div className="rounded-2xl border border-ocean/12 bg-[#F7F3EA] p-4">
             <p className="font-semibold text-ink">
               3. Bedakan luas unit terpotong dan piksel nominal
             </p>

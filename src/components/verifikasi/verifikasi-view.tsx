@@ -493,15 +493,12 @@ export function VerifikasiView({
       {/* ====================================================================
           1. COMPACT WORKSPACE HEADER & STRICT SCOPE SEPARATION (28 vs 44 vs 11)
          ==================================================================== */}
-      <section className="rounded-lg border border-ocean/[0.12] bg-white px-4 py-3.5 sm:px-5 sm:py-4">
+      <section className="smr-card-warm px-4 py-3.5 sm:px-5 sm:py-4">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px]">
-              <span className="font-bold uppercase tracking-wide text-tidal-deep">
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2 text-[12px]">
+              <span className="inline-flex items-center rounded-full bg-[#ECE4D3] px-3 py-1 font-semibold text-ink">
                 Verifikasi Lapangan · Dua Desa Pilot
-              </span>
-              <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
-                |
               </span>
               <EvidenceStatus
                 tone="pending"

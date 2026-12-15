@@ -119,11 +119,11 @@ export function AppShell({
         {isFloatingHeader ? (
           <div
             className={cn(
-              "z-30 w-full px-3 pt-3 sm:px-4",
-              fullBleedMap ? "sticky top-0 pointer-events-none" : "fixed left-0 right-0 top-0"
+              "pointer-events-none z-30 w-full px-3 pt-3 sm:px-4",
+              fullBleedMap ? "sticky top-0" : "fixed left-0 right-0 top-0"
             )}
           >
-            <div className={cn("mx-auto max-w-[1440px]", fullBleedMap && "pointer-events-auto")}>
+            <div className="pointer-events-auto mx-auto max-w-[1440px]">
               <FloatingNavbar
                 opaqueMode={opaqueMode}
                 onToggleOpaqueMode={handleToggleOpaque}
@@ -134,14 +134,16 @@ export function AppShell({
             </div>
           </div>
         ) : (
-          <div className="sticky top-0 z-30 w-full">
-            <FloatingNavbar
-              opaqueMode={opaqueMode}
-              onToggleOpaqueMode={handleToggleOpaque}
-              offlineMode={offlineMode}
-              onToggleOfflineMode={handleToggleOffline}
-              surfaceMode="matte"
-            />
+          <div className="pointer-events-none sticky top-3 z-30 w-full px-3 sm:px-4">
+            <div className="pointer-events-auto mx-auto max-w-[1440px]">
+              <FloatingNavbar
+                opaqueMode={opaqueMode}
+                onToggleOpaqueMode={handleToggleOpaque}
+                offlineMode={offlineMode}
+                onToggleOfflineMode={handleToggleOffline}
+                surfaceMode="floating-glass"
+              />
+            </div>
           </div>
         )}
 

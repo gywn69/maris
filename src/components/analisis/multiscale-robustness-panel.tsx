@@ -113,7 +113,7 @@ export function MultiscaleRobustnessPanel({
   return (
     <div className="space-y-6">
       {/* 1. Headline Golden Multiscale Metrics & Plain Indonesian MAUP Explanation */}
-      <section className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6">
+      <section className="smr-card-warm p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-ocean/10 pb-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-support">
@@ -222,7 +222,7 @@ export function MultiscaleRobustnessPanel({
       </section>
 
       {/* 2. Aligned Visual Cross-Scale Comparison Bars */}
-      <section className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6">
+      <section className="smr-card-warm p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ocean/10 pb-4">
           <div className="space-y-1">
             <h3 className="text-panel font-bold text-ink">

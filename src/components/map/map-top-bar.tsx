@@ -32,26 +32,21 @@ export function MapTopBar({
   const [displayOpen, setDisplayOpen] = React.useState(false);
 
   return (
-    <header className="smr-v2-glass-bar fixed left-3 right-3 top-3 z-30 hidden h-[52px] items-center justify-between gap-3 rounded-md px-3.5 lg:flex">
-      <div className="flex min-w-0 items-center gap-2.5">
+    <header className="smr-v2-glass-bar fixed left-1/2 top-3 z-30 hidden h-[52px] w-max max-w-[calc(100vw-24px)] -translate-x-1/2 items-center justify-between gap-2.5 rounded-full px-3.5 lg:flex">
+      <div className="flex min-w-0 items-center gap-2">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2 rounded-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
+          className="flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
         >
           <img
             src="/brand/logo-maris.png"
             alt="Logo MARIS"
             width={444}
             height={160}
-            className="h-7 w-auto shrink-0 object-contain"
+            className="h-[26px] w-auto shrink-0 object-contain"
           />
           <span className="sr-only">MARIS</span>
-          <span className="hidden text-[12px] font-medium text-ink-secondary xl:inline">
-            Teluk Pakedai
-          </span>
         </Link>
-
-        <span className="h-4 w-px shrink-0 bg-ocean/15" aria-hidden="true" />
 
         <nav aria-label="Navigasi utama SMR" className="flex items-center gap-0.5">
           {UNIFIED_NAV_ITEMS.map((item) => {
@@ -63,10 +58,10 @@ export function MapTopBar({
                 prefetch={false}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "relative inline-flex min-h-[36px] items-center rounded-sm px-2.5 py-1 text-[13px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                  "relative inline-flex min-h-[38px] items-center rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
                   isActive
-                    ? "bg-tidal/10 text-tidal-deep after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-[2px] after:rounded-full after:bg-tidal"
-                    : "text-ink-secondary hover:bg-ocean/10 hover:text-ink"
+                    ? "bg-[image:var(--g-estuary)] text-white shadow-xs"
+                    : "text-ink-secondary hover:bg-ocean/[0.06] hover:text-ink"
                 )}
               >
                 {item.shortLabel ?? item.label}
@@ -76,21 +71,17 @@ export function MapTopBar({
         </nav>
       </div>
 
-      <div className="relative flex shrink-0 items-center gap-2">
-        <span className="hidden text-[12px] font-medium text-ink-secondary 2xl:inline-block">
-          Belum diverifikasi secara independen
-        </span>
-
+      <div className="relative flex shrink-0 items-center gap-1.5">
         <button
           ref={tourTriggerRef}
           type="button"
           onClick={onStartTour}
           aria-pressed={tourActive}
           className={cn(
-            "inline-flex h-8 items-center gap-1.5 rounded-sm border px-2.5 text-[12px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+            "inline-flex h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
             tourActive
               ? "border-tidal bg-tidal text-white"
-              : "border-ocean/15 bg-white/85 text-ink hover:bg-white"
+              : "border-ocean/15 bg-white/90 text-ink hover:bg-white"
           )}
         >
           <Compass className="h-3.5 w-3.5 text-current" aria-hidden="true" />
@@ -101,7 +92,7 @@ export function MapTopBar({
           type="button"
           onClick={() => setDisplayOpen((v) => !v)}
           aria-expanded={displayOpen}
-          className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-ocean/15 bg-white/85 px-2.5 text-[12px] font-semibold text-ink hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
+          className="inline-flex h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-ocean/15 bg-white/90 px-3 text-[12.5px] font-semibold text-ink hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
         >
           <Eye className="h-3.5 w-3.5 text-tidal" aria-hidden="true" />
           <span>Tampilan</span>
@@ -111,7 +102,7 @@ export function MapTopBar({
           <div
             role="dialog"
             aria-label="Pengaturan tampilan peta"
-            className="smr-v2-glass-panel absolute right-0 top-11 z-40 w-72 space-y-2.5 rounded-md p-3.5"
+            className="smr-v2-glass-panel absolute right-0 top-12 z-40 w-72 space-y-2.5 rounded-2xl p-4"
           >
             <div className="text-[12.5px] font-bold text-ink">
               Pengaturan tampilan

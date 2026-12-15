@@ -199,7 +199,7 @@ export function SensitivityExplorer({
   return (
     <div className="space-y-6">
       {/* 1. Golden Sensitivity Summary & Scientific Guardrail */}
-      <section className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6">
+      <section className="smr-card-warm p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-ocean/10 pb-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-support">
@@ -292,7 +292,7 @@ export function SensitivityExplorer({
 
       {/* 2. Interactive Controls (col-span-4) + Dominant Visual Comparison (col-span-8) with items-start */}
       <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
-        <div className="space-y-4 rounded-lg border border-ocean/[0.12] bg-white p-5 lg:col-span-4">
+        <div className="smr-card-warm space-y-4 p-4 sm:p-5 lg:col-span-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ocean/10 pb-3">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="h-4 w-4 text-tidal" aria-hidden="true" />

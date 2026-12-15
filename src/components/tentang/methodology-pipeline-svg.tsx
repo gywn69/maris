@@ -9,7 +9,7 @@ export function MethodologyPipelineSvg() {
   return (
     <section
       aria-label="Diagram Alur Metodologi Skrining SMR"
-      className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6"
+      className="smr-card-warm p-4 sm:p-6"
     >
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-ocean/10 pb-3">
         <div>

@@ -60,7 +60,7 @@ export function SegmentedControl<T extends string>({
         role="radiogroup"
         aria-labelledby={groupId}
         onKeyDown={handleKeyDown}
-        className="flex w-full flex-wrap items-stretch gap-1 rounded-md border border-ocean/14 bg-white/80 p-1 sm:inline-flex sm:w-auto sm:items-center"
+        className="flex w-full flex-wrap items-stretch gap-1 rounded-2xl border border-ocean/10 bg-[#ECE4D3]/80 p-1 sm:inline-flex sm:w-auto sm:items-center sm:rounded-full"
       >
         {options.map((opt) => {
           const active = opt.value === value;
@@ -74,11 +74,11 @@ export function SegmentedControl<T extends string>({
               tabIndex={active ? 0 : -1}
               onClick={() => onValueChange(opt.value)}
               className={cn(
-                "inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-sm px-3 py-1.5 text-center text-support font-semibold transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal disabled:cursor-not-allowed disabled:opacity-50 sm:flex-initial sm:px-3.5",
+                "inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-xl px-3.5 py-1.5 text-center text-support font-semibold transition-all focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal disabled:cursor-not-allowed disabled:opacity-50 sm:flex-initial sm:rounded-full sm:px-4",
                 opt.mono && "font-mono smr-tabular",
                 active
-                  ? "bg-tidal text-white shadow-sm"
-                  : "bg-transparent text-ink-secondary hover:bg-white/75 hover:text-ink"
+                  ? "bg-[image:var(--g-estuary)] text-white shadow-sm"
+                  : "bg-transparent text-ink-secondary hover:bg-[#FFFDF8]/70 hover:text-ink"
               )}
             >
               {opt.label}

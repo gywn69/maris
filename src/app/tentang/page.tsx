@@ -59,15 +59,12 @@ export default async function TentangPage() {
     <AppShell>
       <div className="min-w-0 w-full space-y-6">
         {/* 1. Editorial Header */}
-        <section className="rounded-lg border border-ocean/[0.12] bg-white p-4 sm:p-6">
+        <section className="smr-card-warm p-4 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] sm:text-support">
-                <span className="font-bold uppercase tracking-wide text-tidal-deep">
+              <div className="flex flex-wrap items-center gap-2 text-[12px] sm:text-support">
+                <span className="inline-flex items-center rounded-full bg-[#ECE4D3] px-3 py-1 font-semibold text-ink">
                   Metodologi &amp; Keterbukaan Ilmiah · Teluk Pakedai
-                </span>
-                <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
-                  |
                 </span>
                 <EvidenceStatus tone="hold" label="Validasi lapangan: belum dilakukan" />
               </div>
@@ -103,7 +100,7 @@ export default async function TentangPage() {
         {/* 3. Scannable Narrative Columns + Batas Tafsir Ilmiah */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-7">
-            <section className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6">
+            <section className="smr-card-warm p-4 sm:p-6">
               <h2 className="text-panel font-bold text-ink">
                 Apa yang Dilakukan SMR dan Ruang Lingkupnya
               </h2>
@@ -130,7 +127,7 @@ export default async function TentangPage() {
             </section>
 
             {/* 4. 9 Scientific Boundaries Specification Table */}
-            <section className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6">
+            <section className="smr-card-warm p-4 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ocean/10 pb-3">
                 <h2 className="text-panel font-bold text-ink">
                   Matriks 9 Batas Tafsir Ilmiah SMR

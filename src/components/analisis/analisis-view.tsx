@@ -210,15 +210,12 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
   return (
     <div className="min-w-0 w-full space-y-6">
       {/* Editorial Header & Methodological Guardrail */}
-      <section className="rounded-lg border border-ocean/[0.12] bg-white p-4 sm:p-6">
+      <section className="smr-card-warm p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] sm:text-support">
-              <span className="font-bold uppercase tracking-wide text-tidal-deep">
+            <div className="flex flex-wrap items-center gap-2 text-[12px] sm:text-support">
+              <span className="inline-flex items-center rounded-full bg-[#ECE4D3] px-3 py-1 font-semibold text-ink">
                 756 Unit · 243 Skenario · 3 Skala
-              </span>
-              <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
-                |
               </span>
               <EvidenceStatus tone="hold" label="Validasi lapangan: belum dilakukan" />
             </div>
@@ -245,7 +242,7 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
 
         <div
           role="note"
-          className="mt-4 flex items-start gap-3 rounded-md border border-ocean/15 bg-cloud px-4 py-3 text-support text-ink-secondary"
+          className="mt-4 flex items-start gap-3 rounded-2xl border border-ocean/12 bg-[#F3EDE0]/75 px-4 py-3 text-support text-ink-secondary"
         >
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-tidal-deep" aria-hidden="true" />
           <p className="leading-relaxed">
@@ -280,7 +277,7 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
           {/* 5-Metric Disagreement Strip on 756 Adequate Units */}
           <section
             aria-label="Ringkasan Metrik Patokan Stage 6F.1 (Cakupan Memadai 756 Unit)"
-            className="rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6"
+            className="smr-card-warm p-4 sm:p-6"
           >
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-ocean/10 pb-3">
               <h2 className="text-panel font-bold text-ink">

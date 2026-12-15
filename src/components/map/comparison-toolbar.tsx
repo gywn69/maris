@@ -53,10 +53,10 @@ export function ComparisonToolbar({
       role="region"
       aria-label="Toolbar perbandingan sinkron"
       className={cn(
-        "smr-v2-glass-panel pointer-events-auto z-30 rounded-md",
+        "smr-v2-glass-panel pointer-events-auto z-30 rounded-2xl",
         isMobile
-          ? "fixed left-3 right-3 top-[66px] space-y-1.5 p-2.5"
-          : "fixed left-3 top-[68px] flex max-w-[calc(100vw-136px)] flex-wrap items-center gap-1.5 px-2.5 py-1.5 xl:flex-nowrap"
+          ? "fixed left-3 right-3 top-[68px] space-y-1.5 p-2.5"
+          : "fixed left-3 top-[70px] flex max-w-[calc(100vw-136px)] flex-wrap items-center gap-1.5 px-3 py-1.5 xl:flex-nowrap"
       )}
     >
       {/* Row 1: Tab switcher + Layout (desktop) + Mobile Close */}

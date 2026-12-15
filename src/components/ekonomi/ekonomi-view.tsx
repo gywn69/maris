@@ -201,15 +201,12 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
   return (
     <div className="min-w-0 w-full space-y-6">
       {/* 1. Editorial Header */}
-      <section className="rounded-lg border border-ocean/[0.12] bg-white p-4 sm:p-6">
+      <section className="smr-card-warm p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] sm:text-support">
-              <span className="font-bold uppercase tracking-wide text-tidal-deep">
+            <div className="flex flex-wrap items-center gap-2 text-[12px] sm:text-support">
+              <span className="inline-flex items-center rounded-full bg-[#ECE4D3] px-3 py-1 font-semibold text-ink">
                 Ekonomi Sawah Pesisir · Tanjung Bunga &amp; Kuala Karang
-              </span>
-              <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
-                |
               </span>
               <EvidenceStatus
                 tone="hold"
@@ -299,7 +296,7 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
         aria-label="Kalkulator Nilai Produksi Bruto Padi Bersyarat"
         className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12"
       >
-        <div className="space-y-5 rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6 lg:col-span-8">
+        <div className="smr-card-warm space-y-5 p-4 sm:p-6 lg:col-span-8">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ocean/10 pb-3">
             <div className="flex items-center gap-2">
               <Calculator className="h-4 w-4 text-tidal" aria-hidden="true" />

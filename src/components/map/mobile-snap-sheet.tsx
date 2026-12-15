@@ -104,7 +104,7 @@ export function MobileSnapSheet({
       aria-label={title}
       style={{ height: sheetHeight }}
       className={cn(
-        "smr-v2-glass-sheet pointer-events-auto fixed inset-x-0 bottom-0 z-30 flex flex-col rounded-t-[18px] pb-[env(safe-area-inset-bottom)] md:mx-auto md:max-w-[600px]",
+        "smr-v2-glass-sheet pointer-events-auto fixed inset-x-0 bottom-0 z-30 flex flex-col rounded-t-[24px] pb-[env(safe-area-inset-bottom)] md:mx-auto md:max-w-[600px]",
         dragFraction === null ? "transition-[height] duration-200 ease-out" : ""
       )}
     >

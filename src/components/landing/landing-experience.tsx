@@ -2,93 +2,89 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, Compass, Layers, ShieldAlert } from "lucide-react";
-import { LandingHeroBackdrop } from "@/components/landing/landing-hero-backdrop";
 import {
-  SpatialGridSvg,
-  type SpatialGridMode,
-} from "@/components/landing/spatial-grid-svg";
+  ArrowDown,
+  ArrowUpRight,
+  BarChart3,
+  Calculator,
+  ChevronDown,
+  ClipboardCheck,
+  Compass,
+  FileText,
+  Layers,
+  ShieldAlert,
+} from "lucide-react";
+import { useReducedMotion } from "motion/react";
+import { LandingReconciliationSim } from "@/components/landing/landing-reconciliation-sim";
 import {
-  AccessibleTabs,
-  AccessibleTabsContent,
-  AccessibleTabsList,
-  AccessibleTabsTrigger,
-} from "@/components/ui/accessible-tabs";
+  LandingSpatialStage,
+  type DisagreementModelView,
+  type LandingStagePhase,
+} from "@/components/landing/landing-spatial-stage";
+import { SpatialGridSvg } from "@/components/landing/spatial-grid-svg";
 import { Button } from "@/components/ui/button";
 import { EvidenceStatus } from "@/components/ui/evidence-status";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { LandingPageData } from "@/lib/data/landing";
 import { formatAreaHa, formatIsoDateId, formatNumberId, formatPercentId } from "@/lib/formatters";
 import { MAP_CATEGORY_LABELS_ID } from "@/lib/geo/map-labels";
-import { useScrollScene } from "@/lib/motion/use-scroll-scene";
-import { SCREENING_CATEGORIES, type ScreeningCategory } from "@/lib/schemas";
+import { SCREENING_CATEGORIES } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
 interface CaraKerjaStep {
   id: string;
+  phase: LandingStagePhase;
   num: string;
   title: string;
   summary: string;
   caveat: string;
-  visualType: "grid" | "imagery";
-  gridMode?: SpatialGridMode;
-  visualCaption: string;
 }
 
 const CARA_KERJA_STEPS: readonly CaraKerjaStep[] = [
   {
     id: "step-mangrove",
+    phase: "step-0",
     num: "01",
     title: "Bukti sumber mangrove 2023",
     summary:
-      "Menyatukan sinyal keberadaan mangrove dari dua produk global (GMW v4 dan CGMD) pada masker piksel valid bersama 30 m serta dukungan temporal GMW 2025 tingkat unit.",
-    caveat: "Raster mentah 30 m Stage 5 tidak dibundel; hasil ditampilkan per unit skrining.",
-    visualType: "grid",
-    gridMode: "layer_mangrove",
-    visualCaption: "Unit dengan sinyal mangrove pada salah satu atau kedua sumber 2023.",
+      "Menyatukan sinyal keberadaan mangrove dari GMW v4 dan CGMD pada masker piksel valid bersama 30 m serta dukungan temporal GMW 2025 tingkat unit.",
+    caveat: "Raster mentah 30 m Stage 5 tidak dibundel; hasil ditampilkan per petak skrining.",
   },
   {
     id: "step-vegetation",
+    phase: "step-1",
     num: "02",
     title: "Kondisi vegetasi komposit 2025 dan 2026",
     summary:
       "Menampilkan komposit tahunan Sentinel-2 10 m untuk melihat tutupan vegetasi terkini secara visual sebagai pendukung pemeriksaan silang.",
     caveat: "Komposit tahunan mencerminkan agregasi musiman, bukan pemantauan waktu nyata.",
-    visualType: "imagery",
-    visualCaption: "Komposit ilmiah Sentinel-2 2026 warna asli 10 m dipotong tepat pada wilayah kajian.",
   },
   {
     id: "step-disagreement",
+    phase: "step-2",
     num: "03",
     title: "Kesesuaian dan ketidakpastian antarsumber",
     summary:
       "Menandai unit ketika kedua sumber mangrove 2023 saling berbeda atau sinyalnya masih lemah agar ketidakpastian data tidak disembunyikan.",
     caveat: "Perbedaan antarsumber menandai kebutuhan cek ulang, bukan pembuktian kerusakan.",
-    visualType: "grid",
-    gridMode: "layer_disagreement",
-    visualCaption: "Unit dengan perbedaan antarproduk mangrove 2023 (Stage 6D dan 6F.1).",
   },
   {
     id: "step-assets",
+    phase: "step-3",
     num: "04",
     title: "Aset produktif terpetakan (BIG dan RBI)",
     summary:
       "Menyilangkan petak analisis dengan poligon referensi lahan baku sawah (LBS), tambak, dan perkebunan agar potensi tumpang tindih lahan masyarakat terdeteksi sejak awal.",
     caveat: "Referensi terpetakan belum membuktikan status aktif, hak guna, atau tenurial di lapangan.",
-    visualType: "grid",
-    gridMode: "layer_assets",
-    visualCaption: "Unit yang memuat referensi aset produktif terpetakan (BIG/RBI).",
   },
   {
     id: "step-screening",
+    phase: "step-4",
     num: "05",
     title: "Urutan skrining dan syarat verifikasi",
     summary:
       "Menggabungkan seluruh bukti ke dalam lima kategori prioritas pemeriksaan lapangan agar tim mengetahui lokasi mana yang perlu diperiksa terlebih dahulu.",
     caveat: "Validasi habitat, hidrologi, dan tenurial berstatus HOLD (belum ada izin intervensi).",
-    visualType: "grid",
-    gridMode: "smr23",
-    visualCaption: "Hasil akhir 5 kategori skrining SMR pada baseline 792 unit (300 m).",
   },
 ];
 
@@ -97,487 +93,499 @@ const METRIC_TOGGLE_OPTIONS: ReadonlyArray<{ value: "units" | "area"; label: str
   { value: "area", label: "Statistik Luas (6.181,68 ha)" },
 ];
 
-export function LandingExperience({ data }: { data: LandingPageData }) {
-  const rootRef = React.useRef<HTMLDivElement | null>(null);
-  const closingRef = React.useRef<HTMLElement | null>(null);
-  const scroll = useScrollScene(closingRef, rootRef);
+const DISAGREEMENT_VIEW_OPTIONS: ReadonlyArray<{
+  value: DisagreementModelView;
+  label: string;
+}> = [
+  { value: "diff", label: "148 Petak Berbeda" },
+  { value: "gmw23", label: "Model GMW 2023" },
+  { value: "cgmd23", label: "Model CGMD 2023" },
+];
 
+const ROLE_CARDS = [
+  {
+    title: "Ringkasan eksekutif",
+    desc: "Pahami temuan pokok 2 desa pilot dan perbedaan basis unit versus luas.",
+    href: "/ringkasan",
+    cta: "Buka ringkasan",
+    Icon: FileText,
+  },
+  {
+    title: "Antrian verifikasi",
+    desc: "Tinjau daftar 28 lokasi prioritas aset dan 44 rekaman citra Sentinel-2.",
+    href: "/verifikasi",
+    cta: "Cek antrian bukti",
+    Icon: ClipboardCheck,
+  },
+  {
+    title: "Analisis & sensitivitas",
+    desc: "Uji perbandingan 3 model, 243 skenario aturan, serta efek skala 150/300/600 m.",
+    href: "/analisis",
+    cta: "Buka lab analisis",
+    Icon: BarChart3,
+  },
+  {
+    title: "Konteks ekonomi sawah",
+    desc: "Hitung ilustrasi nilai produksi bruto sawah dan titik impas survei lapangan.",
+    href: "/ekonomi",
+    cta: "Buka kalkulator",
+    Icon: Calculator,
+  },
+] as const;
+
+const FAQ_ITEMS = [
+  {
+    q: "Apakah kategori merah berarti konflik lahan atau kerusakan pasti?",
+    a: "Bukan. Warna merah (Periksa lahan produktif) menandai irisan indikatif antara bukti mangrove dengan poligon referensi aset produktif BIG/RBI. Kepemilikan lahan, pemanfaatan aktif saat ini, dan status ekologi tetap wajib diperiksa di lapangan.",
+  },
+  {
+    q: "Jika suatu petak tidak ada indikasi, apakah berarti lokasi tersebut aman untuk proyek?",
+    a: "Tidak. Tidak ditemukan indikasi dalam skrining berarti belum ada sinyal pada cakupan data 2023, GMW 2025, dan aset rujukan, bukan bukti keamanan ekologi, hidrologi, ataupun kepemilikan.",
+  },
+  {
+    q: "Mengapa 36 unit berdata kurang tidak digabung langsung dengan 756 unit cukup?",
+    a: "Karena ke-36 unit itu adalah potongan kecil di tepi sungai atau batas desa (hanya 0,15% luas daratan, 9,43 ha) yang piksel valid 30 m-nya kurang dari 10 piksel. Memisahkan keduanya mencegah bias jumlah sel.",
+  },
+  {
+    q: "Bagaimana jika di lapangan hanya salah satu sumber peta yang tepat?",
+    a: "Justru karena itu SMR menyajikan keduanya secara transparan. Melalui halaman Peta dan Analisis, pengelola dapat membandingkan GMW 2023, CGMD 2023, dan gabungan SMR sebelum menyusun agenda survei.",
+  },
+  {
+    q: "Apakah data proyek ini sudah memiliki izin intervensi fisik?",
+    a: "Belum. Seluruh 792 unit saat ini berstatus belum diotorisasi (NOT_AUTHORIZED), dan validasi lapangan independen masih berstatus HOLD hingga pemeriksaan tapak dan konsultasi pemangku kepentingan selesai.",
+  },
+] as const;
+
+export function LandingExperience({ data }: { data: LandingPageData }) {
+  const prefersReducedMotion = Boolean(useReducedMotion());
+
+  const [isDesktopViewport, setIsDesktopViewport] = React.useState(false);
+  const [activePhase, setActivePhase] = React.useState<LandingStagePhase>("hero");
+  const [disagreementView, setDisagreementView] =
+    React.useState<DisagreementModelView>("diff");
   const [activeCaraKerjaIdx, setActiveCaraKerjaIdx] = React.useState(0);
   const [temuanBasis, setTemuanBasis] = React.useState<"units" | "area">("units");
-  const [revealedSections, setRevealedSections] = React.useState<Record<string, boolean>>({});
 
+  const heroTriggerRef = React.useRef<HTMLDivElement | null>(null);
+  const disagreementTriggerRef = React.useRef<HTMLDivElement | null>(null);
   const stepRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
-  const sceneRefs = React.useRef<Record<string, HTMLElement | null>>({});
+
+  React.useEffect(() => {
+    const syncViewport = () => {
+      setIsDesktopViewport(window.innerWidth >= 1024);
+    };
+    syncViewport();
+    window.addEventListener("resize", syncViewport);
+    return () => window.removeEventListener("resize", syncViewport);
+  }, []);
 
   React.useEffect(() => {
     if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") {
       return;
     }
 
-    const stepObserver = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const idxAttr = entry.target.getAttribute("data-step-index");
-            if (idxAttr !== null) {
-              setActiveCaraKerjaIdx(Number(idxAttr));
+          if (!entry.isIntersecting) continue;
+          const phaseAttr = entry.target.getAttribute("data-stage-phase") as LandingStagePhase | null;
+          if (phaseAttr) {
+            setActivePhase(phaseAttr);
+            if (phaseAttr.startsWith("step-")) {
+              const idx = Number(phaseAttr.replace("step-", ""));
+              if (!Number.isNaN(idx)) setActiveCaraKerjaIdx(idx);
             }
           }
         }
       },
-      { rootMargin: "-35% 0px -45% 0px", threshold: 0.1 }
+      { rootMargin: "-38% 0px -42% 0px", threshold: 0.05 }
     );
 
+    if (heroTriggerRef.current) observer.observe(heroTriggerRef.current);
+    if (disagreementTriggerRef.current) observer.observe(disagreementTriggerRef.current);
     for (const el of stepRefs.current) {
-      if (el) stepObserver.observe(el);
+      if (el) observer.observe(el);
     }
 
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const id = entry.target.getAttribute("data-reveal-id");
-            if (id) {
-              setRevealedSections((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
-            }
-          }
-        }
-      },
-      { threshold: 0.08 }
-    );
-
-    for (const el of Object.values(sceneRefs.current)) {
-      if (el) revealObserver.observe(el);
-    }
-
-    return () => {
-      stepObserver.disconnect();
-      revealObserver.disconnect();
-    };
+    return () => observer.disconnect();
   }, []);
 
   const activeStep = CARA_KERJA_STEPS[activeCaraKerjaIdx] ?? CARA_KERJA_STEPS[0]!;
 
-  const getRevealClass = (id: string) => {
-    if (scroll.reducedMotion) return "opacity-100 translate-y-0";
-    return revealedSections[id]
-      ? "opacity-100 translate-y-0 transition-all duration-300 ease-out"
-      : "opacity-95 translate-y-2 transition-all duration-300 ease-out";
-  };
-
   return (
-    <div ref={rootRef} className="w-full overflow-x-clip">
+    <div className="w-full overflow-x-clip bg-[#F7F3EA] text-ink">
       {/* ====================================================================
-          SCENE 1: PENGENALAN ("From Coastline to Decision" Full-Bleed Hero)
+          UNIFIED SCROLLYTELLING CANVAS: SCENES 1, 2 & 3
          ==================================================================== */}
-      <section
-        id="pengenalan"
-        data-scene="1"
-        aria-label="Pengenalan SMR"
-        className="relative flex min-h-[calc(100svh-4px)] flex-col justify-between overflow-hidden bg-[#0A2029] pb-14 pt-20 text-white sm:min-h-[680px] sm:pb-14 sm:pt-28 lg:min-h-[92dvh] lg:pb-14 lg:pt-32"
-      >
-        <LandingHeroBackdrop
-          datasetVersion={data.datasetVersion}
-          imagery2026RgbUrl={data.imagery2026RgbUrl}
-          imagery2026RgbMobileUrl={data.imagery2026RgbMobileUrl}
-          imagery2026Coordinates={data.imagery2026Coordinates}
-        />
+      <div className="relative w-full">
+        {/* Desktop Sticky Full-Viewport Live Spatial Stage */}
+        {isDesktopViewport ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none sticky top-0 z-0 h-[100dvh] w-full overflow-hidden"
+          >
+            <LandingSpatialStage
+              datasetVersion={data.datasetVersion}
+              activePhase={activePhase}
+              disagreementModelView={disagreementView}
+              imagery2026RgbUrl={data.imagery2026RgbUrl}
+              imagery2026RgbMobileUrl={data.imagery2026RgbMobileUrl}
+              imagery2026Coordinates={data.imagery2026Coordinates}
+              svgViewBox={data.svgViewBox}
+              cells={data.cells}
+              reducedMotion={prefersReducedMotion}
+            />
+          </div>
+        ) : null}
 
-        <div className="relative z-10 mx-auto my-auto grid w-full max-w-[1440px] grid-cols-1 items-end gap-6 px-3.5 sm:gap-8 sm:px-6 lg:grid-cols-12">
-          <div className="space-y-5 sm:space-y-6 lg:col-span-7">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] font-semibold tracking-wide text-[#CFE3DC] sm:text-[12px]">
-              <span className="uppercase">Teluk Pakedai · Kubu Raya, Kalbar</span>
-              <span aria-hidden="true" className="hidden text-white/40 sm:inline">
-                |
-              </span>
-              <span className="text-[#F7DF9C]">Belum diverifikasi secara independen</span>
-            </div>
+        {/* Foreground Scroll Narrative Track (overlaps sticky stage on desktop) */}
+        <div className="relative z-10 lg:-mt-[100dvh]">
+          {/* ----------------------------------------------------------------
+              SCENE 1: PENGENALAN
+             ---------------------------------------------------------------- */}
+          <section
+            id="pengenalan"
+            data-scene="1"
+            aria-label="Pengenalan SMR"
+            className="relative mx-auto flex max-w-[1440px] flex-col justify-center px-3.5 pb-8 pt-24 sm:px-6 sm:pb-12 sm:pt-28 lg:min-h-[100dvh] lg:py-24"
+          >
+            <div
+              ref={heroTriggerRef}
+              data-stage-phase="hero"
+              className="space-y-5 lg:w-[44%] xl:w-[41%]"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded-full bg-[#ECE4D3] px-3 py-1 text-[12px] font-semibold text-ink">
+                  Teluk Pakedai · Kubu Raya, Kalbar
+                </span>
+                <EvidenceStatus
+                  tone="hold"
+                  label="Belum diverifikasi secara independen"
+                />
+              </div>
 
-            <h1 className="max-w-2xl font-sans text-[clamp(1.85rem,6.8vw,3.85rem)] font-bold leading-[1.08] tracking-[-0.03em] text-white">
-              Memahami pesisir. Menjaga masa depan.
-            </h1>
+              <h1 className="font-sans text-[clamp(2rem,4.5vw,3.6rem)] font-bold leading-[1.06] tracking-[-0.03em] text-ink">
+                Memahami pesisir. Menjaga masa depan.
+              </h1>
 
-            <p className="max-w-xl text-[15px] leading-[1.6] text-[#E6F1ED] sm:text-[18px]">
-              Spatial Mangrove Reconciliation (SMR) memadukan data mangrove dan peta lahan produktif di{" "}
-              <strong className="font-semibold text-white">Desa Kuala Karang</strong> dan{" "}
-              <strong className="font-semibold text-white">Desa Tanjung Bunga</strong> untuk menyusun urutan pemeriksaan lapangan yang transparan, sebelum keputusan intervensi diambil.
-            </p>
+              <p className="max-w-xl text-[15.5px] leading-[1.65] text-ink-secondary sm:text-[17px]">
+                Spatial Mangrove Reconciliation (SMR) memadukan data mangrove dan peta lahan produktif di{" "}
+                <strong className="font-semibold text-ink">Desa Kuala Karang</strong> dan{" "}
+                <strong className="font-semibold text-ink">Desa Tanjung Bunga</strong> untuk menyusun urutan pemeriksaan lapangan yang transparan, sebelum keputusan intervensi diambil.
+              </p>
 
-            <div className="flex flex-col gap-2.5 pt-1 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center">
-              <Link
-                href="/peta"
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm bg-white px-5 py-3 text-body font-bold text-[#102F3A] shadow-glass-md transition-colors hover:bg-[#E8F2EE] focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white min-[420px]:w-auto"
-              >
-                <span>Jelajahi peta</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+              <div className="flex flex-col gap-2.5 pt-1 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center">
+                <Button variant="primary" size="lg" asChild className="w-full min-[420px]:w-auto">
+                  <Link href="/peta">
+                    <span>Jelajahi peta</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </Button>
+                <Button variant="outline" size="lg" asChild className="w-full min-[420px]:w-auto">
+                  <a href="#permasalahan">
+                    <span>Kenali SMR</span>
+                    <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </Button>
+              </div>
+
+              {/* 3-stat warm sand bar */}
+              <dl className="grid grid-cols-3 gap-2 rounded-2xl border border-ocean/10 bg-[#FFFDF8]/95 p-3.5 shadow-[0_6px_22px_rgba(16,47,58,0.06)] sm:gap-4 sm:p-4">
+                <div>
+                  <dt className="text-[11.5px] font-semibold text-ink-secondary">Wilayah pilot</dt>
+                  <dd className="mt-1 whitespace-nowrap font-mono text-[14px] font-bold text-ink smr-tabular min-[390px]:text-[15.5px] sm:text-[20px]">
+                    2 desa
+                  </dd>
+                </div>
+                <div className="border-l border-ocean/10 pl-2.5 sm:pl-4">
+                  <dt className="text-[11.5px] font-semibold text-ink-secondary">Luas kajian</dt>
+                  <dd className="mt-1 whitespace-nowrap font-mono text-[14px] font-bold text-ink smr-tabular min-[390px]:text-[15.5px] sm:text-[20px]">
+                    {formatNumberId(data.totalAreaHa, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}{" "}
+                    ha
+                  </dd>
+                </div>
+                <div className="border-l border-ocean/10 pl-2.5 sm:pl-4">
+                  <dt className="text-[11.5px] font-semibold text-ink-secondary">Petak analisis</dt>
+                  <dd className="mt-1 whitespace-nowrap font-mono text-[14px] font-bold text-ink smr-tabular min-[390px]:text-[15.5px] sm:text-[20px]">
+                    {formatNumberId(data.totalUnits)} unit
+                  </dd>
+                </div>
+              </dl>
+
               <a
                 href="#permasalahan"
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm border border-white/30 bg-[#0A2029]/60 px-5 py-3 text-body font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white min-[420px]:w-auto"
+                className="inline-flex min-h-[44px] items-center gap-2 text-[13.5px] font-semibold text-tidal-deep transition-colors hover:text-ink"
               >
-                <span>Kenali SMR</span>
-                <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Gulir untuk menelusuri alur bukti skrining</span>
               </a>
             </div>
+          </section>
 
-            <dl className="grid max-w-xl grid-cols-3 gap-2 rounded-md border border-white/15 bg-[#0A2029]/65 p-3 backdrop-blur-sm sm:gap-4 sm:rounded-none sm:border-x-0 sm:border-b-0 sm:border-t sm:border-white/20 sm:bg-transparent sm:p-0 sm:pt-5 sm:backdrop-blur-none">
-              <div>
-                <dt className="text-[11px] font-medium text-[#B7D5CB] sm:text-[12px]">Wilayah pilot</dt>
-                <dd className="mt-1 whitespace-nowrap font-mono text-[13.5px] font-bold text-white smr-tabular min-[390px]:text-[15px] sm:text-[22px]">
-                  2 desa
-                </dd>
+          {/* Mobile Sticky Live Spatial Map Window above Scenes 2 & 3 */}
+          {!isDesktopViewport ? (
+            <div className="sticky top-[70px] z-20 mx-3.5 mb-5 lg:hidden">
+              <div className="h-[31svh] min-h-[215px] max-h-[265px] overflow-hidden rounded-[22px] border border-ocean/15 shadow-[0_12px_28px_rgba(16,47,58,0.16)]">
+                <LandingSpatialStage
+                  datasetVersion={data.datasetVersion}
+                  activePhase={activePhase}
+                  disagreementModelView={disagreementView}
+                  imagery2026RgbUrl={data.imagery2026RgbUrl}
+                  imagery2026RgbMobileUrl={data.imagery2026RgbMobileUrl}
+                  imagery2026Coordinates={data.imagery2026Coordinates}
+                  svgViewBox={data.svgViewBox}
+                  cells={data.cells}
+                  reducedMotion={prefersReducedMotion}
+                />
               </div>
-              <div>
-                <dt className="text-[11px] font-medium text-[#B7D5CB] sm:text-[12px]">Luas kajian</dt>
-                <dd className="mt-1 whitespace-nowrap font-mono text-[13.5px] font-bold text-white smr-tabular min-[390px]:text-[15px] sm:text-[22px]">
-                  {formatNumberId(data.totalAreaHa, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}{" "}
-                  ha
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[11px] font-medium text-[#B7D5CB] sm:text-[12px]">Petak analisis</dt>
-                <dd className="mt-1 whitespace-nowrap font-mono text-[13.5px] font-bold text-white smr-tabular min-[390px]:text-[15px] sm:text-[22px]">
-                  {formatNumberId(data.totalUnits)} unit
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </div>
+            </div>
+          ) : null}
 
-        {/* Bottom Scroll Cue */}
-        <div className="relative z-10 mx-auto mb-9 mt-6 flex w-full max-w-[1440px] items-center justify-between px-3.5 sm:mb-0 sm:mt-8 sm:px-6">
-          <a
-            href="#permasalahan"
-            className="inline-flex min-h-[44px] items-center gap-2 text-[13px] font-medium text-[#D5E6E0] transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          {/* ----------------------------------------------------------------
+              SCENE 2: PERMASALAHAN (Narrative Card Driving Live Stage)
+             ---------------------------------------------------------------- */}
+          <section
+            id="permasalahan"
+            data-scene="2"
+            aria-label="Permasalahan perbedaan sumber data"
+            className="mx-auto max-w-[1440px] px-3.5 py-6 sm:px-6 lg:min-h-[82dvh] lg:py-20"
           >
-            <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Gulir untuk menelusuri alur bukti skrining</span>
-          </a>
-        </div>
-      </section>
-
-      {/* ====================================================================
-          SCENE 2: PERMASALAHAN (Editorial Top Header + Full-Width Comparison Stage)
-         ==================================================================== */}
-      <section
-        id="permasalahan"
-        data-scene="2"
-        data-reveal-id="scene2"
-        ref={(el) => {
-          sceneRefs.current.scene2 = el;
-        }}
-        aria-label="Permasalahan perbedaan sumber data"
-        className={cn("border-b border-ocean/10 bg-cloud py-12 sm:py-20 lg:py-24", getRevealClass("scene2"))}
-      >
-        <div className="mx-auto max-w-[1440px] space-y-8 px-3.5 sm:space-y-10 sm:px-6">
-          <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12">
-            <div className="space-y-3 lg:col-span-7">
-              <span className="text-support font-bold uppercase tracking-wider text-tidal-deep">
-                01 / Permasalahan
+            <div
+              ref={disagreementTriggerRef}
+              data-stage-phase="disagreement"
+              className="smr-card-warm space-y-5 p-5 sm:p-7 lg:w-[44%] xl:w-[41%]"
+            >
+              <span className="inline-flex items-center rounded-full bg-[image:var(--g-estuary)] px-3.5 py-1 text-[12px] font-semibold text-white">
+                Masalahnya
               </span>
-              <h2 className="text-page font-bold leading-tight text-ink sm:text-[36px]">
+
+              <h2 className="text-page font-bold leading-tight text-ink sm:text-[32px]">
                 Satu wilayah. Informasi berbeda.
               </h2>
-              <p className="max-w-2xl text-body leading-relaxed text-ink-secondary">
-                Pemilihan sumber peta mangrove dapat mengubah lokasi yang dianggap prioritas. Mengandalkan satu sumber saja berisiko melewatkan tumpang tindih lahan masyarakat maupun area yang memerlukan pengecekan ulang.
-              </p>
-            </div>
 
-            <div className="border-l-2 border-tidal pl-5 lg:col-span-5">
-              <div className="font-mono text-[32px] font-bold leading-none text-ink smr-tabular">
-                {formatNumberId(data.gmwVsCgmdDiffUnits)} dari 756
-              </div>
-              <p className="mt-2 text-body font-medium text-ink">
-                unit berdata cukup ({formatPercentId(data.gmwVsCgmdDiffPct)} unit ·{" "}
-                <span className="font-mono">
-                  {formatAreaHa(data.gmwVsCgmdDiffAreaHa, { areaType: "unit" })}
-                </span>
-                ) berbeda kategori antara Model GMW 2023 dan Model CGMD 2023.
+              <p className="text-body leading-relaxed text-ink-secondary">
+                Pemilihan sumber peta mangrove dapat mengubah lokasi yang dianggap prioritas. Mengandalkan satu peta saja berisiko melewatkan tumpang tindih lahan warga maupun area yang perlu cek ulang.
               </p>
-              <p className="mt-2 text-support leading-relaxed text-ink-secondary">
-                Keduanya memakai dukungan temporal bersama{" "}
-                <strong className="text-ink">GMW 2025</strong>; perbedaan antarmodel bukan bukti kerusakan atau akurasi lapangan.
-              </p>
-            </div>
-          </div>
 
-          {/* Full-width identical-scale grid comparison */}
-          <div className="space-y-4">
-            <div className="hidden grid-cols-2 gap-6 md:grid">
-              <div className="rounded-lg border border-ocean/[0.12] bg-white p-5">
-                <div className="mb-3 flex items-baseline justify-between border-b border-ocean/10 pb-2.5">
-                  <h3 className="text-section font-bold text-ink">Model GMW 2023</h3>
-                  <span className="font-mono text-[12px] text-ink-secondary">Grid 300 m · GMW v4</span>
+              <div className="rounded-2xl border border-[#C99A43]/35 bg-[#FCF7EC] p-4">
+                <div className="font-mono text-[28px] font-bold leading-none text-ink smr-tabular sm:text-[32px]">
+                  {formatNumberId(data.gmwVsCgmdDiffUnits)} dari 756
                 </div>
-                <SpatialGridSvg
-                  viewBox={data.svgViewBox}
-                  cells={data.cells}
-                  mode="gmw23"
-                  ariaLabel="Peta grid keputusan 300 m berdasarkan Model GMW 2023"
-                  className="mx-auto max-h-[380px]"
-                  deferUntilMounted
-                />
+                <p className="mt-2 text-body font-medium leading-snug text-ink">
+                  unit berdata cukup ({formatPercentId(data.gmwVsCgmdDiffPct)} unit ·{" "}
+                  <span className="font-mono">
+                    {formatAreaHa(data.gmwVsCgmdDiffAreaHa, { areaType: "unit" })}
+                  </span>
+                  ) berbeda kategori antara Model GMW 2023 dan Model CGMD 2023.
+                </p>
+                <p className="mt-1.5 text-[12.5px] leading-snug text-[#5C400D]">
+                  Keduanya memakai dukungan temporal bersama <strong>GMW 2025</strong>; perbedaan antarmodel bukan bukti kerusakan atau akurasi lapangan.
+                </p>
               </div>
 
-              <div className="rounded-lg border border-ocean/[0.12] bg-white p-5">
-                <div className="mb-3 flex items-baseline justify-between border-b border-ocean/10 pb-2.5">
-                  <h3 className="text-section font-bold text-ink">Model CGMD 2023</h3>
-                  <span className="font-mono text-[12px] text-ink-secondary">Grid 300 m · CGMD</span>
+              {/* Direct Stage Layer Switcher */}
+              <div className="space-y-2">
+                <div className="text-[12.5px] font-semibold text-ink-secondary">
+                  Sorot lapisan di peta:
                 </div>
-                <SpatialGridSvg
-                  viewBox={data.svgViewBox}
-                  cells={data.cells}
-                  mode="cgmd23"
-                  ariaLabel="Peta grid keputusan 300 m berdasarkan Model CGMD 2023"
-                  className="mx-auto max-h-[380px]"
-                  deferUntilMounted
-                />
-              </div>
-            </div>
-
-            <div className="md:hidden">
-              <AccessibleTabs defaultValue="gmw">
-                <AccessibleTabsList className="w-full justify-center">
-                  <AccessibleTabsTrigger value="gmw">Model GMW 2023</AccessibleTabsTrigger>
-                  <AccessibleTabsTrigger value="cgmd">Model CGMD 2023</AccessibleTabsTrigger>
-                </AccessibleTabsList>
-                <AccessibleTabsContent value="gmw">
-                  <div className="rounded-lg border border-ocean/[0.12] bg-white p-4">
-                    <SpatialGridSvg
-                      viewBox={data.svgViewBox}
-                      cells={data.cells}
-                      mode="gmw23"
-                      ariaLabel="Peta grid keputusan 300 m berdasarkan Model GMW 2023"
-                      className="mx-auto max-h-[340px]"
-                      deferUntilMounted
-                    />
-                  </div>
-                </AccessibleTabsContent>
-                <AccessibleTabsContent value="cgmd">
-                  <div className="rounded-lg border border-ocean/[0.12] bg-white p-4">
-                    <SpatialGridSvg
-                      viewBox={data.svgViewBox}
-                      cells={data.cells}
-                      mode="cgmd23"
-                      ariaLabel="Peta grid keputusan 300 m berdasarkan Model CGMD 2023"
-                      className="mx-auto max-h-[340px]"
-                      deferUntilMounted
-                    />
-                  </div>
-                </AccessibleTabsContent>
-              </AccessibleTabs>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ocean/10 pt-4">
-              <div className="flex flex-wrap items-center gap-3 text-support text-ink-secondary">
-                <span className="font-semibold text-ink">Kategori skrining:</span>
-                {(Object.keys(SCREENING_CATEGORIES) as ScreeningCategory[]).map((cat) => {
-                  const meta = SCREENING_CATEGORIES[cat];
-                  return (
-                    <span key={cat} className="inline-flex items-center gap-1.5">
-                      <span
-                        aria-hidden="true"
-                        className="h-3 w-3 rounded-[3px]"
-                        style={{
-                          backgroundColor: meta.swatchHex,
-                          border: meta.borderHex
-                            ? `1px solid ${meta.borderHex}`
-                            : "1px solid rgba(16,47,58,0.22)",
+                <div
+                  role="radiogroup"
+                  aria-label="Pilih tampilan perbandingan di peta beranda"
+                  className="grid grid-cols-1 gap-1.5 min-[420px]:grid-cols-3"
+                >
+                  {DISAGREEMENT_VIEW_OPTIONS.map((opt) => {
+                    const active = disagreementView === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setDisagreementView(opt.value);
+                          setActivePhase("disagreement");
                         }}
-                      />
-                      <span>{MAP_CATEGORY_LABELS_ID[cat].label}</span>
-                    </span>
-                  );
-                })}
+                        className={cn(
+                          "min-h-[44px] cursor-pointer rounded-full border px-3 py-1.5 text-center text-[12px] font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                          active
+                            ? "border-ocean bg-[image:var(--g-estuary)] text-white shadow-xs"
+                            : "border-ocean/15 bg-[#F7F3EA] text-ink hover:border-tidal/45"
+                        )}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <Button variant="outline" size="md" asChild className="w-full min-[440px]:w-auto">
+              <Button variant="outline" size="md" asChild className="w-full sm:w-auto">
                 <Link href="/analisis">
                   <span>Lihat Matriks Perbandingan Lengkap</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      {/* ====================================================================
-          SCENE 3: CARA KERJA (Reversed Sticky Layer Reveal: Canvas Left, Steps Right)
-         ==================================================================== */}
-      <section
-        id="cara-kerja"
-        data-scene="3"
-        data-reveal-id="scene3"
-        ref={(el) => {
-          sceneRefs.current.scene3 = el;
-        }}
-        aria-label="Cara kerja penggabungan bukti"
-        className={cn("border-b border-ocean/10 bg-white py-12 sm:py-20 lg:py-24", getRevealClass("scene3"))}
-      >
-        <div className="mx-auto max-w-[1440px] px-3.5 sm:px-6">
-          <div className="max-w-2xl space-y-2">
-            <span className="text-support font-bold uppercase tracking-wider text-tidal-deep">
-              02 / Cara Kerja
-            </span>
-            <h2 className="text-page font-bold leading-tight text-ink sm:text-[36px]">
-              Mempertemukan berbagai bukti.
-            </h2>
-            <p className="text-body leading-relaxed text-ink-secondary">
-              SMR menyusun bukti secara bertahap pada setiap kotak grid 300 m sebelum menyarankan urutan pemeriksaan lapangan. Pilih langkah berikut untuk melihat lapisan bukti yang dipertemukan.
-            </p>
-          </div>
+          {/* ----------------------------------------------------------------
+              SCENE 3: CARA KERJA (5 Scrollytelling Step Cards Driving Stage)
+             ---------------------------------------------------------------- */}
+          <section
+            id="cara-kerja"
+            data-scene="3"
+            aria-label="Cara kerja penggabungan bukti"
+            className="mx-auto max-w-[1440px] px-3.5 pb-14 pt-6 sm:px-6 lg:pb-28 lg:pt-12"
+          >
+            <div className="space-y-5 lg:w-[44%] xl:w-[41%]">
+              <div className="smr-card-warm space-y-2.5 p-5 sm:p-6">
+                <span className="inline-flex items-center rounded-full bg-[#ECE4D3] px-3 py-1 text-[12px] font-semibold text-ink">
+                  Cara kerja
+                </span>
+                <h2 className="text-page font-bold leading-tight text-ink sm:text-[32px]">
+                  Mempertemukan berbagai bukti.
+                </h2>
+                <p className="text-body leading-relaxed text-ink-secondary">
+                  SMR menyusun bukti secara bertahap pada setiap petak 300 m sebelum menyarankan urutan pemeriksaan lapangan. Gulir atau pilih langkah untuk melihat lapisan bukti di peta.
+                </p>
 
-          <div className="mt-7 grid grid-cols-1 items-start gap-8 sm:mt-10 lg:grid-cols-12 lg:gap-10">
-            {/* Sticky Visual Frame on Left (plus inline interactive mobile controls) */}
-            <div className="lg:sticky lg:top-20 lg:col-span-6">
-              <div className="rounded-lg border border-ocean/[0.12] bg-cloud p-3.5 sm:p-5">
-                {/* Mobile 5-step horizontal selector right above the canvas */}
+                {/* Mobile quick pill bar */}
                 <div
                   role="tablist"
                   aria-label="Pilih lapisan cara kerja"
-                  className="mb-3 grid grid-cols-5 gap-1.5 lg:hidden"
+                  className="grid grid-cols-5 gap-1.5 pt-2 lg:hidden"
                 >
                   {CARA_KERJA_STEPS.map((step, idx) => {
-                    const isActive = idx === activeCaraKerjaIdx;
+                    const active = idx === activeCaraKerjaIdx;
                     return (
                       <button
                         key={step.id}
                         type="button"
                         role="tab"
-                        aria-selected={isActive}
-                        onClick={() => setActiveCaraKerjaIdx(idx)}
+                        aria-selected={active}
+                        onClick={() => {
+                          setActiveCaraKerjaIdx(idx);
+                          setActivePhase(step.phase);
+                        }}
                         className={cn(
-                          "flex min-h-[44px] cursor-pointer flex-col items-center justify-center rounded-sm border font-mono text-[12px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
-                          isActive
-                            ? "border-tidal bg-tidal text-white shadow-xs"
-                            : "border-ocean/15 bg-white text-ink hover:border-tidal/40"
+                          "min-h-[44px] cursor-pointer rounded-full border font-mono text-[12px] font-bold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
+                          active
+                            ? "border-ocean bg-[image:var(--g-estuary)] text-white shadow-xs"
+                            : "border-ocean/15 bg-[#F7F3EA] text-ink"
                         )}
                       >
-                        <span>{step.num}</span>
+                        {step.num}
                       </button>
                     );
                   })}
                 </div>
+              </div>
 
-                <div className="mb-3 flex items-center justify-between gap-2 border-b border-ocean/10 pb-2.5">
-                  <span className="font-mono text-support font-bold text-tidal-deep">
-                    Lapisan {activeStep.num} / 05
+              {/* Mobile active card preview */}
+              <div className="smr-card-warm space-y-2.5 p-4 lg:hidden">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-full bg-[image:var(--g-estuary)] px-2.5 py-0.5 font-mono text-[11.5px] font-bold text-white">
+                    Langkah {activeStep.num}
                   </span>
-                  <span className="text-right text-support font-semibold text-ink">
-                    {activeStep.title}
+                  <span className="text-[12px] font-semibold text-ink-secondary">
+                    {activeCaraKerjaIdx + 1} dari 5
                   </span>
                 </div>
-
-                <div className="flex min-h-[280px] items-center justify-center rounded-md border border-ocean/10 bg-white p-3 sm:min-h-[430px] sm:p-4">
-                  {activeStep.visualType === "imagery" ? (
-                    <img
-                      src={data.imagery2026RgbUrl}
-                      alt="Komposit tahunan Sentinel-2 2026 10 m wilayah kajian Teluk Pakedai"
-                      width={776}
-                      height={1613}
-                      loading="lazy"
-                      className="max-h-[300px] w-auto object-contain transition-opacity duration-200 sm:max-h-[390px]"
-                    />
-                  ) : (
-                    <SpatialGridSvg
-                      viewBox={data.svgViewBox}
-                      cells={data.cells}
-                      mode={activeStep.gridMode ?? "smr23"}
-                      ariaLabel={`${activeStep.title}: ${activeStep.visualCaption}`}
-                      className="max-h-[300px] transition-opacity duration-200 sm:max-h-[390px]"
-                      deferUntilMounted
-                    />
-                  )}
-                </div>
-
-                <p className="mt-3 text-support leading-snug text-ink-secondary">
-                  {activeStep.visualCaption}
+                <h3 className="text-panel font-bold text-ink">{activeStep.title}</h3>
+                <p className="text-body leading-relaxed text-ink-secondary">{activeStep.summary}</p>
+                <p className="rounded-xl bg-[#F3EDE0] px-3 py-2 text-[12.5px] text-ink-secondary">
+                  <strong className="font-semibold text-ink">Batasan:</strong> {activeStep.caveat}
                 </p>
-
-                {/* Mobile Active Step Narrative + Prev/Next */}
-                <div className="mt-3.5 space-y-2.5 rounded-md border border-ocean/12 bg-white p-3.5 lg:hidden">
-                  <h3 className="text-[16px] font-bold text-ink">{activeStep.title}</h3>
-                  <p className="text-[13.5px] leading-relaxed text-ink-secondary">
-                    {activeStep.summary}
-                  </p>
-                  <p className="text-[12.5px] leading-snug text-ink-secondary">
-                    <strong className="font-semibold text-ink">Batasan:</strong> {activeStep.caveat}
-                  </p>
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <button
-                      type="button"
-                      disabled={activeCaraKerjaIdx === 0}
-                      onClick={() => setActiveCaraKerjaIdx((i) => Math.max(0, i - 1))}
-                      className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-sm border border-ocean/20 bg-cloud px-3 text-[13px] font-semibold text-ink transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-45"
-                    >
-                      Sebelumnya
-                    </button>
-                    <button
-                      type="button"
-                      disabled={activeCaraKerjaIdx === CARA_KERJA_STEPS.length - 1}
-                      onClick={() =>
-                        setActiveCaraKerjaIdx((i) => Math.min(CARA_KERJA_STEPS.length - 1, i + 1))
-                      }
-                      className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-sm bg-tidal px-3 text-[13px] font-semibold text-white transition-colors hover:bg-tidal-deep disabled:cursor-not-allowed disabled:opacity-45"
-                    >
-                      Berikutnya
-                    </button>
-                  </div>
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={activeCaraKerjaIdx === 0}
+                    onClick={() => {
+                      const prevIdx = Math.max(0, activeCaraKerjaIdx - 1);
+                      setActiveCaraKerjaIdx(prevIdx);
+                      setActivePhase(CARA_KERJA_STEPS[prevIdx]!.phase);
+                    }}
+                  >
+                    Sebelumnya
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="primary"
+                    disabled={activeCaraKerjaIdx === CARA_KERJA_STEPS.length - 1}
+                    onClick={() => {
+                      const nextIdx = Math.min(CARA_KERJA_STEPS.length - 1, activeCaraKerjaIdx + 1);
+                      setActiveCaraKerjaIdx(nextIdx);
+                      setActivePhase(CARA_KERJA_STEPS[nextIdx]!.phase);
+                    }}
+                  >
+                    Berikutnya
+                  </Button>
                 </div>
               </div>
-            </div>
 
-            {/* Five Scroll-Tracked & Clickable Narrative Steps on Desktop */}
-            <div className="hidden divide-y divide-ocean/10 border-y border-ocean/10 lg:col-span-6 lg:block">
-              {CARA_KERJA_STEPS.map((step, idx) => {
-                const isActive = idx === activeCaraKerjaIdx;
-                return (
-                  <button
-                    key={step.id}
-                    ref={(el) => {
-                      stepRefs.current[idx] = el;
-                    }}
-                    data-step-index={idx}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => setActiveCaraKerjaIdx(idx)}
-                    className={cn(
-                      "w-full cursor-pointer border-l-[3px] px-5 py-5 text-left transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-[-2px] focus-visible:outline-tidal",
-                      isActive
-                        ? "border-l-tidal bg-cloud"
-                        : "border-l-transparent bg-white hover:bg-cloud/60"
-                    )}
-                  >
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={cn(
-                          "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-xs font-mono text-[12px] font-bold",
-                          isActive
-                            ? "bg-tidal text-white"
-                            : "bg-cloud text-tidal-deep"
-                        )}
-                      >
-                        {step.num}
-                      </span>
-                      <h3 className="text-panel font-bold text-ink">{step.title}</h3>
-                    </div>
-                    <p className="mt-2.5 text-body leading-relaxed text-ink-secondary">
-                      {step.summary}
-                    </p>
-                    <p className="mt-2 text-support text-ink-secondary">
-                      <strong className="font-semibold text-ink">Batasan:</strong> {step.caveat}
-                    </p>
-                  </button>
-                );
-              })}
+              {/* Desktop Scroll-Tracked 5 Narrative Step Cards */}
+              <div className="hidden space-y-12 py-4 lg:block">
+                {CARA_KERJA_STEPS.map((step, idx) => {
+                  const isActive = activePhase === step.phase || idx === activeCaraKerjaIdx;
+                  return (
+                    <button
+                      key={step.id}
+                      ref={(el) => {
+                        stepRefs.current[idx] = el;
+                      }}
+                      data-step-index={idx}
+                      data-stage-phase={step.phase}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => {
+                        setActiveCaraKerjaIdx(idx);
+                        setActivePhase(step.phase);
+                      }}
+                      className={cn(
+                        "smr-card-warm w-full cursor-pointer p-6 text-left transition-all focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-tidal",
+                        isActive
+                          ? "ring-2 ring-tidal shadow-[0_14px_34px_rgba(16,47,58,0.12)]"
+                          : "opacity-80 hover:opacity-100"
+                      )}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={cn(
+                            "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-[12px] font-bold",
+                            isActive
+                              ? "bg-[image:var(--g-estuary)] text-white"
+                              : "bg-[#ECE4D3] text-ink"
+                          )}
+                        >
+                          {step.num}
+                        </span>
+                        <h3 className="text-panel font-bold text-ink">{step.title}</h3>
+                      </div>
+                      <p className="mt-3 text-body leading-relaxed text-ink-secondary">
+                        {step.summary}
+                      </p>
+                      <p className="mt-3 rounded-xl bg-[#F3EDE0]/80 px-3.5 py-2 text-support text-ink-secondary">
+                        <strong className="font-semibold text-ink">Batasan:</strong> {step.caveat}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          </section>
         </div>
-      </section>
+      </div>
+
+      {/* ====================================================================
+          INTERACTIVE RECONCILIATION MINI SIMULATION ("Show, Don't Tell")
+         ==================================================================== */}
+      <LandingReconciliationSim />
 
       {/* ====================================================================
           SCENE 4: TEMUAN UTAMA (792 units, 6,181.68 ha, 28/144/260/36/324)
@@ -585,17 +593,13 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
       <section
         id="temuan"
         data-scene="4"
-        data-reveal-id="scene4"
-        ref={(el) => {
-          sceneRefs.current.scene4 = el;
-        }}
         aria-label="Temuan utama skrining baseline"
-        className={cn("bg-cloud py-12 sm:py-20 lg:py-24", getRevealClass("scene4"))}
+        className="py-14 sm:py-20 lg:py-24"
       >
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-start gap-8 px-3.5 sm:gap-10 sm:px-6 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-6">
-            <span className="text-support font-bold uppercase tracking-wider text-tidal-deep">
-              03 / Temuan Utama
+            <span className="inline-flex items-center rounded-full bg-[#ECE4D3] px-3.5 py-1 text-[12px] font-semibold text-ink">
+              Temuan utama
             </span>
             <h2 className="text-page font-bold leading-tight text-ink sm:text-[36px]">
               Dari data menjadi prioritas pemeriksaan.
@@ -628,7 +632,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               options={METRIC_TOGGLE_OPTIONS}
             />
 
-            <div className="space-y-3 rounded-lg border border-ocean/[0.12] bg-white p-5">
+            <div className="smr-card-warm space-y-3.5 p-5">
               {data.categoryStatsAll.map((row) => {
                 const meta = SCREENING_CATEGORIES[row.category];
                 const humanLabel = MAP_CATEGORY_LABELS_ID[row.category].label;
@@ -648,7 +652,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                       <span className="inline-flex items-center gap-2 font-semibold text-ink">
                         <span
                           aria-hidden="true"
-                          className="h-3 w-3 shrink-0 rounded-[3px]"
+                          className="h-3 w-3 shrink-0 rounded-[4px]"
                           style={{
                             backgroundColor: meta.swatchHex,
                             border: meta.borderHex
@@ -662,7 +666,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                         {valueDisplay}
                       </span>
                     </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-ocean/10">
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#ECE4D3]">
                       <div
                         className="h-full rounded-full transition-[width] duration-200"
                         style={{
@@ -679,7 +683,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
 
             <div
               role="note"
-              className="flex items-start gap-2.5 rounded-md border border-[#C99A43]/60 bg-[#FCF7EC] px-4 py-3 text-support text-[#5C400D]"
+              className="flex items-start gap-2.5 rounded-2xl border border-[#C99A43]/50 bg-[#FCF7EC] px-4 py-3.5 text-support text-[#5C400D]"
             >
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#8F6414]" aria-hidden="true" />
               <p className="leading-relaxed">
@@ -704,8 +708,8 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="rounded-lg border border-ocean/[0.12] bg-white p-5">
-              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-ocean/10 pb-2.5">
+            <div className="smr-card-warm p-5 sm:p-6">
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-ocean/10 pb-3">
                 <span className="text-section font-bold text-ink">Hasil Skrining SMR (300 m)</span>
                 <span className="font-mono text-[12px] text-ink-secondary smr-tabular">
                   {formatNumberId(data.totalUnits)} unit ·{" "}
@@ -722,11 +726,11 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                 cells={data.cells}
                 mode="smr23"
                 ariaLabel="Peta hasil skrining SMR 300 m untuk 792 unit kajian Teluk Pakedai"
-                className="mx-auto max-h-[450px]"
+                className="mx-auto max-h-[440px]"
                 deferUntilMounted
               />
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ocean/10 pt-3">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ocean/10 pt-3.5">
                 <div>
                   <span className="font-mono text-panel font-bold text-[#732424]">
                     28 unit aset
@@ -737,7 +741,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                 </div>
                 <Link
                   href="/verifikasi"
-                  className="inline-flex items-center gap-1 text-support font-semibold text-tidal-deep underline-offset-4 hover:underline"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#ECE4D3] px-3.5 text-support font-semibold text-ink transition-colors hover:bg-[#E0D6C1]"
                 >
                   <span>Buka antrian verifikasi</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -749,96 +753,174 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
       </section>
 
       {/* ====================================================================
-          SCENE 5: NILAI DAN MANFAAT (Dark Closing Callout, NO Footer)
+          ROLE SELECTOR & PLAIN-INDONESIAN FAQ (CALDERA Interactive Cards)
+         ==================================================================== */}
+      <section
+        id="peran-dan-tanya"
+        aria-label="Pilih kebutuhan dan tanya jawab singkat"
+        className="border-t border-ocean/10 bg-[#ECE4D3]/35 py-14 sm:py-20"
+      >
+        <div className="mx-auto max-w-[1440px] space-y-14 px-3.5 sm:px-6">
+          {/* 4 Tactile Role Cards */}
+          <div>
+            <div className="max-w-xl space-y-2">
+              <span className="inline-flex items-center rounded-full bg-[#ECE4D3] px-3 py-1 text-[12px] font-semibold text-ink">
+                Mulai sesuai kebutuhan
+              </span>
+              <h2 className="text-page font-bold leading-tight text-ink sm:text-[32px]">
+                Pilih jalur pembacaan yang sesuai.
+              </h2>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {ROLE_CARDS.map((card) => {
+                const Icon = card.Icon;
+                return (
+                  <Link
+                    key={card.href}
+                    href={card.href}
+                    className="smr-card-warm group flex flex-col justify-between p-5 transition-all hover:-translate-y-0.5 hover:border-tidal/45 hover:shadow-[0_14px_34px_rgba(16,47,58,0.1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
+                  >
+                    <div className="space-y-2.5">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#ECE4D3] text-tidal-deep transition-colors group-hover:bg-[image:var(--g-estuary)] group-hover:text-white">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <h3 className="text-[17px] font-bold text-ink">{card.title}</h3>
+                      <p className="text-support leading-relaxed text-ink-secondary">
+                        {card.desc}
+                      </p>
+                    </div>
+                    <span className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-tidal-deep group-hover:underline">
+                      <span>{card.cta}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 5 Accessible Collapsible FAQ Cards */}
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+            <div className="space-y-2.5 lg:col-span-4">
+              <span className="inline-flex items-center rounded-full bg-[image:var(--g-estuary)] px-3 py-1 text-[12px] font-semibold text-white">
+                Tanya jawab
+              </span>
+              <h2 className="text-page font-bold leading-tight text-ink sm:text-[32px]">
+                Pertanyaan yang paling sering muncul.
+              </h2>
+              <p className="text-body leading-relaxed text-ink-secondary">
+                Penjelasan singkat untuk menjaga batas tafsir data sebelum survei lapangan dilakukan.
+              </p>
+            </div>
+
+            <div className="space-y-2.5 lg:col-span-8">
+              {FAQ_ITEMS.map((item, idx) => (
+                <details
+                  key={item.q}
+                  open={idx === 0}
+                  className="smr-card-warm group px-5 py-4"
+                >
+                  <summary className="flex min-h-[36px] cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-bold text-ink">
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      className="h-4 w-4 shrink-0 text-ink-secondary transition-transform group-open:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <p className="mt-2.5 border-t border-ocean/10 pt-2.5 text-body leading-relaxed text-ink-secondary">
+                    {item.a}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ====================================================================
+          SCENE 5: NILAI DAN MANFAAT (Floating Dark Estuary Callout Card, NO <footer>)
          ==================================================================== */}
       <section
         id="nilai"
         data-scene="5"
-        ref={(el) => {
-          closingRef.current = el;
-        }}
         aria-label="Nilai dan manfaat bagi masyarakat serta pemangku kepentingan"
-        className="relative overflow-hidden bg-[#0E2730] py-12 text-white sm:py-20 lg:py-24"
+        className="px-3.5 py-12 sm:px-6 sm:py-16 lg:py-20"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_65%,rgba(88,166,140,0.16)_0%,transparent_55%)]"
-        />
+        <div className="relative mx-auto max-w-[1440px] overflow-hidden rounded-[28px] bg-[image:var(--g-estuary)] p-6 text-white shadow-[0_22px_54px_rgba(16,47,58,0.2)] sm:p-10 lg:p-12">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_70%,rgba(88,166,140,0.22)_0%,transparent_55%)]"
+          />
 
-        <div className="relative mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-8 px-3.5 sm:gap-10 sm:px-6 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-7">
-            <span className="text-support font-bold uppercase tracking-wider text-[#B7D5CB]">
-              04 / Nilai dan Manfaat
-            </span>
-            <h2 className="text-page font-bold leading-tight text-white sm:text-[38px]">
-              Menjaga ekosistem. Memahami penghidupan.
-            </h2>
-            <p className="max-w-2xl text-section leading-relaxed text-[#E3EFEA]">
-              Skrining berbasis bukti membantu berbagai pihak menyepakati titik mulai pemeriksaan lapangan sebelum keputusan tata ruang atau intervensi fisik diambil.
-            </p>
-
-            <div className="grid grid-cols-1 gap-x-8 gap-y-5 border-y border-white/15 py-6 sm:grid-cols-2">
-              <div>
-                <h3 className="text-body font-bold text-white">Pemahaman Masyarakat</h3>
-                <p className="mt-1 text-support leading-relaxed text-[#CFE3DC]">
-                  Menjelaskan posisi potensi tumpang tindih lahan produktif secara terbuka tanpa label risiko sepihak.
-                </p>
-              </div>
-              <div>
-                <h3 className="text-body font-bold text-white">Perencanaan Verifikasi</h3>
-                <p className="mt-1 text-support leading-relaxed text-[#CFE3DC]">
-                  Memfokuskan survei awal pada 28 unit prioritas aset dan bukti citra bertanggal sebelum penilaian lanjutan.
-                </p>
-              </div>
-              <div>
-                <h3 className="text-body font-bold text-white">Koordinasi Pemangku Kepentingan</h3>
-                <p className="mt-1 text-support leading-relaxed text-[#CFE3DC]">
-                  Menyediakan rujukan spasial bersama bagi pengelola pesisir, peneliti, dan pendamping lokal.
-                </p>
-              </div>
-              <div>
-                <h3 className="text-body font-bold text-white">Dukungan Keputusan Pemerintah</h3>
-                <p className="mt-1 text-support leading-relaxed text-[#CFE3DC]">
-                  Menjaga kehati-hatian perencanaan dengan memisahkan skrining awal dari persetujuan intervensi.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2.5 pt-1 min-[440px]:flex-row min-[440px]:flex-wrap min-[440px]:items-center">
-              <Link
-                href="/peta"
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm bg-white px-5 py-3 text-body font-bold text-[#102F3A] shadow-glass-md transition-colors hover:bg-[#E8F2EE] focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white min-[440px]:w-auto"
-              >
-                <span>Jelajahi peta</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/peta?tour=1"
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm border border-white/40 bg-white/10 px-5 py-3 text-body font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white min-[440px]:w-auto"
-              >
-                <Compass className="h-4 w-4" aria-hidden="true" />
-                <span>Ikuti panduan interaktif</span>
-              </Link>
-            </div>
-
-            <div className="space-y-1 text-support text-[#B7D5CB]">
-              <p>
-                Belum ada intervensi yang disetujui, dilaksanakan, atau terbukti efektif (792/792 unit{" "}
-                <span className="font-mono text-white">NOT_AUTHORIZED</span>). Tidak ada klaim manfaat ekonomi maupun kerugian yang dihindari pada ringkasan ini.
+          <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            <div className="space-y-6 lg:col-span-7">
+              <span className="inline-flex items-center rounded-full bg-white/12 px-3.5 py-1 text-[12px] font-semibold text-[#D5E6E0]">
+                Nilai dan manfaat
+              </span>
+              <h2 className="text-page font-bold leading-tight text-white sm:text-[38px]">
+                Menjaga ekosistem. Memahami penghidupan.
+              </h2>
+              <p className="max-w-2xl text-section leading-relaxed text-[#E3EFEA]">
+                Skrining berbasis bukti membantu berbagai pihak menyepakati titik mulai pemeriksaan lapangan sebelum keputusan tata ruang atau intervensi fisik diambil.
               </p>
-              <p className="font-mono text-[12px] text-[#B7D5CB]/90">
-                Paket data {data.datasetVersion} ({formatIsoDateId(data.releaseDate)}) · Sentinel-2 2026 10 m · GMW/CGMD 2023 · BIG/RBI
-              </p>
-            </div>
-          </div>
 
-          <div className="relative flex flex-col items-center justify-center lg:col-span-5">
-            <div
-              style={{
-                transform: "translate3d(0, var(--smr-closing-bg-y, 0px), 0)",
-                willChange: scroll.isDesktopParallax ? "transform" : undefined,
-              }}
-            >
+              <div className="grid grid-cols-1 gap-x-8 gap-y-5 border-y border-white/15 py-6 sm:grid-cols-2">
+                <div>
+                  <h3 className="text-body font-bold text-white">Pemahaman Masyarakat</h3>
+                  <p className="mt-1 text-support leading-relaxed text-[#CFE3DC]">
+                    Menjelaskan posisi potensi tumpang tindih lahan produktif secara terbuka tanpa label risiko sepihak.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="text-body font-bold text-white">Perencanaan Verifikasi</h3>
+                  <p className="mt-1 text-support leading-relaxed text-[#CFE3DC]">
+                    Memfokuskan survei awal pada 28 unit prioritas aset dan bukti citra bertanggal sebelum penilaian lanjutan.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="text-body font-bold text-white">Koordinasi Pemangku Kepentingan</h3>
+                  <p className="mt-1 text-support leading-relaxed text-[#CFE3DC]">
+                    Menyediakan rujukan spasial bersama bagi pengelola pesisir, peneliti, dan pendamping lokal.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="text-body font-bold text-white">Dukungan Keputusan Pemerintah</h3>
+                  <p className="mt-1 text-support leading-relaxed text-[#CFE3DC]">
+                    Menjaga kehati-hatian perencanaan dengan memisahkan skrining awal dari persetujuan intervensi.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2.5 pt-1 min-[440px]:flex-row min-[440px]:flex-wrap min-[440px]:items-center">
+                <Link
+                  href="/peta"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-body font-bold text-[#102F3A] shadow-glass-md transition-colors hover:bg-[#E8F2EE] focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white min-[440px]:w-auto"
+                >
+                  <span>Jelajahi peta</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/peta?tour=1"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-white/35 bg-white/10 px-6 py-3 text-body font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-white min-[440px]:w-auto"
+                >
+                  <Compass className="h-4 w-4" aria-hidden="true" />
+                  <span>Ikuti panduan interaktif</span>
+                </Link>
+              </div>
+
+              <div className="space-y-1 text-support text-[#B7D5CB]">
+                <p>
+                  Belum ada intervensi yang disetujui, dilaksanakan, atau terbukti efektif (792/792 unit{" "}
+                  <span className="font-mono text-white">NOT_AUTHORIZED</span>). Tidak ada klaim manfaat ekonomi maupun kerugian yang dihindari pada ringkasan ini.
+                </p>
+                <p className="font-mono text-[12px] text-[#B7D5CB]/90">
+                  Paket data {data.datasetVersion} ({formatIsoDateId(data.releaseDate)}) · Sentinel-2 2026 10 m · GMW/CGMD 2023 · BIG/RBI
+                </p>
+              </div>
+            </div>
+
+            <div className="relative flex flex-col items-center justify-center lg:col-span-5">
               <img
                 src={data.imagery2026RgbUrl}
                 srcSet={`${data.imagery2026RgbMobileUrl} 360w, ${data.imagery2026RgbUrl} 776w`}
@@ -848,13 +930,13 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                 height={1613}
                 loading="lazy"
                 decoding="async"
-                className="max-h-[440px] w-auto select-none object-contain opacity-95 drop-shadow-[0_16px_32px_rgba(0,0,0,0.35)]"
+                className="max-h-[410px] w-auto select-none object-contain opacity-95 drop-shadow-[0_16px_32px_rgba(0,0,0,0.35)]"
               />
-            </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              <EvidenceStatus tone="technical_pass" label="Pemeriksaan teknis sistem: Lulus" />
-              <EvidenceStatus tone="hold" label="Belum diverifikasi secara independen" />
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                <EvidenceStatus tone="technical_pass" label="Pemeriksaan teknis sistem: Lulus" />
+                <EvidenceStatus tone="hold" label="Belum diverifikasi secara independen" />
+              </div>
             </div>
           </div>
         </div>

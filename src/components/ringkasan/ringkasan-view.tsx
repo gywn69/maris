@@ -91,16 +91,13 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
          ==================================================================== */}
       <section
         aria-label="Temuan Utama Wilayah Pilot"
-        className="grid grid-cols-1 gap-5 rounded-lg border border-ocean/[0.12] bg-white p-4 sm:gap-6 sm:p-7 lg:grid-cols-12"
+        className="smr-card-warm grid grid-cols-1 gap-5 p-4 sm:gap-6 sm:p-7 lg:grid-cols-12"
       >
         <div className="flex flex-col justify-between space-y-5 lg:col-span-7">
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] sm:text-support">
-              <span className="font-bold uppercase tracking-wide text-tidal-deep">
+            <div className="flex flex-wrap items-center gap-2 text-[12px] sm:text-support">
+              <span className="inline-flex items-center rounded-full bg-[#ECE4D3] px-3 py-1 font-semibold text-ink">
                 {pilotScope.kecamatan} · {pilotScope.kabupaten}, {pilotScope.provinsi}
-              </span>
-              <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
-                |
               </span>
               <EvidenceStatus tone="hold" label="Belum diverifikasi secara independen" />
             </div>
@@ -181,7 +178,7 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
         {/* Clean Spatial Sentinel-2 Frame */}
         <aside
           aria-label="Konteks Citra Satelit Wilayah Kajian"
-          className="flex flex-col justify-between overflow-hidden rounded-lg border border-ocean/[0.12] bg-[#DCEBE7] p-4 lg:col-span-5"
+          className="flex flex-col justify-between overflow-hidden rounded-2xl border border-ocean/[0.1] bg-[#DCEBE7] p-4 lg:col-span-5"
         >
           <div className="flex items-center justify-between gap-2 text-[12px] font-semibold text-ink">
             <span className="inline-flex items-center gap-1.5">
@@ -213,7 +210,7 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
       <section aria-label="Peringatan Keamanan dan Pemisahan Penyebut Unit vs Luas" className="space-y-4">
         <div
           role="note"
-          className="flex items-start gap-3 rounded-md border border-[#C99A43]/60 bg-[#FCF7EC] px-4 py-3.5 text-body text-[#5C400D]"
+          className="flex items-start gap-3 rounded-2xl border border-[#C99A43]/55 bg-[#FCF7EC] px-4 py-3.5 text-body text-[#5C400D]"
         >
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#8F6414]" aria-hidden="true" />
           <p className="leading-relaxed">
@@ -226,7 +223,7 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 divide-y divide-ocean/10 rounded-lg border border-ocean/[0.12] bg-white md:grid-cols-2 md:divide-x md:divide-y-0">
+        <div className="smr-card-warm grid grid-cols-1 divide-y divide-ocean/10 overflow-hidden md:grid-cols-2 md:divide-x md:divide-y-0">
           {/* Unit Denominator */}
           <div className="space-y-3 p-5 sm:p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">

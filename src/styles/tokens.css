@@ -1,4 +1,4 @@
-/* SMR True Coastal Glass — Semantic Design Tokens (Locked Identity) */
+/* SMR Pesisir Hangat — Semantic Design Tokens (Warm Coastal Sand & Estuary Identity) */
 
 :root {
   /* 1. Brand Palette */
@@ -8,7 +8,16 @@
   --smr-tidal-teal-hover: #13595d;
   --smr-mangrove-green: #58a68c;
   --smr-estuary-mist: #b7d5cb;
-  --smr-coastal-cloud: #f4f7f6;
+  --smr-coastal-cloud: #f7f3ea;
+  --smr-coastal-sand: #ece4d3;
+  --smr-coastal-sand-deep: #dfd4be;
+  --smr-coastal-ivory: #fffdf8;
+
+  /* 1b. Tactile Brand & Surface Gradients */
+  --g-estuary: linear-gradient(180deg, #174856 0%, #0d2b35 100%);
+  --g-tidal: linear-gradient(180deg, #1d7a80 0%, #13585d 100%);
+  --g-surface: linear-gradient(180deg, #fffefb 0%, #fbf7ee 100%);
+  --g-sand: linear-gradient(180deg, #f3ede0 0%, #eae1cf 100%);
 
   /* 2. Contrast-Verified Text Hierarchy */
   --smr-text-primary: #102f3a;
@@ -42,51 +51,51 @@
   --font-sans: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --text-display: clamp(2.125rem, 4.2vw, 4rem); /* 34px mobile -> 64px desktop (landing only) */
-  --text-page: clamp(1.5rem, 2.2vw, 1.875rem);  /* 24px - 30px */
-  --text-panel: 1.1875rem;                      /* 19px (18-20px target) */
-  --text-section: 0.9375rem;                    /* 15px (14-16px target) */
-  --text-body: 0.875rem;                        /* 14px */
-  --text-support: 0.8125rem;                    /* 13px (12-13px target) */
-  --text-metric: clamp(1.5rem, 2vw, 1.875rem);  /* 24px - 30px analytical metric */
+  --text-display: clamp(2.125rem, 4.2vw, 3.85rem); /* 34px mobile -> ~62px desktop */
+  --text-page: clamp(1.5rem, 2.3vw, 2rem);       /* 24px - 32px */
+  --text-panel: 1.1875rem;                       /* 19px */
+  --text-section: 0.96875rem;                    /* 15.5px */
+  --text-body: 0.9375rem;                        /* 15px readable everyday prose */
+  --text-support: 0.8125rem;                     /* 13px */
+  --text-metric: clamp(1.5rem, 2vw, 1.875rem);   /* 24px - 30px analytical metric */
 
-  /* 5. True Coastal Glass Material System */
-  --glass-saturate: 114%;
+  /* 5. True Coastal Glass Material System (Warm Ivory Tint) */
+  --glass-saturate: 120%;
 
-  --glass-nav-bg: rgba(255, 255, 255, 0.68);
+  --glass-nav-bg: rgba(255, 252, 246, 0.84);
   --glass-nav-blur: 22px;
 
-  --glass-control-bg: rgba(255, 255, 255, 0.62);
+  --glass-control-bg: rgba(255, 253, 248, 0.82);
   --glass-control-blur: 18px;
 
-  --glass-panel-bg: rgba(255, 255, 255, 0.64);
+  --glass-panel-bg: rgba(255, 253, 248, 0.86);
   --glass-panel-blur: 24px;
 
-  --glass-inspector-bg: rgba(255, 255, 255, 0.76);
+  --glass-inspector-bg: rgba(255, 253, 248, 0.92);
   --glass-inspector-blur: 26px;
 
-  --glass-coachmark-bg: rgba(255, 255, 255, 0.96);
+  --glass-coachmark-bg: rgba(255, 253, 248, 0.98);
   --glass-coachmark-blur: 20px;
 
   /* Rim highlights, border transparency & depth */
-  --glass-border: rgba(255, 255, 255, 0.72);
-  --glass-border-subtle: rgba(16, 47, 58, 0.12);
-  --glass-rim-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(16, 47, 58, 0.11);
+  --glass-border-subtle: rgba(16, 47, 58, 0.09);
+  --glass-rim-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
 
-  --glass-shadow-sm: 0 2px 8px rgba(16, 47, 58, 0.08), var(--glass-rim-highlight);
-  --glass-shadow-md: 0 8px 32px rgba(16, 47, 58, 0.10), 0 2px 8px rgba(16, 47, 58, 0.06), var(--glass-rim-highlight);
-  --glass-shadow-lg: 0 14px 40px rgba(16, 47, 58, 0.14), 0 4px 12px rgba(16, 47, 58, 0.08), var(--glass-rim-highlight);
+  --glass-shadow-sm: 0 2px 10px rgba(16, 47, 58, 0.06), var(--glass-rim-highlight);
+  --glass-shadow-md: 0 10px 32px rgba(16, 47, 58, 0.09), 0 2px 8px rgba(16, 47, 58, 0.05), var(--glass-rim-highlight);
+  --glass-shadow-lg: 0 16px 44px rgba(16, 47, 58, 0.14), 0 4px 14px rgba(16, 47, 58, 0.07), var(--glass-rim-highlight);
 
-  /* Opaque Accessibility Fallback (#F4F7F6 Coastal Cloud) */
-  --glass-opaque-fallback: #f4f7f6;
-  --glass-opaque-elevated: #ffffff;
-  --glass-opaque-border: #9fc2b7;
+  /* Opaque Accessibility Fallback (Warm Ivory Paper) */
+  --glass-opaque-fallback: #f7f3ea;
+  --glass-opaque-elevated: #fffdf8;
+  --glass-opaque-border: #b8c9c2;
 
   /* 6. Shape & Touch Ergonomics */
-  --smr-radius-xs: 6px;
-  --smr-radius-sm: 10px;
-  --smr-radius-md: 13px;
-  --smr-radius-lg: 16px;
+  --smr-radius-xs: 8px;
+  --smr-radius-sm: 12px;
+  --smr-radius-md: 16px;
+  --smr-radius-lg: 24px;
   --smr-touch-min: 44px;
 
   /* 7. Focus Ring */

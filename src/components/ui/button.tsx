@@ -4,25 +4,25 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-sans font-semibold transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal disabled:pointer-events-none disabled:opacity-55 select-none",
+  "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap font-sans font-semibold transition-all focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal disabled:pointer-events-none disabled:opacity-55 select-none",
   {
     variants: {
       variant: {
         primary:
-          "bg-tidal text-white shadow-sm hover:bg-tidal-hover active:bg-ocean border border-transparent",
+          "bg-[image:var(--g-estuary)] text-white shadow-[0_6px_16px_rgba(16,47,58,0.18),inset_0_1px_0_rgba(255,255,255,0.2)] hover:brightness-110 active:translate-y-[0.5px] border border-ocean/80",
         secondary:
-          "smr-glass-control text-ink hover:bg-white/85 active:bg-cloud",
+          "bg-[image:var(--g-sand)] text-ink border border-ocean/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] hover:brightness-[0.98]",
         outline:
-          "bg-white/75 text-ink border border-ocean/25 hover:border-tidal hover:text-tidal-deep active:bg-cloud",
+          "bg-[#FFFDF8] text-ink border border-ocean/20 shadow-[0_2px_6px_rgba(16,47,58,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] hover:border-tidal hover:bg-white",
         ghost:
           "bg-transparent text-ink-secondary hover:bg-ocean/8 hover:text-ink active:bg-ocean/12",
         danger:
-          "bg-screening-asset text-white hover:opacity-95 active:opacity-90 border border-transparent",
+          "bg-screening-asset text-white hover:opacity-95 active:opacity-90 border border-transparent shadow-sm",
       },
       size: {
-        sm: "min-h-[44px] px-3.5 py-2 text-support rounded-sm",
-        md: "min-h-[44px] px-4 py-2.5 text-body rounded-sm",
-        lg: "min-h-[48px] px-5 py-3 text-section rounded-md",
+        sm: "min-h-[44px] px-4 py-2 text-support rounded-full",
+        md: "min-h-[46px] px-5 py-2.5 text-body rounded-full",
+        lg: "min-h-[52px] px-6 py-3 text-section rounded-full",
       },
     },
     defaultVariants: {
@@ -75,7 +75,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
         type={type}
         aria-label={ariaLabel}
         className={cn(
-          "inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-sm transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal disabled:opacity-55",
+          "inline-flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal disabled:opacity-55",
           variantClasses[variant],
           className
         )}

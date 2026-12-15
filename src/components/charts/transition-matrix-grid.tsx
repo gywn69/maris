@@ -117,7 +117,7 @@ export function TransitionMatrixGrid({
     <section
       aria-label={`Matriks Kesesuaian dan Perbedaan ${MODEL_LABELS_ID[fromModel].label} ke ${MODEL_LABELS_ID[toModel].label}`}
       className={cn(
-        "min-w-0 w-full overflow-hidden rounded-lg border border-ocean/[0.12] bg-white p-5 sm:p-6",
+        "smr-card-warm min-w-0 w-full overflow-hidden p-4 sm:p-6",
         className
       )}
     >
