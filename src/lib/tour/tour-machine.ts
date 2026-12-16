@@ -107,6 +107,46 @@ export const TOUR_STEP_CONFIGS: Record<TourStepId, TourStepConfig> = {
   },
 };
 
+export function getTourStepConfig(
+  step: TourStepId,
+  options?: { fallbackMode?: boolean }
+): TourStepConfig {
+  const base = TOUR_STEP_CONFIGS[step];
+  if (!options?.fallbackMode) return base;
+
+  if (step === "step1_layer") {
+    return {
+      ...base,
+      title: "Pahami wilayah kajian dari mode daftar",
+      body: "Peramban Anda sedang menampilkan mode daftar aksesibel tanpa kanvas WebGL. Dua desa pilot (792 petak analisis 300 m, seluas 6.181,68 ha) ditampilkan bersama pratinjau citra Sentinel-2 2026 dan tabel terstruktur.",
+      primaryCtaLabel: "Lanjutkan ke kategori",
+      actionRequired: false,
+      desktopTargetSelector: '[data-testid="no-webgl-fallback"]',
+      mobileTargetSelector: '[data-testid="no-webgl-fallback"]',
+    };
+  }
+  if (step === "step2_legend") {
+    return {
+      ...base,
+      title: "Pahami lima kategori pada tabel",
+      body: "Pada mode tabel, warna kategori tampil di samping setiap baris petak. Merah menandai Periksa lahan produktif (28 petak) dan hijau menandai Periksa habitat mangrove (144 petak). Sebanyak 324 petak Belum ditemukan indikasi tetap tidak dinyatakan aman.",
+      desktopTargetSelector: '[data-testid="no-webgl-fallback"]',
+      mobileTargetSelector: '[data-testid="no-webgl-fallback"]',
+    };
+  }
+  if (step === "step3_select_unit") {
+    return {
+      ...base,
+      title: "Pilih lokasi prioritas dari tabel atau pencarian",
+      body: "Pilih petak contoh TB_300_980_33197 langsung dari daftar tabel non-WebGL atau tombol di bawah untuk membuka detail lengkapnya di panel samping.",
+      desktopTargetSelector: '[data-testid="no-webgl-fallback"]',
+      mobileTargetSelector: '[data-testid="no-webgl-fallback"]',
+    };
+  }
+
+  return base;
+}
+
 export function getNextTourStep(current: TourStepId): TourStepId {
   const idx = TOUR_STEPS_ORDER.indexOf(current);
   if (idx === -1 || idx >= TOUR_STEPS_ORDER.length - 1) return "complete";

@@ -1240,8 +1240,15 @@ export function PetaWorkspace({
 
   return (
     <div
-      className="relative flex min-h-[100dvh] flex-col overflow-hidden"
-      style={{ backgroundColor: BASEMAP_MAP[state.basemap].backgroundHex }}
+      className={cn(
+        "relative flex min-h-[100dvh] flex-col",
+        useFallbackList ? "overflow-y-auto bg-cloud" : "overflow-hidden"
+      )}
+      style={
+        useFallbackList
+          ? undefined
+          : { backgroundColor: BASEMAP_MAP[state.basemap].backgroundHex }
+      }
     >
       {/* Full-bleed MapLibre Canvas (waits 1 hydration tick so explicit offline persists before tile fetch) */}
       {offlineResolved && !useFallbackList ? (
@@ -1970,7 +1977,7 @@ export function PetaWorkspace({
                       setMobileSheetMode("layers");
                       setSheetSnap("medium");
                     }}
-                    className="flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border border-ocean/15 bg-[#F7F3EA] px-1 py-1 text-[11px] font-semibold leading-tight text-ink hover:border-tidal/40"
+                    className="flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border border-ocean/15 bg-cloud px-1 py-1 text-[11px] font-semibold leading-tight text-ink hover:border-tidal/40"
                   >
                     <Layers className="h-3.5 w-3.5 text-tidal" aria-hidden="true" />
                     <span className="max-w-full truncate">Legenda</span>
@@ -1981,7 +1988,7 @@ export function PetaWorkspace({
                       setMobileSheetMode("basemap");
                       setSheetSnap("medium");
                     }}
-                    className="flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border border-ocean/15 bg-[#F7F3EA] px-1 py-1 text-[11px] font-semibold leading-tight text-ink hover:border-tidal/40"
+                    className="flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border border-ocean/15 bg-cloud px-1 py-1 text-[11px] font-semibold leading-tight text-ink hover:border-tidal/40"
                   >
                     <MapIcon className="h-3.5 w-3.5 text-tidal" aria-hidden="true" />
                     <span className="max-w-full truncate">
@@ -1991,7 +1998,7 @@ export function PetaWorkspace({
                   <button
                     type="button"
                     onClick={() => toggleCompareMode(true)}
-                    className="flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border border-ocean/15 bg-[#F7F3EA] px-1 py-1 text-[11px] font-semibold leading-tight text-ink hover:border-tidal/40"
+                    className="flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border border-ocean/15 bg-cloud px-1 py-1 text-[11px] font-semibold leading-tight text-ink hover:border-tidal/40"
                   >
                     <GitCompare className="h-3.5 w-3.5 text-tidal" aria-hidden="true" />
                     <span className="max-w-full truncate">Banding</span>
@@ -2295,36 +2302,50 @@ export function PetaWorkspace({
 
         {/* Accessible No-WebGL / Table View */}
         {useFallbackList ? (
-          <div className="pointer-events-auto mx-auto mt-16 max-w-6xl px-3 pb-8 pt-2 sm:px-4">
-            <NoWebglFallback
-              reason={
-                !webglAvailable || mapRuntimeError
-                  ? "webgl_unsupported"
-                  : "user_selected"
-              }
-              units={derivedStats.filteredRows}
-              model={state.model}
-              scale={state.scale}
-              selectedUnitId={state.unit}
-              onSelectUnit={(uid) => handleSelectUnit(uid, false)}
-              onResetFilters={handleResetAll}
-              onExitFallback={
-                webglAvailable && !mapRuntimeError
-                  ? () => setState((prev) => ({ ...prev, fallbackList: false }))
-                  : undefined
-              }
-            />
-            {state.unit ? (
-              <GlassSurface
-                as="aside"
-                aria-label="Detail lokasi terpilih"
-                variant="inspector"
-                radius="lg"
-                className="pointer-events-auto mt-4 p-4"
-              >
-                {renderInspectorPanel(false)}
-              </GlassSurface>
-            ) : null}
+          <div className="pointer-events-auto mx-auto mt-[76px] w-full max-w-[1380px] px-3 pb-10 pt-2 sm:px-5">
+            <div
+              className={cn(
+                "grid grid-cols-1 items-start gap-5",
+                state.unit && rightOpen && "lg:grid-cols-12"
+              )}
+            >
+              <div className={cn(state.unit && rightOpen && "lg:col-span-7")}>
+                <NoWebglFallback
+                  reason={
+                    !webglAvailable || mapRuntimeError
+                      ? "webgl_unsupported"
+                      : "user_selected"
+                  }
+                  units={derivedStats.filteredRows}
+                  model={state.model}
+                  scale={state.scale}
+                  selectedUnitId={state.unit}
+                  loading={unitsLoading}
+                  imageryPreviewUrl={bootstrap.imageryOverlays.s2_2026_rgb?.webp_url}
+                  errorDetail={mapRuntimeError}
+                  onSelectUnit={(uid) => handleSelectUnit(uid, false)}
+                  onResetFilters={handleResetAll}
+                  onRetryMap={() => {
+                    setMapRuntimeError(null);
+                    setState((prev) => ({ ...prev, fallbackList: false }));
+                  }}
+                  onExitFallback={
+                    webglAvailable && !mapRuntimeError
+                      ? () => setState((prev) => ({ ...prev, fallbackList: false }))
+                      : undefined
+                  }
+                />
+              </div>
+
+              {state.unit && rightOpen ? (
+                <aside
+                  aria-label="Detail lokasi terpilih"
+                  className="pointer-events-auto rounded-xl border border-ocean/15 bg-white p-4 shadow-sm lg:sticky lg:top-[76px] lg:col-span-5 lg:max-h-[calc(100dvh-96px)] lg:overflow-y-auto"
+                >
+                  {renderInspectorPanel(false)}
+                </aside>
+              ) : null}
+            </div>
           </div>
         ) : null}
       </main>
@@ -2336,6 +2357,7 @@ export function PetaWorkspace({
         actionConfirmed={tourActionConfirmed}
         actionPendingLabel={tourPendingLabel}
         targetMissingNote={tourTargetMissingNote}
+        fallbackMode={useFallbackList}
         onPrimaryAction={handleTourPrimaryAction}
         onBack={handleTourBack}
         onSkip={handleTourSkip}

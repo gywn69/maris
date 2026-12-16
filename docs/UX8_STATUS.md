@@ -22,8 +22,14 @@
   - `src/components/landing/landing-spatial-stage.tsx`: Selalu memuat lapisan vektor regional `teluk-pakedai.pmtiles` (daratan, garis pantai, alur sungai) + komposit Sentinel-2 2026 aktif sejak fase `hero` (`raster-opacity: 0,76`) + label lokasi geografis (`Desa Tanjung Bunga`, `Desa Kuala Karang`, `Selat Karimata`, `Muara & Alur Sungai`), serta memperbarui backdrop statis non-WebGL dengan garis pantai & alur sungai regional.
   - `src/components/landing/landing-experience.tsx`: Memperkenalkan MARIS & metodologi SMR dengan CTA utama `Jelajahi peta` dan CTA sekunder `Kenali MARIS`.
 
-## Batch C — WebGIS, Fallback Non-WebGL, Adaptasi Tur & Responsivitas (Proses)
-- Belum dikerjakan.
+## Batch C — WebGIS, Fallback Non-WebGL, Adaptasi Tur & Responsivitas (Selesai)
+- **Fallback Non-WebGL yang Kaya Konteks**:
+  - `src/components/map/no-webgl-fallback.tsx`: Mengganti permukaan glass ke kartu solid bersih, menambahkan pratinjau geografis komposit Sentinel-2 2026 (`Desa Tanjung Bunga · Kuala Karang`), ringkasan distribusi 5 kategori dengan skeleton saat `loading` (tidak pernah menampilkan `0` semu saat memuat), tombol muat ulang peta (`Coba Muat Ulang Peta`), dan target sentuh `min-h-[44px]` pada tombol aksi di seluler.
+  - `src/components/map/peta-workspace.tsx`: Memperbaiki tata letak fallback agar dapat digulir vertikal (`overflow-y-auto bg-cloud`) dan menampilkan `EvidenceInspector` dalam split 12-kolom desktop langsung di samping tabel petak.
+- **Adaptasi Panduan Tur Non-WebGL**:
+  - `src/lib/tour/tour-machine.ts` & `src/components/tour/guided-tour-overlay.tsx`: Menambahkan `getTourStepConfig(step, { fallbackMode })` agar langkah 1 sampai 3 otomatis menyesuaikan instruksi dengan tabel & ringkasan statis saat WebGL tidak tersedia, serta target tombol tutup `44x44 px`.
+- **Ketahanan Dropdown**:
+  - `src/components/ui/select.tsx`: Menambahkan `min-w-0 [&>span]:truncate` agar label dropdown terpotong rapi satu baris alih-alih membungkus ke beberapa baris.
 
-## Batch D — Bahasa Indonesia 3 Level, Polish Halaman & QA Akhir (Menunggu)
+## Batch D — Bahasa Indonesia 3 Level, Polish Halaman & QA Akhir (Proses)
 - Belum dikerjakan.

@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { GlassSurface } from "@/components/ui/glass-surface";
 import { useReducedMotionPref } from "@/lib/motion/use-scroll-scene";
 import {
+  getTourStepConfig,
   TOUR_CANONICAL_UNIT_ID,
-  TOUR_STEP_CONFIGS,
   type TourStepId,
 } from "@/lib/tour/tour-machine";
 import { cn } from "@/lib/utils";
@@ -26,6 +26,7 @@ export interface GuidedTourOverlayProps {
   actionConfirmed: boolean;
   actionPendingLabel?: string;
   targetMissingNote?: string | null;
+  fallbackMode?: boolean;
   onPrimaryAction: () => void;
   onBack: () => void;
   onSkip: () => void;
@@ -79,6 +80,7 @@ export function GuidedTourOverlay({
   actionConfirmed,
   actionPendingLabel,
   targetMissingNote,
+  fallbackMode = false,
   onPrimaryAction,
   onBack,
   onSkip,
@@ -96,7 +98,7 @@ export function GuidedTourOverlay({
   const [targetRect, setTargetRect] = React.useState<TargetRect | null>(null);
   const [cardHeight, setCardHeight] = React.useState<number>(360);
 
-  const cfg = TOUR_STEP_CONFIGS[step];
+  const cfg = getTourStepConfig(step, { fallbackMode });
   const isMobile = viewport.w < 1024;
   const activeSelector = isMobile ? cfg.mobileTargetSelector : cfg.desktopTargetSelector;
 
@@ -332,7 +334,7 @@ export function GuidedTourOverlay({
             type="button"
             onClick={onSkip}
             aria-label="Tutup panduan interaktif"
-            className="inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-sm text-ink-secondary hover:bg-ocean/10 hover:text-ink focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
+            className="inline-flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink-secondary hover:bg-ocean/10 hover:text-ink focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -408,7 +410,7 @@ export function GuidedTourOverlay({
                 <Link
                   href={`/verifikasi?unit=${encodeURIComponent(TOUR_CANONICAL_UNIT_ID)}&queue=crosscheck44`}
                 >
-                  <span>Buka Bukti 6E.5</span>
+                  <span>Buka Bukti Citra</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </Button>

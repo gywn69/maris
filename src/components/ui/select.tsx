@@ -53,7 +53,7 @@ export function Select({
         <SelectPrimitive.Trigger
           id={selectId}
           aria-label={label}
-          className="smr-glass-control inline-flex min-h-[44px] w-full items-center justify-between gap-2 rounded-sm px-3.5 py-2 text-body font-medium text-ink hover:bg-white/85 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal disabled:opacity-55"
+          className="smr-glass-control inline-flex min-h-[44px] w-full min-w-0 items-center justify-between gap-2 rounded-sm px-3.5 py-2 text-body font-medium text-ink hover:bg-white/85 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal disabled:opacity-55 [&>span]:min-w-0 [&>span]:truncate [&>span]:text-left"
         >
           <SelectPrimitive.Value placeholder={placeholder} />
           <SelectPrimitive.Icon asChild>
