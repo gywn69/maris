@@ -204,10 +204,10 @@
   html[data-glass-mode="opaque"] .smr-glass-panel,
   html[data-glass-mode="opaque"] .smr-glass-inspector,
   html[data-glass-mode="opaque"] .smr-glass-coachmark {
-    background-color: #f7f3ea;
+    background-color: #f4f7f6;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    border-color: #b8c9c2;
+    border-color: #b7d5cb;
     transition: none;
   }
 
@@ -296,66 +296,67 @@
   box-shadow: 0 2px 6px rgba(16, 47, 58, 0.1);
 }
 
-/* V2 Warm Coastal Glass & Tactile Card surfaces */
+/* Selective Coastal Glass & Solid Analytical Card surfaces */
 .smr-v2-glass-bar {
-  background-color: rgba(255, 252, 246, 0.86);
-  backdrop-filter: blur(22px) saturate(135%);
-  -webkit-backdrop-filter: blur(22px) saturate(135%);
-  border: 1px solid rgba(16, 47, 58, 0.11);
+  background-color: rgba(244, 247, 246, 0.80);
+  backdrop-filter: blur(20px) saturate(125%);
+  -webkit-backdrop-filter: blur(20px) saturate(125%);
+  border: 1px solid rgba(16, 47, 58, 0.12);
   box-shadow:
-    0 10px 30px rgba(16, 47, 58, 0.11),
+    0 10px 28px rgba(16, 47, 58, 0.10),
     0 2px 6px rgba(16, 47, 58, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    inset 0 1px 0 rgba(255, 255, 255, 0.90);
 }
 
 .smr-v2-glass-panel {
-  background-color: rgba(255, 253, 248, 0.92);
-  backdrop-filter: blur(24px) saturate(128%);
-  -webkit-backdrop-filter: blur(24px) saturate(128%);
-  border: 1px solid rgba(16, 47, 58, 0.10);
+  background-color: rgba(248, 251, 250, 0.86);
+  backdrop-filter: blur(22px) saturate(125%);
+  -webkit-backdrop-filter: blur(22px) saturate(125%);
+  border: 1px solid rgba(16, 47, 58, 0.11);
   box-shadow:
-    0 14px 36px rgba(16, 47, 58, 0.13),
-    0 2px 8px rgba(16, 47, 58, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+    0 14px 34px rgba(16, 47, 58, 0.12),
+    0 2px 8px rgba(16, 47, 58, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
 .smr-v2-glass-sheet {
-  background-color: rgba(255, 253, 248, 0.96);
-  backdrop-filter: blur(24px) saturate(120%);
-  -webkit-backdrop-filter: blur(24px) saturate(120%);
-  border-top: 1px solid rgba(16, 47, 58, 0.10);
+  background-color: rgba(250, 252, 252, 0.94);
+  backdrop-filter: blur(22px) saturate(120%);
+  -webkit-backdrop-filter: blur(22px) saturate(120%);
+  border-top: 1px solid rgba(16, 47, 58, 0.11);
   box-shadow:
-    0 -10px 32px rgba(16, 47, 58, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    0 -10px 30px rgba(16, 47, 58, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
 }
 
-.smr-card-warm {
-  background-image: var(--g-surface);
-  border: 1px solid rgba(16, 47, 58, 0.09);
-  border-radius: 20px;
+.smr-card-warm,
+.smr-surface-solid {
+  background-color: #ffffff;
+  border: 1px solid rgba(16, 47, 58, 0.10);
+  border-radius: 16px;
   box-shadow:
-    0 8px 28px rgba(16, 47, 58, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    0 4px 18px rgba(16, 47, 58, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .smr-v2-glass-bar,
   .smr-v2-glass-panel,
   .smr-v2-glass-sheet {
-    background-color: #fffdf8;
+    background-color: #ffffff;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    border-color: #b8c9c2;
+    border-color: #b7d5cb;
   }
 }
 
 html[data-glass-mode="opaque"] .smr-v2-glass-bar,
 html[data-glass-mode="opaque"] .smr-v2-glass-panel,
 html[data-glass-mode="opaque"] .smr-v2-glass-sheet {
-  background-color: #fffdf8;
+  background-color: #ffffff;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border-color: #b8c9c2;
+  border-color: #b7d5cb;
 }
 
 @keyframes smr-v2-shimmer {

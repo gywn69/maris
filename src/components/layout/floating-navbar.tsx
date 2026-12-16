@@ -40,7 +40,7 @@ export function FloatingNavbar({
       className={cn(
         "mx-auto flex min-h-[52px] w-full max-w-[680px] items-center justify-between gap-2 rounded-full px-2.5 py-1.5 transition-colors lg:w-max lg:max-w-[calc(100vw-24px)] lg:px-3.5",
         opaqueMode
-          ? "border border-ocean/20 bg-[#FFFDF8] shadow-glass-sm"
+          ? "border border-ocean/20 bg-white shadow-glass-sm"
           : "smr-v2-glass-bar"
       )}
     >
@@ -154,7 +154,7 @@ export function FloatingNavbar({
               <button
                 type="button"
                 aria-label="Buka menu navigasi"
-                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-ocean/15 bg-[#FFFDF8] px-3 text-[13.5px] font-semibold text-ink shadow-xs transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-ocean/15 bg-white px-3 text-[13.5px] font-semibold text-ink shadow-xs transition-colors hover:bg-cloud focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
               >
                 <Menu className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Menu</span>
@@ -165,7 +165,7 @@ export function FloatingNavbar({
               title="Navigasi MARIS"
               description="Pilot Kuala Karang & Tanjung Bunga, Teluk Pakedai"
             >
-              <div className="mb-3.5 flex items-center gap-2.5 rounded-2xl border border-ocean/10 bg-[#ECE4D3]/60 px-3.5 py-2.5">
+              <div className="mb-3.5 flex items-center gap-2.5 rounded-xl border border-ocean/10 bg-sand/60 px-3.5 py-2.5">
                 <img
                   src="/brand/logo-maris.png"
                   alt="Logo MARIS"
@@ -192,7 +192,7 @@ export function FloatingNavbar({
                           "flex min-h-[48px] items-center justify-between rounded-xl px-4 py-2.5 text-body transition-colors",
                           isActive
                             ? "bg-[image:var(--g-estuary)] font-semibold text-white shadow-xs"
-                            : "bg-[#F3EDE0] font-medium text-ink hover:bg-[#ECE4D3]"
+                            : "bg-sand font-medium text-ink hover:bg-mist/45"
                         )}
                       >
                         <span>{item.label}</span>

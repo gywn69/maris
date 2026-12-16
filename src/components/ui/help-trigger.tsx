@@ -35,7 +35,7 @@ export function HelpTrigger({ compact = false }: HelpTriggerProps) {
         description="Prinsip kehati-hatian ilmiah untuk Kuala Karang dan Tanjung Bunga (Teluk Pakedai)."
       >
         <div className="space-y-3 text-body leading-relaxed text-ink">
-          <div className="rounded-2xl border border-ocean/12 bg-[#F7F3EA] p-4">
+          <div className="rounded-xl border border-ocean/12 bg-cloud p-4">
             <p className="font-semibold text-ink">
               1. Prioritas pemeriksaan, bukan izin intervensi
             </p>
@@ -45,7 +45,7 @@ export function HelpTrigger({ compact = false }: HelpTriggerProps) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-ocean/12 bg-[#F7F3EA] p-4">
+          <div className="rounded-xl border border-ocean/12 bg-cloud p-4">
             <p className="font-semibold text-ink">
               2. Tidak ada indikasi bukan berarti aman
             </p>
@@ -54,7 +54,7 @@ export function HelpTrigger({ compact = false }: HelpTriggerProps) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-ocean/12 bg-[#F7F3EA] p-4">
+          <div className="rounded-xl border border-ocean/12 bg-cloud p-4">
             <p className="font-semibold text-ink">
               3. Bedakan luas unit terpotong dan piksel nominal
             </p>

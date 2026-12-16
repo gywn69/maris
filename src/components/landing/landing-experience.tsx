@@ -213,7 +213,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
   const activeStep = CARA_KERJA_STEPS[activeCaraKerjaIdx] ?? CARA_KERJA_STEPS[0]!;
 
   return (
-    <div className="w-full overflow-x-clip bg-[#F7F3EA] text-ink">
+    <div className="w-full overflow-x-clip bg-cloud text-ink">
       {/* ====================================================================
           UNIFIED SCROLLYTELLING CANVAS: SCENES 1, 2 & 3
          ==================================================================== */}
@@ -271,9 +271,9 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               </h1>
 
               <p className="max-w-[54ch] text-lead text-ink-secondary">
-                Spatial Mangrove Reconciliation (SMR) memadukan data mangrove dan peta lahan produktif di{" "}
+                <strong>MARIS</strong> (<em>Mangrove Assessment and Reconciliation Information System</em>) menggunakan metodologi <em>Spatial Mangrove Reconciliation</em> (SMR) pada{" "}
                 <strong className="font-medium text-ink">Desa Kuala Karang</strong> dan{" "}
-                <strong className="font-medium text-ink">Desa Tanjung Bunga</strong> untuk menyusun urutan pemeriksaan lapangan yang transparan, sebelum keputusan intervensi diambil.
+                <strong className="font-medium text-ink">Desa Tanjung Bunga</strong> untuk menyusun prioritas pemeriksaan lapangan secara transparan sebelum keputusan intervensi diambil.
               </p>
 
               <div className="flex flex-col gap-2.5 pt-1 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center">
@@ -285,14 +285,13 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                 </Button>
                 <Button variant="outline" size="lg" asChild className="w-full min-[420px]:w-auto">
                   <a href="#permasalahan">
-                    <span>Kenali SMR</span>
-                    <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                    <span>Kenali MARIS</span>
                   </a>
                 </Button>
               </div>
 
-              {/* 3-stat warm sand bar */}
-              <dl className="grid grid-cols-3 gap-2 rounded-2xl border border-ocean/10 bg-[#FFFDF8]/95 p-3.5 shadow-[0_6px_22px_rgba(16,47,58,0.06)] sm:gap-4 sm:p-4">
+              {/* 3-stat coastal summary bar */}
+              <dl className="grid grid-cols-3 gap-2 rounded-xl border border-ocean/10 bg-white/95 p-3.5 shadow-[0_6px_22px_rgba(16,47,58,0.06)] sm:gap-4 sm:p-4">
                 <div>
                   <dt className="smr-kpi-label">Wilayah pilot</dt>
                   <dd className="mt-1 whitespace-nowrap font-sans text-[18px] font-extrabold leading-tight tracking-[-0.025em] text-ink smr-tabular min-[390px]:text-[20px] sm:text-[24px]">
@@ -422,7 +421,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                           "min-h-[44px] cursor-pointer rounded-full border px-3 py-1.5 text-center text-caption transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
                           active
                             ? "border-ocean bg-[image:var(--g-estuary)] font-semibold text-white shadow-xs"
-                            : "border-ocean/15 bg-[#F7F3EA] font-medium text-ink hover:border-tidal/45"
+                            : "border-ocean/15 bg-cloud font-medium text-ink hover:border-tidal/45"
                         )}
                       >
                         {opt.label}
@@ -484,7 +483,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                           "min-h-[44px] cursor-pointer rounded-full border font-mono text-caption font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
                           active
                             ? "border-ocean bg-[image:var(--g-estuary)] text-white shadow-xs"
-                            : "border-ocean/15 bg-[#F7F3EA] text-ink"
+                            : "border-ocean/15 bg-cloud text-ink"
                         )}
                       >
                         {step.num}
@@ -506,7 +505,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                 </div>
                 <h3 className="text-panel text-ink">{activeStep.title}</h3>
                 <p className="text-body text-ink-secondary">{activeStep.summary}</p>
-                <p className="rounded-xl bg-[#F3EDE0] px-3 py-2 text-support text-ink-secondary">
+                <p className="rounded-xl bg-sand/75 px-3 py-2 text-support text-ink-secondary">
                   <strong className="font-semibold text-ink">Batasan:</strong> {activeStep.caveat}
                 </p>
                 <div className="grid grid-cols-2 gap-2 pt-1">
@@ -570,7 +569,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                             "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-caption font-semibold",
                             isActive
                               ? "bg-[image:var(--g-estuary)] text-white"
-                              : "bg-[#ECE4D3] text-ink"
+                              : "bg-sand text-ink"
                           )}
                         >
                           {step.num}
@@ -580,7 +579,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                       <p className="mt-3 text-body text-ink-secondary">
                         {step.summary}
                       </p>
-                      <p className="mt-3 rounded-xl bg-[#F3EDE0]/80 px-3.5 py-2 text-support text-ink-secondary">
+                      <p className="mt-3 rounded-xl bg-sand/70 px-3.5 py-2 text-support text-ink-secondary">
                         <strong className="font-semibold text-ink">Batasan:</strong> {step.caveat}
                       </p>
                     </button>
@@ -676,7 +675,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                         {valueDisplay}
                       </span>
                     </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#ECE4D3]">
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-sand">
                       <div
                         className="h-full rounded-full transition-[width] duration-200"
                         style={{
@@ -751,7 +750,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                 </div>
                 <Link
                   href="/verifikasi"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#ECE4D3] px-3.5 text-support font-semibold text-ink transition-colors hover:bg-[#E0D6C1]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-sand px-3.5 text-support font-semibold text-ink transition-colors hover:bg-mist"
                 >
                   <span>Buka antrian verifikasi</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -768,7 +767,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
       <section
         id="peran-dan-tanya"
         aria-label="Pilih kebutuhan dan tanya jawab singkat"
-        className="border-t border-ocean/10 bg-[#ECE4D3]/35 py-14 sm:py-20"
+        className="border-t border-ocean/10 bg-sand/35 py-14 sm:py-20"
       >
         <div className="mx-auto max-w-[1440px] space-y-14 px-3.5 sm:px-6">
           {/* 4 Tactile Role Cards */}
@@ -792,7 +791,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
                     className="smr-card-warm group flex flex-col justify-between p-5 transition-all hover:-translate-y-0.5 hover:border-tidal/45 hover:shadow-[0_14px_34px_rgba(16,47,58,0.1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal"
                   >
                     <div className="space-y-2.5">
-                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#ECE4D3] text-tidal-deep transition-colors group-hover:bg-[image:var(--g-estuary)] group-hover:text-white">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-sand text-tidal-deep transition-colors group-hover:bg-[image:var(--g-estuary)] group-hover:text-white">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </span>
                       <h3 className="text-[17.5px] font-bold tracking-[-0.015em] text-ink">{card.title}</h3>

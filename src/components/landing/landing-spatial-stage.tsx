@@ -15,6 +15,7 @@ import {
 } from "@/components/landing/spatial-grid-svg";
 import { type CompactLandingSvgCell } from "@/lib/data/landing";
 import { DEFAULT_DATASET_VERSION } from "@/lib/data/version";
+import { VILLAGE_LABEL_MARKERS } from "@/lib/geo/map-style";
 import { isExplicitOfflineActive, syncOfflineFromUrl } from "@/lib/offline/offline-mode";
 import { cn } from "@/lib/utils";
 
@@ -185,6 +186,12 @@ function buildStageStyle(options: {
     },
   };
 
+  // Always register local regional vector PMTiles so surrounding landmass, coastline, and rivers render both offline & online
+  sources["src-stage-pmtiles"] = {
+    type: "vector",
+    url: `pmtiles://${getLocalPmtilesUrl()}`,
+  };
+
   if (online) {
     sources["src-stage-sat-base"] = {
       type: "raster",
@@ -206,11 +213,6 @@ function buildStageStyle(options: {
       tileSize: 256,
       maxzoom: 18,
     };
-  } else {
-    sources["src-stage-pmtiles"] = {
-      type: "vector",
-      url: `pmtiles://${getLocalPmtilesUrl()}`,
-    };
   }
 
   if (imageryCoordinates) {
@@ -225,7 +227,64 @@ function buildStageStyle(options: {
     {
       id: "stage-bg",
       type: "background",
-      paint: { "background-color": "#0D2B35" },
+      paint: { "background-color": "#0A2029" },
+    },
+    {
+      id: "stage-pm-earth",
+      type: "fill",
+      source: "src-stage-pmtiles",
+      "source-layer": "earth",
+      filter: ["==", ["geometry-type"], "Polygon"],
+      paint: { "fill-color": "#163842" },
+    },
+    {
+      id: "stage-pm-landcover",
+      type: "fill",
+      source: "src-stage-pmtiles",
+      "source-layer": "landcover",
+      filter: ["==", ["geometry-type"], "Polygon"],
+      paint: {
+        "fill-color": [
+          "match",
+          ["get", "kind"],
+          "forest",
+          "#1B4540",
+          "wetland",
+          "#19403F",
+          "#173A41",
+        ],
+        "fill-opacity": 0.82,
+      },
+    },
+    {
+      id: "stage-pm-water",
+      type: "fill",
+      source: "src-stage-pmtiles",
+      "source-layer": "water",
+      filter: ["==", ["geometry-type"], "Polygon"],
+      paint: { "fill-color": "#0A2029" },
+    },
+    {
+      id: "stage-pm-waterways",
+      type: "line",
+      source: "src-stage-pmtiles",
+      "source-layer": "water",
+      filter: ["==", ["geometry-type"], "LineString"],
+      paint: { "line-color": "#266877", "line-width": 1.5, "line-opacity": 0.9 },
+    },
+    {
+      id: "stage-pm-roads",
+      type: "line",
+      source: "src-stage-pmtiles",
+      "source-layer": "roads",
+      paint: { "line-color": "#376B71", "line-width": 0.9, "line-opacity": 0.72 },
+    },
+    {
+      id: "stage-pm-boundaries",
+      type: "line",
+      source: "src-stage-pmtiles",
+      "source-layer": "boundaries",
+      paint: { "line-color": "#4C8288", "line-width": 1, "line-dasharray": [3, 2] },
     },
   ];
 
@@ -236,6 +295,7 @@ function buildStageStyle(options: {
         type: "raster",
         source: "src-stage-sat-base",
         paint: {
+          "raster-opacity": 0.82,
           "raster-saturation": -0.05,
           "raster-brightness-max": 0.94,
           "raster-fade-duration": 0,
@@ -251,40 +311,6 @@ function buildStageStyle(options: {
         },
       }
     );
-  } else {
-    layers.push(
-      {
-        id: "stage-pm-earth",
-        type: "fill",
-        source: "src-stage-pmtiles",
-        "source-layer": "earth",
-        filter: ["==", ["geometry-type"], "Polygon"],
-        paint: { "fill-color": "#193F48" },
-      },
-      {
-        id: "stage-pm-water",
-        type: "fill",
-        source: "src-stage-pmtiles",
-        "source-layer": "water",
-        filter: ["==", ["geometry-type"], "Polygon"],
-        paint: { "fill-color": "#0D2B35" },
-      },
-      {
-        id: "stage-pm-waterways",
-        type: "line",
-        source: "src-stage-pmtiles",
-        "source-layer": "water",
-        filter: ["==", ["geometry-type"], "LineString"],
-        paint: { "line-color": "#266070", "line-width": 1.3 },
-      },
-      {
-        id: "stage-pm-roads",
-        type: "line",
-        source: "src-stage-pmtiles",
-        "source-layer": "roads",
-        paint: { "line-color": "#376B71", "line-width": 0.9 },
-      }
-    );
   }
 
   if (imageryCoordinates) {
@@ -293,7 +319,7 @@ function buildStageStyle(options: {
       type: "raster",
       source: "src-stage-s2",
       paint: {
-        "raster-opacity": 0,
+        "raster-opacity": 0.76,
         "raster-fade-duration": 200,
       },
     });
@@ -352,9 +378,9 @@ function buildStageStyle(options: {
       type: "line",
       source: "src-stage-aoi",
       paint: {
-        "line-color": "#F7F3EA",
+        "line-color": "#F4F7F6",
         "line-width": 1.8,
-        "line-opacity": 0.9,
+        "line-opacity": 0.92,
       },
     }
   );
@@ -389,15 +415,16 @@ function applyStageChoreography(
 
   let fillColor: unknown = buildCategoryMatchExpression("SMR23");
   let fillOpacity: unknown = 0.34;
-  let lineColor: unknown = "rgba(255, 253, 248, 0.22)";
+  let lineColor: unknown = "rgba(244, 247, 246, 0.24)";
   let s2Opacity = 0;
   let assetsOpacity = 0;
   let assetsLineOpacity = 0;
 
   if (phase === "hero") {
+    s2Opacity = 0.76;
     fillColor = buildCategoryMatchExpression("SMR23");
     fillOpacity = 0.32;
-    lineColor = "rgba(255, 253, 248, 0.2)";
+    lineColor = "rgba(244, 247, 246, 0.28)";
   } else if (phase === "disagreement") {
     if (disagreementView === "diff") {
       fillColor = [
@@ -642,6 +669,23 @@ export function LandingSpatialStage({
         mapInstance = map;
         mapRef.current = map;
 
+        // Add lightweight haloed geographic labels for pilot villages, river estuary, and Karimata coast
+        const stageLabels: Array<{ text: string; coordinates: [number, number]; subtle?: boolean }> = [
+          ...VILLAGE_LABEL_MARKERS.map((v) => ({ text: v.desa, coordinates: v.coordinates })),
+          { text: "Selat Karimata", coordinates: [109.048, -0.432], subtle: true },
+          { text: "Muara & Alur Sungai", coordinates: [109.152, -0.415], subtle: true },
+        ];
+        for (const lbl of stageLabels) {
+          const badge = document.createElement("div");
+          badge.className = lbl.subtle
+            ? "pointer-events-none select-none rounded-full border border-white/20 bg-[#0A2029]/75 px-2 py-0.5 font-sans text-[11px] font-medium tracking-tight text-[#B7D5CB] backdrop-blur-[4px]"
+            : "pointer-events-none select-none rounded-full border border-white/30 bg-[#0E2730]/85 px-2.5 py-0.5 font-sans text-[11.5px] font-bold tracking-tight text-white shadow-xs backdrop-blur-[4px]";
+          badge.textContent = lbl.text;
+          new maplibreglLib.Marker({ element: badge, anchor: "center" })
+            .setLngLat(lbl.coordinates)
+            .addTo(map);
+        }
+
         map.once("load", () => {
           if (cancelled) return;
           styleLoadedRef.current = true;
@@ -717,15 +761,43 @@ export function LandingSpatialStage({
         )}
       />
 
-      {/* Non-WebGL / Fast Static Initial SVG + Sentinel-2 Backdrop */}
+      {/* Non-WebGL / Fast Initial Regional Coastal & Sentinel-2 Backdrop */}
       <div
         aria-hidden="true"
         className={cn(
-          "absolute inset-0 flex items-center justify-center bg-[radial-gradient(ellipse_at_70%_42%,rgba(88,166,140,0.22)_0%,transparent_58%),#0D2B35] p-6 transition-opacity duration-300 lg:justify-end lg:pr-16",
+          "absolute inset-0 flex items-center justify-end overflow-hidden bg-[#0A2029] p-4 transition-opacity duration-300 lg:pr-12",
           useMapLibre && mapReady ? "pointer-events-none opacity-0" : "opacity-100"
         )}
       >
-        {fallbackMode === "imagery" ? (
+        {/* Stylized Regional Coastline, Estuary Rivers & Landmass Context (Selat Karimata <-> Teluk Pakedai) */}
+        <svg
+          viewBox="0 0 900 720"
+          preserveAspectRatio="xMidYMid slice"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+        >
+          <rect width="900" height="720" fill="#0A2029" />
+          <path
+            d="M 410 -20 L 920 -20 L 920 740 L 395 740 C 378 665 405 600 416 520 C 430 430 402 360 418 270 C 434 180 398 110 410 -20 Z"
+            fill="#163842"
+          />
+          <path
+            d="M 420 215 Q 570 190 730 235 T 910 210 M 405 445 Q 585 415 745 470 T 910 455 M 418 575 Q 590 555 770 605"
+            fill="none"
+            stroke="#266877"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
+          <path
+            d="M 410 -20 C 398 110 434 180 418 270 C 402 360 430 430 416 520 C 405 600 378 665 395 740"
+            fill="none"
+            stroke="#58A68C"
+            strokeWidth="2"
+            opacity="0.45"
+          />
+        </svg>
+
+        <div className="relative flex h-[86%] w-full max-w-[440px] items-center justify-center lg:mr-6">
           <img
             src={imagery2026RgbUrl}
             srcSet={`${imagery2026RgbMobileUrl} 360w, ${imagery2026RgbUrl} 776w`}
@@ -733,27 +805,41 @@ export function LandingSpatialStage({
             alt=""
             width={776}
             height={1613}
-            className="max-h-[82%] w-auto select-none object-contain drop-shadow-[0_18px_40px_rgba(0,0,0,0.45)]"
+            fetchPriority="high"
+            className="h-full w-auto select-none object-contain opacity-85 drop-shadow-[0_18px_40px_rgba(0,0,0,0.45)]"
           />
-        ) : (
-          <SpatialGridSvg
-            viewBox={svgViewBox}
-            cells={cells}
-            mode={fallbackMode}
-            ariaLabel={hud.title}
-            className="max-h-[84%] w-auto max-w-[320px] drop-shadow-[0_16px_36px_rgba(0,0,0,0.35)] lg:max-w-[380px]"
-            deferUntilMounted
-          />
-        )}
+          {fallbackMode !== "imagery" ? (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-2">
+              <SpatialGridSvg
+                viewBox={svgViewBox}
+                cells={cells}
+                mode={fallbackMode}
+                ariaLabel={hud.title}
+                className="h-full w-auto object-contain opacity-80"
+                deferUntilMounted
+              />
+            </div>
+          ) : null}
+
+          <span className="absolute left-3 top-[24%] rounded-full border border-white/25 bg-[#0E2730]/85 px-2.5 py-0.5 font-sans text-[11px] font-semibold text-white">
+            Desa Tanjung Bunga
+          </span>
+          <span className="absolute left-2 bottom-[22%] rounded-full border border-white/25 bg-[#0E2730]/85 px-2.5 py-0.5 font-sans text-[11px] font-semibold text-white">
+            Desa Kuala Karang
+          </span>
+          <span className="absolute bottom-[46%] left-0 hidden rounded-full border border-white/15 bg-[#0A2029]/80 px-2 py-0.5 font-sans text-[10.5px] font-medium text-[#B7D5CB] sm:inline-block">
+            Selat Karimata
+          </span>
+        </div>
       </div>
 
-      {/* Desktop warm coastal paper blend on left so scrolled cards sit cleanly beside open map */}
+      {/* Desktop Coastal Off-White blend on left so scrolled cards sit cleanly beside open map */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 hidden lg:block"
         style={{
           background:
-            "linear-gradient(90deg, #F7F3EA 0%, rgba(247,243,234,0.96) 35%, rgba(247,243,234,0.58) 49%, rgba(247,243,234,0.06) 66%, rgba(13,43,53,0.14) 100%)",
+            "linear-gradient(90deg, #F4F7F6 0%, rgba(244,247,246,0.96) 35%, rgba(244,247,246,0.58) 49%, rgba(244,247,246,0.06) 66%, rgba(10,32,41,0.14) 100%)",
         }}
       />
       <div
@@ -761,7 +847,7 @@ export function LandingSpatialStage({
         className="pointer-events-none absolute inset-0 hidden lg:block"
         style={{
           background:
-            "linear-gradient(180deg, rgba(247,243,234,0.68) 0%, rgba(247,243,234,0) 14%, rgba(247,243,234,0) 86%, #F7F3EA 100%)",
+            "linear-gradient(180deg, rgba(244,247,246,0.68) 0%, rgba(244,247,246,0) 14%, rgba(244,247,246,0) 86%, #F4F7F6 100%)",
         }}
       />
 

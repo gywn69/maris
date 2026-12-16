@@ -1,23 +1,23 @@
-/* SMR Pesisir Hangat — Semantic Design Tokens (Warm Coastal Sand & Estuary Identity) */
+/* MARIS Coastal Systems — Semantic Design Tokens (Deep Marine, Coastal Teal, Mangrove, Seafoam, Off-White) */
 
 :root {
-  /* 1. Brand Palette */
+  /* 1. Brand Palette (Coastal Systems) */
   --smr-deep-ocean: #102f3a;
   --smr-tidal-teal: #176b70;
   --smr-tidal-teal-deep: #115559;
   --smr-tidal-teal-hover: #13595d;
   --smr-mangrove-green: #58a68c;
   --smr-estuary-mist: #b7d5cb;
-  --smr-coastal-cloud: #f7f3ea;
-  --smr-coastal-sand: #ece4d3;
-  --smr-coastal-sand-deep: #dfd4be;
-  --smr-coastal-ivory: #fffdf8;
+  --smr-coastal-cloud: #f4f7f6;
+  --smr-coastal-sand: #e5efec;
+  --smr-coastal-sand-deep: #d2e2dd;
+  --smr-coastal-ivory: #ffffff;
 
   /* 1b. Tactile Brand & Surface Gradients */
   --g-estuary: linear-gradient(180deg, #174856 0%, #0d2b35 100%);
   --g-tidal: linear-gradient(180deg, #1d7a80 0%, #13585d 100%);
-  --g-surface: linear-gradient(180deg, #fffefb 0%, #fbf7ee 100%);
-  --g-sand: linear-gradient(180deg, #f3ede0 0%, #eae1cf 100%);
+  --g-surface: linear-gradient(180deg, #ffffff 0%, #f9fbfb 100%);
+  --g-sand: linear-gradient(180deg, #edf3f1 0%, #e2ece9 100%);
 
   /* 2. Contrast-Verified Text Hierarchy */
   --smr-text-primary: #102f3a;
@@ -62,37 +62,37 @@
   --text-caption: 0.75rem;                           /* 12px minimum floor */
   --text-metric: clamp(1.625rem, 2.3vw, 2.25rem);    /* 26px -> 36px analytical KPI */
 
-  /* 5. True Coastal Glass Material System (Warm Ivory Tint) */
-  --glass-saturate: 120%;
+  /* 5. Selective Coastal Glass Material System (Crisp Seafoam Off-White) */
+  --glass-saturate: 125%;
 
-  --glass-nav-bg: rgba(255, 252, 246, 0.84);
-  --glass-nav-blur: 22px;
+  --glass-nav-bg: rgba(244, 247, 246, 0.80);
+  --glass-nav-blur: 20px;
 
-  --glass-control-bg: rgba(255, 253, 248, 0.82);
-  --glass-control-blur: 18px;
+  --glass-control-bg: rgba(248, 251, 250, 0.82);
+  --glass-control-blur: 16px;
 
-  --glass-panel-bg: rgba(255, 253, 248, 0.86);
-  --glass-panel-blur: 24px;
+  --glass-panel-bg: rgba(248, 251, 250, 0.86);
+  --glass-panel-blur: 20px;
 
-  --glass-inspector-bg: rgba(255, 253, 248, 0.92);
-  --glass-inspector-blur: 26px;
+  --glass-inspector-bg: rgba(250, 252, 252, 0.90);
+  --glass-inspector-blur: 22px;
 
-  --glass-coachmark-bg: rgba(255, 253, 248, 0.98);
-  --glass-coachmark-blur: 20px;
+  --glass-coachmark-bg: rgba(250, 252, 252, 0.95);
+  --glass-coachmark-blur: 18px;
 
   /* Rim highlights, border transparency & depth */
-  --glass-border: rgba(16, 47, 58, 0.11);
+  --glass-border: rgba(16, 47, 58, 0.12);
   --glass-border-subtle: rgba(16, 47, 58, 0.09);
-  --glass-rim-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --glass-rim-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.90);
 
   --glass-shadow-sm: 0 2px 10px rgba(16, 47, 58, 0.06), var(--glass-rim-highlight);
-  --glass-shadow-md: 0 10px 32px rgba(16, 47, 58, 0.09), 0 2px 8px rgba(16, 47, 58, 0.05), var(--glass-rim-highlight);
-  --glass-shadow-lg: 0 16px 44px rgba(16, 47, 58, 0.14), 0 4px 14px rgba(16, 47, 58, 0.07), var(--glass-rim-highlight);
+  --glass-shadow-md: 0 10px 28px rgba(16, 47, 58, 0.09), 0 2px 8px rgba(16, 47, 58, 0.05), var(--glass-rim-highlight);
+  --glass-shadow-lg: 0 16px 40px rgba(16, 47, 58, 0.14), 0 4px 14px rgba(16, 47, 58, 0.07), var(--glass-rim-highlight);
 
-  /* Opaque Accessibility Fallback (Warm Ivory Paper) */
-  --glass-opaque-fallback: #f7f3ea;
-  --glass-opaque-elevated: #fffdf8;
-  --glass-opaque-border: #b8c9c2;
+  /* Opaque Accessibility Fallback (Coastal Off-White) */
+  --glass-opaque-fallback: #f4f7f6;
+  --glass-opaque-elevated: #ffffff;
+  --glass-opaque-border: #b7d5cb;
 
   /* 6. Shape & Touch Ergonomics */
   --smr-radius-xs: 8px;

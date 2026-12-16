@@ -1,7 +1,6 @@
 import * as React from "react";
 import { AlertTriangle, FileX2, SearchX } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { GlassSurface } from "@/components/ui/glass-surface";
 import { cn } from "@/lib/utils";
 
 export interface EmptyStateProps {
@@ -20,11 +19,12 @@ export function EmptyState({
   className,
 }: EmptyStateProps) {
   return (
-    <GlassSurface
-      variant="panel"
-      radius="md"
-      padded
-      className={cn("flex flex-col items-start gap-3", className)}
+    <div
+      role="status"
+      className={cn(
+        "flex flex-col items-start gap-3 rounded-md border border-ocean/15 bg-white p-5 shadow-xs",
+        className
+      )}
     >
       <div className="flex items-center gap-2.5 text-ink">
         <SearchX className="h-5 w-5 shrink-0 text-tidal" aria-hidden="true" />
@@ -36,7 +36,7 @@ export function EmptyState({
           {actionLabel}
         </Button>
       ) : null}
-    </GlassSurface>
+    </div>
   );
 }
 

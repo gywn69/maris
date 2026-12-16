@@ -64,7 +64,7 @@ describe("Phase 5 Landing Page & Guided Tour", () => {
     expect(
       screen.getByRole("link", { name: /Ikuti panduan interaktif/i }).getAttribute("href")
     ).toBe("/peta?tour=1");
-    expect(screen.getByRole("link", { name: /Kenali SMR/i }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: /Kenali MARIS/i }).getAttribute("href")).toBe(
       "#permasalahan"
     );
 

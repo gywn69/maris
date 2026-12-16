@@ -13,10 +13,16 @@
 - **P0.2 Redaksi Lembar Atlas**:
   - `src/components/tentang/methodology-pipeline-svg.tsx`: Mengganti `Audit visual 44 + 11 unit` menjadi `44 rekaman pemeriksaan visual dalam 11 lembar atlas.` (desktop SVG & mobile stacked list).
 
-## Batch B — Token Coastal Systems, Glassmorphism Selektif & Hero Geografis (Proses)
-- Belum dikerjakan.
+## Batch B — Token Coastal Systems, Glassmorphism Selektif & Hero Geografis (Selesai)
+- **Palet Coastal Systems & Permukaan Selektif**:
+  - `src/styles/tokens.css`, `src/styles/globals.css`, `tailwind.config.ts`: Menyelaraskan warna netral ke `#F4F7F6` (*Off-white* pesisir), `#E5EFEC`, dan `#FFFFFF` untuk kartu analitik solid (`.smr-card-warm` / `.smr-surface-solid`), serta menjaga efek glassmorphism selektif pada navigasi melayang, panel kontrol peta, inspektor, dan panduan tur (`backdrop-filter: blur(18–22px) saturate(125%)`, lengkap dengan fallback opaque).
+  - `src/components/ui/states.tsx`: Mengubah `EmptyState` dari permukaan glass ke kartu solid bersih.
+  - Mengganti token krem sisa (`#F7F3EA`, `#FFFDF8`, `#ECE4D3`) di `floating-navbar.tsx`, `button.tsx`, `help-trigger.tsx`, `landing-reconciliation-sim.tsx`, dan `landing-experience.tsx`.
+- **Konteks Geografis Halaman Beranda (`/`)**:
+  - `src/components/landing/landing-spatial-stage.tsx`: Selalu memuat lapisan vektor regional `teluk-pakedai.pmtiles` (daratan, garis pantai, alur sungai) + komposit Sentinel-2 2026 aktif sejak fase `hero` (`raster-opacity: 0,76`) + label lokasi geografis (`Desa Tanjung Bunga`, `Desa Kuala Karang`, `Selat Karimata`, `Muara & Alur Sungai`), serta memperbarui backdrop statis non-WebGL dengan garis pantai & alur sungai regional.
+  - `src/components/landing/landing-experience.tsx`: Memperkenalkan MARIS & metodologi SMR dengan CTA utama `Jelajahi peta` dan CTA sekunder `Kenali MARIS`.
 
-## Batch C — WebGIS, Fallback Non-WebGL, Adaptasi Tur & Responsivitas (Menunggu)
+## Batch C — WebGIS, Fallback Non-WebGL, Adaptasi Tur & Responsivitas (Proses)
 - Belum dikerjakan.
 
 ## Batch D — Bahasa Indonesia 3 Level, Polish Halaman & QA Akhir (Menunggu)

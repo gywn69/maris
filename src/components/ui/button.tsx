@@ -13,7 +13,7 @@ const buttonVariants = cva(
         secondary:
           "bg-[image:var(--g-sand)] text-ink border border-ocean/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] hover:brightness-[0.98]",
         outline:
-          "bg-[#FFFDF8] text-ink border border-ocean/20 shadow-[0_2px_6px_rgba(16,47,58,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] hover:border-tidal hover:bg-white",
+          "bg-white text-ink border border-ocean/20 shadow-[0_2px_6px_rgba(16,47,58,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] hover:border-tidal hover:bg-cloud",
         ghost:
           "bg-transparent text-ink-secondary hover:bg-ocean/8 hover:text-ink active:bg-ocean/12",
         danger:

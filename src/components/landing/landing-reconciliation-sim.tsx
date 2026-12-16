@@ -143,7 +143,7 @@ export function LandingReconciliationSim() {
     <section
       id="simulasi"
       aria-label="Simulasi interaktif penggabungan bukti per petak"
-      className="border-y border-ocean/10 bg-[#ECE4D3]/45 py-14 sm:py-20 lg:py-24"
+      className="border-y border-ocean/10 bg-sand/45 py-14 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-[1440px] px-3.5 sm:px-6">
         <div className="max-w-2xl space-y-2.5">
@@ -205,7 +205,7 @@ export function LandingReconciliationSim() {
                       "flex min-h-[54px] cursor-pointer flex-col justify-center rounded-xl border px-3 py-2 text-left transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
                       active
                         ? "border-ocean bg-[image:var(--g-estuary)] text-white shadow-sm"
-                        : "border-ocean/12 bg-[#F7F3EA] text-ink hover:border-tidal/40"
+                        : "border-ocean/12 bg-cloud text-ink hover:border-tidal/40"
                     )}
                   >
                     <span className="font-sans text-caption font-medium opacity-80">
@@ -272,12 +272,12 @@ export function LandingReconciliationSim() {
                       "flex min-h-[58px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-left transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal",
                       on
                         ? "border-tidal/45 bg-white shadow-xs"
-                        : "border-ocean/10 bg-[#F3EDE0]/70 opacity-75 hover:opacity-100"
+                        : "border-ocean/10 bg-cloud/85 opacity-75 hover:opacity-100"
                     )}
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="rounded-full bg-[#ECE4D3] px-2.5 py-0.5 font-sans text-caption font-semibold text-ink">
+                        <span className="rounded-full bg-sand px-2.5 py-0.5 font-sans text-caption font-semibold text-ink">
                           {layer.num}
                         </span>
                         <span className="text-ui font-semibold text-ink">

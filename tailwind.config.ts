@@ -18,9 +18,9 @@ const config: Config = {
         },
         mangrove: "#58A68C",
         mist: "#B7D5CB",
-        cloud: "#F7F3EA",
-        sand: "#ECE4D3",
-        ivory: "#FFFDF8",
+        cloud: "#F4F7F6",
+        sand: "#E5EFEC",
+        ivory: "#FFFFFF",
         ink: {
           DEFAULT: "#102F3A",
           secondary: "#244854",
