@@ -1043,6 +1043,7 @@ function SingleMapPane({
     <div className="relative h-full w-full overflow-hidden">
       <div
         ref={containerRef}
+        role="region"
         data-testid={`maplibre-pane-${paneId}`}
         aria-label={
           paneId === "primary"

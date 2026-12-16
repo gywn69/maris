@@ -419,13 +419,13 @@ export function BasemapGallery({
         type="button"
         data-testid="basemap-gallery-trigger"
         aria-expanded={isOpen}
-        aria-label={`Ganti peta dasar, aktif: ${activeOption.label}`}
         onClick={() => setOpen(!isOpen)}
         className={cn(
           "group relative h-[64px] w-[88px] cursor-pointer overflow-hidden rounded-sm border-2 bg-ocean shadow-glass-md transition-transform hover:scale-[1.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tidal",
           isOpen ? "border-tidal ring-2 ring-tidal/30" : "border-white/90"
         )}
       >
+        <span className="sr-only">Ganti peta dasar: </span>
         <BasemapThumbnail
           id={activeBasemap}
           suppressRemoteTile={activeBasemap === "luring" || suppressRemoteThumbs}

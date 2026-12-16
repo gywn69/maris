@@ -77,10 +77,11 @@ export default async function TentangPage() {
                 <EvidenceStatus tone="hold" label="Validasi lapangan: belum dilakukan" />
               </div>
               <h1 className="text-page text-ink">
-                Tentang SMR, Metodologi &amp; Batasan Ilmiah
+                Tentang MARIS &amp; Metodologi Ilmiah SMR
               </h1>
-              <p className="max-w-[62ch] text-lead text-ink-secondary">
-                <em>Spatial Mangrove Reconciliation</em> (SMR) adalah kerangka pendukung prioritas pemeriksaan lapangan berbasis keterbukaan ketidakpastian untuk pengelolaan pesisir di{" "}
+              <p className="max-w-[64ch] text-lead text-ink-secondary">
+                <strong>MARIS</strong> (<em>Mangrove Assessment and Reconciliation Information System</em>) adalah platform WebGIS pendukung keputusan pesisir yang menyajikan hasil metodologi{" "}
+                <em>Spatial Mangrove Reconciliation</em> (SMR) secara terbuka pada{" "}
                 <strong className="font-medium text-ink">Desa Kuala Karang</strong> dan{" "}
                 <strong className="font-medium text-ink">Desa Tanjung Bunga</strong>, Kabupaten Kubu Raya, Kalimantan Barat.
               </p>
@@ -110,13 +111,13 @@ export default async function TentangPage() {
           <div className="space-y-6 lg:col-span-7">
             <section className="smr-card-warm p-4 sm:p-6">
               <h2 className="text-panel font-bold text-ink">
-                Apa yang Dilakukan SMR dan Ruang Lingkupnya
+                Apa Itu MARIS, Metodologi SMR, dan Ruang Lingkupnya
               </h2>
               <div className="mt-4 divide-y divide-ocean/10 text-body text-ink-secondary">
                 <div className="pb-3.5">
-                  <h3 className="text-section text-ink">1. Skrining keputusan, bukan peta bahaya atau izin</h3>
+                  <h3 className="text-section text-ink">1. Produk MARIS vs metodologi ilmiah SMR</h3>
                   <p className="mt-1">
-                    SMR menyusun urutan pemeriksaan bukti awal di dua desa pilot (792 unit 300 m, seluas 6.181,68 ha). Kategori tidak menetapkan kelayakan restorasi, zona kerawanan bencana, status kepemilikan lahan, ataupun izin perubahan fungsi.
+                    <strong className="font-medium text-ink">MARIS</strong> (<em>Mangrove Assessment and Reconciliation Information System</em>) adalah antarmuka WebGIS yang dirancang bagi masyarakat, pemerintah daerah, dan peneliti. Di baliknya bekerja metodologi ilmiah <strong className="font-medium text-ink">SMR</strong> (<em>Spatial Mangrove Reconciliation</em>) yang menyusun urutan pemeriksaan awal pada 792 petak analisis (300 m, total 6.181,68 ha) tanpa menetapkan zona bahaya atau izin intervensi fisik.
                   </p>
                 </div>
                 <div className="py-3.5">

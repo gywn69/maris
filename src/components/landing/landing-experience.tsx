@@ -218,12 +218,12 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
           UNIFIED SCROLLYTELLING CANVAS: SCENES 1, 2 & 3
          ==================================================================== */}
       <div className="relative w-full">
-        {/* Desktop Sticky Full-Viewport Live Spatial Stage */}
-        {isDesktopViewport ? (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none sticky top-0 z-0 h-[100dvh] w-full overflow-hidden"
-          >
+        {/* Desktop Sticky Full-Viewport Live Spatial Stage (SSR-reserved box prevents hydration CLS) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none sticky top-0 z-0 hidden h-[100dvh] w-full overflow-hidden bg-[#0A2029] lg:block"
+        >
+          {isDesktopViewport ? (
             <LandingSpatialStage
               datasetVersion={data.datasetVersion}
               activePhase={activePhase}
@@ -235,8 +235,8 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
               cells={data.cells}
               reducedMotion={prefersReducedMotion}
             />
-          </div>
-        ) : null}
+          ) : null}
+        </div>
 
         {/* Foreground Scroll Narrative Track (overlaps sticky stage on desktop) */}
         <div className="relative z-10 lg:-mt-[100dvh]">

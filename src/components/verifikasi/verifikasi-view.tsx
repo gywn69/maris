@@ -83,7 +83,7 @@ const CROSSCHECK44_PRIORITY_OPTIONS: readonly SelectOption[] = [
 ];
 
 const CATEGORY_FILTER_OPTIONS: readonly SelectOption[] = [
-  { value: "ALL", label: "Semua Kategori Skrining" },
+  { value: "ALL", label: "Semua Kategori" },
   { value: "ASSET_REVIEW", label: MAP_CATEGORY_LABELS_ID.ASSET_REVIEW.label },
   { value: "HABITAT_REVIEW", label: MAP_CATEGORY_LABELS_ID.HABITAT_REVIEW.label },
   { value: "WEAK_REVIEW", label: MAP_CATEGORY_LABELS_ID.WEAK_REVIEW.label },
@@ -92,9 +92,9 @@ const CATEGORY_FILTER_OPTIONS: readonly SelectOption[] = [
 ];
 
 const STATUS_FILTER_OPTIONS: readonly SelectOption[] = [
-  { value: "ALL", label: "Semua Status Verifikasi" },
-  { value: "PENDING", label: "Validasi Independen: PENDING" },
-  { value: "COMPOSITE_CROSSCHECKED", label: "Audit Komposit 6E.5 Selesai" },
+  { value: "ALL", label: "Semua Status" },
+  { value: "PENDING", label: "Menunggu verifikasi (PENDING)" },
+  { value: "COMPOSITE_CROSSCHECKED", label: "Pemeriksaan citra selesai" },
 ];
 
 const PRIORITY_BADGE_MAP: Record<
@@ -507,7 +507,7 @@ export function VerifikasiView({
               />
             </div>
             <h1 className="font-sans text-[24px] font-extrabold leading-[1.12] tracking-[-0.028em] text-ink sm:text-[30px]">
-              Ruang Investigasi Bukti &amp; Register Verifikasi
+              Daftar Pemeriksaan Lapangan &amp; Bukti Citra
             </h1>
           </div>
 
@@ -620,8 +620,8 @@ export function VerifikasiView({
         <div className="mt-3 grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
           {/* Left: Search/Filters + Compact Verification Register */}
           <div className="min-w-0 space-y-3 xl:col-span-6">
-            <div className="grid grid-cols-2 gap-2 rounded-lg border border-ocean/[0.12] bg-white p-3 sm:grid-cols-4">
-              <div className="col-span-2 flex flex-col gap-1 sm:col-span-4">
+            <div className="grid grid-cols-1 gap-2.5 rounded-lg border border-ocean/[0.12] bg-white p-3.5 min-[420px]:grid-cols-2">
+              <div className="col-span-1 flex flex-col gap-1 min-[420px]:col-span-2">
                 <label htmlFor="verifikasi-search" className="text-support font-semibold text-ink-secondary">
                   Cari Lokasi, ID Unit, atau Kode Review
                 </label>
@@ -672,7 +672,7 @@ export function VerifikasiView({
               />
 
               {hasActiveFilter ? (
-                <div className="col-span-2 flex justify-end sm:col-span-4">
+                <div className="col-span-1 flex justify-end min-[420px]:col-span-2">
                   <Button
                     type="button"
                     variant="ghost"
@@ -966,7 +966,7 @@ export function VerifikasiView({
                       <strong className="font-mono">
                         {formatNumberId(filteredCrosscheck44.length)}
                       </strong>{" "}
-                      dari {formatNumberId(register.counts.visual_crosscheck_total)} rekaman pemeriksaan visual Stage 6E.5
+                      dari {formatNumberId(register.counts.visual_crosscheck_total)} rekaman pemeriksaan visual
                     </span>
                     <span className="font-mono text-ink-secondary">11 lembar atlas</span>
                   </div>
@@ -1280,10 +1280,11 @@ export function VerifikasiView({
               </div>
 
               <div>
-                <h2 className="font-mono text-panel font-semibold text-ink">{selectedUnitId}</h2>
-                <p className="mt-1 text-support text-ink-secondary">
-                  Desa <strong className="text-ink">{selectedDesa}</strong> · Kategori SMR:{" "}
-                  <strong className="text-ink">{MAP_CATEGORY_LABELS_ID[selectedCategory].label}</strong>
+                <h2 className="font-sans text-panel font-extrabold tracking-[-0.02em] text-ink">
+                  Desa {selectedDesa} · {MAP_CATEGORY_LABELS_ID[selectedCategory].label}
+                </h2>
+                <p className="mt-1 font-mono text-support text-ink-secondary">
+                  {selectedUnitId} · {activeCrossRecord?.review_id ?? activeAssetRecord?.review_id ?? "N/A"} · Atlas #{selectedAtlasPage}
                 </p>
               </div>
 

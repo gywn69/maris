@@ -121,10 +121,10 @@ export function FourImageEvidenceViewer({
           variant="outline"
           size="sm"
           onClick={onOpenFullAtlas}
-          aria-label={`Buka lembar atlas penuh (#${atlasPage})`}
           className="min-h-[44px] shrink-0 whitespace-nowrap"
         >
           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="sr-only">Buka lembar atlas penuh </span>
           <span>Atlas #{atlasPage}</span>
         </Button>
       </div>

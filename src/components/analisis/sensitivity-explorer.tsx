@@ -204,7 +204,7 @@ export function SensitivityExplorer({
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-support">
               <span className="font-mono font-semibold text-tidal-deep">
-                Stage 6F.2 · {formatNumberId(f2.total_scenarios)} Skenario ({formatNumberId(f2.effective_combinations)} Efektif) · {formatNumberId(meta.totalSummaryRecords)} baris ringkasan
+                Uji sensitivitas · {formatNumberId(f2.total_scenarios)} Skenario ({formatNumberId(f2.effective_combinations)} Efektif) · {formatNumberId(meta.totalSummaryRecords)} baris ringkasan
               </span>
               <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
                 |
@@ -215,11 +215,19 @@ export function SensitivityExplorer({
               />
             </div>
             <h2 className="text-panel text-ink">
-              Penjelajah Sensitivitas Ambang ({formatNumberId(f2.total_scenarios)} Kombinasi Parameter)
+              Uji Sensitivitas Aturan Ambang ({formatNumberId(f2.total_scenarios)} Kombinasi Parameter)
             </h2>
             <p className="max-w-[62ch] text-body text-ink-secondary">
-              Menguji apakah urutan prioritas lapangan berubah ketika lima aturan ambang digeser. Data tiap skenario dimuat secara bertahap sesuai pilihan Anda.
+              Menguji apakah urutan prioritas pemeriksaan lapangan berubah ketika lima aturan ambang digeser. Data skenario dimuat sesuai pilihan Anda.
             </p>
+            <details className="pt-1 text-support text-ink-secondary">
+              <summary className="cursor-pointer font-semibold text-tidal-deep hover:underline">
+                Penjelasan teknis &amp; parameter peneliti (Stage 6F.2)
+              </summary>
+              <p className="mt-1.5 rounded-md border border-ocean/10 bg-cloud p-3 text-caption leading-relaxed">
+                Keluaran analisis <span className="font-mono">Stage 6F.2</span> menguji 243 kombinasi penuh (<span className="font-mono">min_pixels</span>, <span className="font-mono">coverage</span>, <span className="font-mono">fraction</span>, <span className="font-mono">agreement</span>, <span className="font-mono">temporal</span>) dengan 81 kombinasi efektif pada cakupan cukup tetap 733 petak.
+              </p>
+            </details>
           </div>
         </div>
 

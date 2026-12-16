@@ -118,28 +118,36 @@ export function MultiscaleRobustnessPanel({
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-support">
               <span className="font-mono font-semibold text-tidal-deep">
-                Stage 6F.3 · Resolusi 150 m / 300 m / 600 m
+                Resolusi 150 m / 300 m / 600 m
               </span>
               <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">
                 |
               </span>
               <EvidenceStatus
                 tone="hold"
-                label="Efek Agregasi Spasial (MAUP) Teramati"
+                label="Pengaruh ukuran petak analisis teramati"
               />
             </div>
             <h2 className="text-panel font-bold text-ink">
-              Ketangguhan Lintas Skala &amp; Efek Ukuran Grid (MAUP)
+              Ketangguhan Lintas Skala &amp; Pengaruh Ukuran Petak Analisis
             </h2>
             <p className="max-w-3xl text-body leading-relaxed text-ink-secondary">
-              Ketika peta yang sama dibagi ke dalam kotak kecil (150 m) atau kotak besar (600 m), jumlah unit berubah drastis ({formatNumberId(data.unitsByScale["150"])} /{" "}
-              {formatNumberId(data.unitsByScale["300"])} / {formatNumberId(data.unitsByScale["600"])} unit). Oleh karena itu, perbandingan lintas skala memakai{" "}
-              <strong>luas planar terpotong (ha, EPSG:32749)</strong> dan cakupan data cukup bersama lintas skala.
+              Ketika wilayah yang sama dibagi ke petak lebih kecil (150 m) atau lebih besar (600 m), jumlah petak berubah drastis ({formatNumberId(data.unitsByScale["150"])} /{" "}
+              {formatNumberId(data.unitsByScale["300"])} / {formatNumberId(data.unitsByScale["600"])} petak). Karena itu, perbandingan lintas ukuran memakai{" "}
+              <strong>luas wilayah terpotong (ha)</strong> pada cakupan data cukup bersama.
             </p>
+            <details className="pt-1 text-support text-ink-secondary">
+              <summary className="cursor-pointer font-semibold text-tidal-deep hover:underline">
+                Penjelasan teknis peneliti: MAUP &amp; Stage 6F.3 (EPSG:32749)
+              </summary>
+              <p className="mt-1.5 rounded-md border border-ocean/10 bg-cloud p-3 text-caption leading-relaxed">
+                Dalam literatur spasial, perubahan statistik akibat perbedaan ukuran petak dikenal sebagai <em>Modifiable Areal Unit Problem</em> (<span className="font-mono">MAUP</span>, diukur pada <span className="font-mono">Stage 6F.3</span> dengan sistem koordinat planar <span className="font-mono">EPSG:32749</span>).
+              </p>
+            </details>
           </div>
 
           <SegmentedControl
-            label="Pilih protokol kecukupan piksel Stage 6F.3"
+            label="Pilih protokol kecukupan piksel"
             value={protocol}
             onValueChange={setProtocol}
             options={PROTOCOL_OPTIONS}

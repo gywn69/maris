@@ -215,12 +215,12 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
               />
             </div>
             <h1 className="text-page text-ink">
-              Kalkulator Nilai Bruto Bersyarat &amp; Titik Impas Verifikasi
+              Kalkulator Estimasi Nilai Produksi Kotor Sawah &amp; Titik Impas
             </h1>
             <p className="max-w-[62ch] text-lead text-ink-secondary">
-              Memberi gambaran kasar nilai produksi bruto setara penggilingan untuk Lahan Baku Sawah (LBS) terpetakan di sekitar lokasi prioritas.{" "}
+              Menghitung perkiraan kasar nilai produksi kotor sawah (setara harga penggilingan) untuk poligon Lahan Baku Sawah (LBS) terpetakan di sekitar lokasi prioritas.{" "}
               <strong className="font-semibold text-ink">
-                Peta LBS bukan bukti sawah aktif digarap, hak milik, pendapatan bersih petani, atau kerugian bencana.
+                Peta rujukan ini bukan bukti sawah aktif digarap, hak milik, pendapatan bersih petani, atau kerugian bencana.
               </strong>
             </p>
           </div>
@@ -240,61 +240,11 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
             </Button>
           </div>
         </div>
-
-        <dl className="mt-5 grid grid-cols-1 gap-4 border-t border-ocean/10 pt-5 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="border-l-2 border-tidal pl-3.5">
-            <dt className="smr-kpi-label">Total LBS Terpetakan (BIG)</dt>
-            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
-              {formatNumberId(totalMappedLbsHa, {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}{" "}
-              <span className="smr-kpi-unit">ha</span>
-            </dd>
-            <p className="mt-0.5 text-caption text-ink-secondary">
-              Eksak {formatNumberId(totalMappedLbsHa, { minimumFractionDigits: 6, maximumFractionDigits: 6 })} ha; seluruhnya di Tanjung Bunga.
-            </p>
-          </div>
-
-          <div className="border-l-2 border-[#A94343] pl-3.5">
-            <dt className="smr-kpi-label">LBS Unit Prioritas 300 m</dt>
-            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-[#732424] smr-tabular">
-              {formatNumberId(scale300?.lbs_big_ha ?? 0, {
-                minimumFractionDigits: 6,
-                maximumFractionDigits: 6,
-              })}{" "}
-              <span className="smr-kpi-unit">ha</span>
-            </dd>
-            <p className="mt-0.5 text-caption text-ink-secondary">
-              Pada {formatNumberId(scale300?.mapped_lbs_units ?? 6)} dari 28 unit lahan produktif ({formatCurrencyIdr(scale300?.gross_idr_100 ?? 0)} bruto 100%).
-            </p>
-          </div>
-
-          <div className="border-l-2 border-[#C99A43] pl-3.5">
-            <dt className="smr-kpi-label">LBS Lintas Skala (150/300/600)</dt>
-            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
-              1,97 / 9,02 / 63,11 <span className="smr-kpi-unit">ha</span>
-            </dd>
-            <p className="mt-0.5 text-caption text-ink-secondary">
-              Pembesaran sel ~{formatNumberId(scaleInflationRatio ?? 31.98, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}×; irisan raster tetap 0,18 ha nominal.
-            </p>
-          </div>
-
-          <div className="border-l-2 border-ocean/25 pl-3.5">
-            <dt className="smr-kpi-label">Skenario Bruto Wilayah (50%)</dt>
-            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
-              {formatCurrencyIdr(conditionalGrossTotalsIdr.active_50_pct)}
-            </dd>
-            <p className="mt-0.5 text-caption text-ink-secondary">
-              Rentang bersyarat: {formatCurrencyIdr(conditionalGrossTotalsIdr.active_25_pct)} s.d. {formatCurrencyIdr(conditionalGrossTotalsIdr.active_100_pct)}.
-            </p>
-          </div>
-        </dl>
       </section>
 
       {/* 2. Primary Interactive Calculator + Adjacent Limitations (items-start) */}
       <section
-        aria-label="Kalkulator Nilai Produksi Bruto Padi Bersyarat"
+        aria-label="Kalkulator Estimasi Nilai Produksi Kotor Padi Bersyarat"
         className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12"
       >
         <div className="smr-card-warm space-y-5 p-4 sm:p-6 lg:col-span-8">
@@ -302,11 +252,11 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
             <div className="flex items-center gap-2">
               <Calculator className="h-4 w-4 text-tidal" aria-hidden="true" />
               <h2 className="text-panel font-bold text-ink">
-                Hitung Nilai Bruto Bersyarat Sawah Terpetakan
+                Hitung Estimasi Nilai Produksi Kotor Sawah
               </h2>
             </div>
             <span className="font-mono text-[12px] text-ink-secondary">
-              1 panen/tahun · tanpa pembulatan antara
+              1 panen/tahun · presisi penuh tanpa pembulatan antara
             </span>
           </div>
 
@@ -341,7 +291,7 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className="text-support font-semibold text-tidal-deep">
-                    Nilai Produksi Bruto Bersyarat (Setara Penggilingan)
+                    Estimasi Nilai Produksi Kotor (Setara Penggilingan)
                   </div>
                   <div
                     data-testid="economy-gross-idr-value"
@@ -506,7 +456,7 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
         <aside className="space-y-4 rounded-lg border border-[#C99A43]/60 bg-[#FCF7EC] p-5 text-[#5C400D] lg:col-span-4">
           <div className="flex items-center gap-2 font-bold text-[#6E4E12]">
             <ShieldAlert className="h-5 w-5 shrink-0 text-[#8F6414]" aria-hidden="true" />
-            <h2 className="text-panel">Batas Tafsir Wajib (Stage 6G)</h2>
+            <h2 className="text-panel">Batas Tafsir &amp; Asumsi Perhitungan</h2>
           </div>
           <p className="text-support leading-relaxed">
             Nilai di samping bersifat <strong>bersyarat</strong> menggunakan proksi produktivitas kabupaten dan harga penggilingan historis:
@@ -520,6 +470,59 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
             <strong>Larangan klaim:</strong> Jangan menafsirkan angka ini sebagai produksi aktual, kerugian terkonfirmasi, pendapatan bersih petani, ganti rugi lahan, atau NPV proyek.
           </div>
         </aside>
+      </section>
+
+      {/* Macro Economic Context Strip (positioned below primary interactive calculator) */}
+      <section className="smr-card-warm p-4 sm:p-5">
+        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="border-l-2 border-tidal pl-3.5">
+            <dt className="smr-kpi-label">Total LBS Terpetakan (BIG)</dt>
+            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
+              {formatNumberId(totalMappedLbsHa, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}{" "}
+              <span className="smr-kpi-unit">ha</span>
+            </dd>
+            <dd className="mt-0.5 text-caption text-ink-secondary">
+              Eksak {formatNumberId(totalMappedLbsHa, { minimumFractionDigits: 6, maximumFractionDigits: 6 })} ha; seluruhnya di Tanjung Bunga.
+            </dd>
+          </div>
+
+          <div className="border-l-2 border-[#A94343] pl-3.5">
+            <dt className="smr-kpi-label">LBS Petak Prioritas 300 m</dt>
+            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-[#732424] smr-tabular">
+              {formatNumberId(scale300?.lbs_big_ha ?? 0, {
+                minimumFractionDigits: 6,
+                maximumFractionDigits: 6,
+              })}{" "}
+              <span className="smr-kpi-unit">ha</span>
+            </dd>
+            <dd className="mt-0.5 text-caption text-ink-secondary">
+              Pada {formatNumberId(scale300?.mapped_lbs_units ?? 6)} dari 28 petak lahan produktif ({formatCurrencyIdr(scale300?.gross_idr_100 ?? 0)} pada f=100%).
+            </dd>
+          </div>
+
+          <div className="border-l-2 border-[#C99A43] pl-3.5">
+            <dt className="smr-kpi-label">LBS Lintas Skala (150/300/600)</dt>
+            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
+              1,97 / 9,02 / 63,11 <span className="smr-kpi-unit">ha</span>
+            </dd>
+            <dd className="mt-0.5 text-caption text-ink-secondary">
+              Pembesaran petak ~{formatNumberId(scaleInflationRatio ?? 31.98, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}×; irisan raster tetap 0,18 ha nominal.
+            </dd>
+          </div>
+
+          <div className="border-l-2 border-ocean/25 pl-3.5">
+            <dt className="smr-kpi-label">Skenario Wilayah (f = 50%)</dt>
+            <dd className="mt-1 font-sans text-[23px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
+              {formatCurrencyIdr(conditionalGrossTotalsIdr.active_50_pct)}
+            </dd>
+            <dd className="mt-0.5 text-caption text-ink-secondary">
+              Rentang asumsi: {formatCurrencyIdr(conditionalGrossTotalsIdr.active_25_pct)} s.d. {formatCurrencyIdr(conditionalGrossTotalsIdr.active_100_pct)}.
+            </dd>
+          </div>
+        </dl>
       </section>
 
       {/* 3. Scale Aggregation Effect & Village Context */}
@@ -738,7 +741,7 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-panel font-bold text-ink">
-                Parameter Terkunci Stage 6G ({formatNumberId(baselineParametersFrozen.length)} Entri) &amp; Daftar Sumber ({formatNumberId(sourceManifestFrozen.length)})
+                Parameter Teknis &amp; Sumber Data ({formatNumberId(baselineParametersFrozen.length)} Entri)
               </h2>
               <p className="text-support text-ink-secondary">
                 Menggunakan harga patokan historis dan proksi kabupaten terkunci, bukan API harga pasar waktu nyata.

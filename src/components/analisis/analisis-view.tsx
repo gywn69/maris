@@ -221,11 +221,11 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
               <EvidenceStatus tone="hold" label="Validasi lapangan: belum dilakukan" />
             </div>
             <h1 className="text-page text-ink">
-              Analisis Spasial: Perbandingan Model, Sensitivitas &amp; Multiskala
+              Analisis Spasial: Perbandingan Sumber, Sensitivitas &amp; Ukuran Petak
             </h1>
             <p className="max-w-[62ch] text-lead text-ink-secondary">
               Evaluasi konsistensi antarsumber mangrove 2023 (<span className="font-medium text-ink">GMW 2023</span>,{" "}
-              <span className="font-medium text-ink">CGMD 2023</span>, dan <span className="font-medium text-ink">SMR</span>), kepekaan aturan ambang, serta dampak ukuran grid (MAUP). Pengukuran ini menelaah perilaku metode, bukan akurasi lapangan.
+              <span className="font-medium text-ink">CGMD 2023</span>, dan <span className="font-medium text-ink">SMR</span>), kepekaan aturan ambang, serta pengaruh ukuran petak analisis. Pengukuran ini menelaah perilaku metode, bukan akurasi lapangan.
             </p>
           </div>
 
@@ -243,12 +243,12 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
 
         <div
           role="note"
-          className="mt-4 flex items-start gap-3 rounded-2xl border border-ocean/12 bg-[#F3EDE0]/75 px-4 py-3 text-support text-ink-secondary"
+          className="mt-4 flex items-start gap-3 rounded-xl border border-ocean/12 bg-sand/55 px-4 py-3 text-support text-ink-secondary"
         >
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-tidal-deep" aria-hidden="true" />
           <p className="leading-relaxed">
             <strong className="text-ink">Dukungan temporal bersama:</strong> Ketiga model memakai gerbang dukungan temporal bersama{" "}
-            <strong className="text-ink">GMW 2025</strong> tingkat unit dan masker piksel valid bersama 30 m.{" "}
+            <strong className="text-ink">GMW 2025</strong> tingkat petak dan masker piksel valid bersama 30 m.{" "}
             <strong className="text-ink">Kesesuaian antarmodel bukan bukti akurasi independen.</strong>
           </p>
         </div>
@@ -261,23 +261,23 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
       >
         <AccessibleTabsList className="w-full flex-wrap justify-start">
           <AccessibleTabsTrigger value="model">
-            <span>Perbandingan Model</span>
-            <span className="hidden sm:inline">&nbsp;(756 Unit)</span>
+            <span>Perbandingan Sumber Peta</span>
+            <span className="hidden sm:inline">&nbsp;(756)</span>
           </AccessibleTabsTrigger>
           <AccessibleTabsTrigger value="sensitivitas">
-            <span>Sensitivitas</span>
-            <span className="hidden sm:inline">&nbsp;243 Skenario</span>
+            <span>Uji Sensitivitas</span>
+            <span className="hidden sm:inline">&nbsp;(243 Skenario)</span>
           </AccessibleTabsTrigger>
           <AccessibleTabsTrigger value="multiskala">
-            <span>Multiskala</span>
-            <span className="hidden sm:inline">&nbsp;&amp; MAUP (150/300/600 m)</span>
+            <span>Pengaruh Ukuran Petak</span>
+            <span className="hidden sm:inline">&nbsp;(150–600 m)</span>
           </AccessibleTabsTrigger>
         </AccessibleTabsList>
 
         <AccessibleTabsContent value="model" className="space-y-6">
           {/* 5-Metric Disagreement Strip on 756 Adequate Units */}
           <section
-            aria-label="Ringkasan Metrik Patokan Stage 6F.1 (Cakupan Memadai 756 Unit)"
+            aria-label="Ringkasan Metrik Patokan (Cakupan Memadai 756 Petak)"
             className="smr-card-warm p-4 sm:p-6"
           >
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-ocean/10 pb-3">
