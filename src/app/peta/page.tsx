@@ -11,7 +11,9 @@ import {
 import { ProtocolSchema, ScaleSchema } from "@/lib/schemas";
 
 export const metadata: Metadata = {
-  title: "Peta Interaktif",
+  title: "Peta Skrining Spasial",
+  description:
+    "Ruang kerja peta interaktif MARIS berbasis metodologi Spatial Mangrove Reconciliation (SMR) untuk meninjau 792 petak analisis di Desa Kuala Karang dan Tanjung Bunga.",
 };
 
 export default async function PetaPage({

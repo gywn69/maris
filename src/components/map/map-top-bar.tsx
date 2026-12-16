@@ -48,7 +48,7 @@ export function MapTopBar({
           <span className="sr-only">MARIS</span>
         </Link>
 
-        <nav aria-label="Navigasi utama SMR" className="flex items-center gap-0.5">
+        <nav aria-label="Navigasi utama MARIS" className="flex items-center gap-0.5">
           {UNIFIED_NAV_ITEMS.map((item) => {
             const isActive = item.href === "/peta";
             return (

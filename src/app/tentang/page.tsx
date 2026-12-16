@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
@@ -7,6 +8,12 @@ import { EvidenceStatus } from "@/components/ui/evidence-status";
 import { SourceMetadata } from "@/components/ui/source-metadata";
 import { UnavailableDataState } from "@/components/ui/states";
 import { DatasetUnavailableError, getDatasetManifest } from "@/lib/data/repository";
+
+export const metadata: Metadata = {
+  title: "Tentang MARIS & Metodologi SMR",
+  description:
+    "Penjelasan platform MARIS, metodologi ilmiah Spatial Mangrove Reconciliation (SMR), sumber data terbuka, dan sembilan batas tafsir ilmiah.",
+};
 
 const NINE_SCIENTIFIC_BOUNDARIES: ReadonlyArray<[string, string]> = [
   [

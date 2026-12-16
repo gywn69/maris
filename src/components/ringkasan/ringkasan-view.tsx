@@ -117,8 +117,8 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
             </p>
           </div>
 
-          {/* Hairline 4-KPI Strip */}
-          <dl className="grid grid-cols-2 gap-4 border-y border-ocean/10 py-4 sm:grid-cols-4">
+          {/* Hairline 5-KPI Strip: explicitly separate evidence deferral (468) from authorization (0) */}
+          <dl className="grid grid-cols-2 gap-4 border-y border-ocean/10 py-4 sm:grid-cols-3 xl:grid-cols-5">
             <div>
               <dt className="smr-kpi-label">Luas Wilayah Kajian</dt>
               <dd className="mt-1 font-sans text-[22px] font-extrabold leading-tight tracking-[-0.025em] text-ink smr-tabular sm:text-[26px]">
@@ -133,26 +133,40 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
               <dt className="smr-kpi-label">Petak Analisis 300 m</dt>
               <dd className="mt-1 font-sans text-[22px] font-extrabold leading-tight tracking-[-0.025em] text-ink smr-tabular sm:text-[26px]">
                 {formatNumberId(baseline300m.total_units)}{" "}
-                <span className="smr-kpi-unit">unit</span>
+                <span className="smr-kpi-unit">petak</span>
               </dd>
             </div>
             <div>
               <dt className="smr-kpi-label">Periksa Lahan Produktif</dt>
               <dd className="mt-1 font-sans text-[22px] font-extrabold leading-tight tracking-[-0.025em] text-[#732424] smr-tabular sm:text-[26px]">
                 {formatNumberId(baseline300m.categories_smr23.ASSET_REVIEW)}{" "}
-                <span className="smr-kpi-unit">unit</span>
+                <span className="smr-kpi-unit">petak</span>
               </dd>
             </div>
             <div>
-              <dt className="smr-kpi-label">Status Otorisasi</dt>
+              <dt className="smr-kpi-label">Perlu Pemeriksaan / Bukti Terbatas</dt>
               <dd className="mt-1 font-sans text-[20px] font-extrabold leading-tight tracking-[-0.02em] text-ink smr-tabular sm:text-[22px]">
                 {formatNumberId(baseline300m.decision_routes.DEFER_VERIFY)} / 792
                 <span className="mt-0.5 block text-caption font-normal tracking-normal text-ink-muted">
-                  tunda dan cek bukti
+                  perlu pemeriksaan atau keterbatasan bukti
+                </span>
+              </dd>
+            </div>
+            <div className="col-span-2 sm:col-span-1">
+              <dt className="smr-kpi-label">Persetujuan Intervensi</dt>
+              <dd className="mt-1 font-sans text-[20px] font-extrabold leading-tight tracking-[-0.02em] text-[#732424] smr-tabular sm:text-[22px]">
+                0 / 792
+                <span className="mt-0.5 block text-caption font-normal tracking-normal text-ink-muted">
+                  petak mendapat persetujuan intervensi
                 </span>
               </dd>
             </div>
           </dl>
+
+          <p className="text-support leading-relaxed text-ink-secondary">
+            <strong className="font-semibold text-ink">Kejelasan status keputusan:</strong>{" "}
+            {formatNumberId(baseline300m.decision_routes.DEFER_VERIFY)}/792 petak memerlukan pemeriksaan atau memiliki keterbatasan bukti, dan 0/792 petak mendapat persetujuan intervensi.
+          </p>
 
           <div className="flex flex-col gap-2.5 min-[440px]:flex-row min-[440px]:flex-wrap min-[440px]:items-center">
             <Button variant="primary" size="md" asChild className="w-full min-[440px]:w-auto">

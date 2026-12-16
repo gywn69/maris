@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
 import { AppShell } from "@/components/layout/app-shell";
 import { UnavailableDataState } from "@/components/ui/states";
 import { VerifikasiView } from "@/components/verifikasi/verifikasi-view";
 import { loadVerifikasiData, type VerifikasiPageData } from "@/lib/data/analytical";
 import { DatasetUnavailableError } from "@/lib/data/repository";
 import { UnitIdSchema, VerificationPrioritySchema, VillageFilterSchema } from "@/lib/schemas";
+
+export const metadata: Metadata = {
+  title: "Daftar Pemeriksaan Lapangan & Bukti",
+  description:
+    "Daftar pemeriksaan lapangan 28 petak prioritas, 44 rekaman pemeriksaan visual dalam 11 lembar atlas Sentinel-2, dan penampil bukti MARIS.",
+};
 
 interface VerifikasiPageProps {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -44,9 +51,9 @@ export default async function VerifikasiPage({ searchParams }: VerifikasiPagePro
       {!data ? (
         <div className="py-4">
           <UnavailableDataState
-            layerName="Register Verifikasi Stage 6E / 6E.5"
-            reason="Dataset publik belum tersedia pada lingkungan lokal."
-            alternativeNote="Jalankan skrip ETL sesuai panduan pada docs/BOOTSTRAP.md."
+            layerName="Daftar Pemeriksaan Lapangan & Bukti Citra"
+            reason="Dataset pemeriksaan visual MARIS belum tersedia pada lingkungan lokal."
+            alternativeNote="Siapkan berkas snapshot penelitian di public/datasets sebelum membuka halaman ini."
           />
         </div>
       ) : (

@@ -563,12 +563,12 @@ export function VerifikasiView({
 
           <div className="border-l-2 border-[#C99A43] pl-2.5">
             <dt className="text-caption font-medium text-ink-muted">
-              Status Otorisasi &amp; Validasi
+              Persetujuan Intervensi
             </dt>
             <dd className="mt-0.5 font-sans text-[18px] font-extrabold tracking-[-0.02em] text-ink smr-tabular sm:text-[20px]">
-              0 / 792 unit{" "}
+              0 / 792 petak{" "}
               <span className="text-caption font-normal tracking-normal text-ink-secondary">
-                (<span className="font-mono">PENDING</span> ·{" "}
+                Menunggu verifikasi (<span className="font-mono">PENDING</span> ·{" "}
                 <span className="font-mono">NOT_AUTHORIZED</span>)
               </span>
             </dd>

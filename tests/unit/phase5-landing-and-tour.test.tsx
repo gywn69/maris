@@ -104,7 +104,7 @@ describe("Phase 5 Landing Page & Guided Tour", () => {
       />
     );
 
-    expect(screen.getByText("LANGKAH 2 DARI 5")).toBeInTheDocument();
+    expect(screen.getByText("Langkah 2 dari 5")).toBeInTheDocument();
     expect(screen.getByText("Pahami warna pada peta")).toBeInTheDocument();
     expect(screen.getByLabelText("Progres langkah 2 dari 5")).toBeInTheDocument();
 

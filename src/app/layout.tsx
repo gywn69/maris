@@ -13,13 +13,37 @@ const CRITICAL_FONTS = [
 
 export const metadata: Metadata = {
   title: {
-    default: "SMR · Skrining Keputusan Pesisir Teluk Pakedai",
-    template: "%s · SMR Teluk Pakedai",
+    default: "MARIS · Sistem Informasi Penilaian & Rekonsiliasi Mangrove Teluk Pakedai",
+    template: "%s · MARIS Teluk Pakedai",
   },
   description:
-    "Prototipe penelitian GEOSAC 2027 untuk skrining prioritas pemeriksaan mangrove, aset penghidupan pesisir, dan sensitivitas multi-skala di Desa Kuala Karang dan Tanjung Bunga, Kecamatan Teluk Pakedai.",
+    "MARIS (Mangrove Assessment and Reconciliation Information System) adalah platform WebGIS berbasis metodologi Spatial Mangrove Reconciliation (SMR) untuk memprioritaskan pemeriksaan lapangan mangrove dan lahan produktif pesisir di Desa Kuala Karang dan Tanjung Bunga, Teluk Pakedai.",
   icons: {
     icon: "/brand/favicon-maris.png",
+    apple: "/brand/favicon-maris.png",
+  },
+  openGraph: {
+    title: "MARIS · Penilaian & Rekonsiliasi Mangrove Pesisir Teluk Pakedai",
+    description:
+      "Platform WebGIS berbasis metodologi Spatial Mangrove Reconciliation (SMR) untuk menyusun prioritas pemeriksaan lapangan yang transparan di Teluk Pakedai.",
+    type: "website",
+    locale: "id_ID",
+    siteName: "MARIS Teluk Pakedai",
+    images: [
+      {
+        url: "/brand/logo-maris-full.png",
+        width: 1024,
+        height: 500,
+        alt: "MARIS · Mangrove Assessment and Reconciliation Information System",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MARIS · Penilaian & Rekonsiliasi Mangrove Teluk Pakedai",
+    description:
+      "Platform WebGIS berbasis metodologi Spatial Mangrove Reconciliation (SMR) di Teluk Pakedai, Kalimantan Barat.",
+    images: ["/brand/logo-maris-full.png"],
   },
 };
 

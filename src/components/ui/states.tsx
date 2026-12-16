@@ -50,7 +50,7 @@ export interface ErrorStateProps {
 }
 
 export function ErrorState({
-  title = "Gagal memuat data penelitian",
+  title = "Gagal memuat data pada MARIS",
   code,
   message,
   retryLabel = "Coba muat ulang",

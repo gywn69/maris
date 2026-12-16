@@ -157,7 +157,7 @@ export function MethodologyPipelineSvg() {
           <text x="794" y="18" fontSize="11" fontWeight="700" fill="#732424">
             4. VERIFIKASI &amp; TATA KELOLA
           </text>
-          <rect x="794" y="48" width="204" height="176" rx="8" fill="#102F3A" />
+          <rect x="794" y="48" width="204" height="186" rx="8" fill="#102F3A" />
           <text x="808" y="76" fontSize="13" fontWeight="700" fill="#FFFFFF">
             Antrian Cek Lapangan
           </text>
@@ -174,10 +174,13 @@ export function MethodologyPipelineSvg() {
           <text x="808" y="168" fontSize="11" fontWeight="700" fill="#FCA5A5">
             792 / 792: NOT_AUTHORIZED
           </text>
-          <text x="808" y="192" fontSize="11" fill="#B7D5CB">
-            Audit visual 44 + 11 unit
+          <text x="808" y="190" fontSize="10.5" fill="#B7D5CB">
+            44 rekaman pemeriksaan visual
           </text>
-          <text x="808" y="208" fontSize="11" fill="#B7D5CB">
+          <text x="808" y="205" fontSize="10.5" fill="#B7D5CB">
+            dalam 11 lembar atlas.
+          </text>
+          <text x="808" y="222" fontSize="10.5" fill="#B7D5CB">
             Konteks bruto sawah 6G
           </text>
         </svg>
@@ -194,7 +197,7 @@ export function MethodologyPipelineSvg() {
         <li className="rounded-md border border-tidal/30 bg-[#EEF7F4] p-3.5">
           <div className="font-sans text-caption font-semibold text-tidal-deep">2. Grid &amp; gerbang mutu</div>
           <div className="mt-0.5 text-ui font-semibold text-ink">
-            Grid 300 m (792 unit) · syarat minimal 10 piksel &amp; cakupan 80%
+            Grid 300 m (792 petak) · syarat minimal 10 piksel &amp; cakupan 80%
           </div>
         </li>
         <li className="rounded-md border border-ocean/15 bg-white p-3.5">
@@ -206,7 +209,7 @@ export function MethodologyPipelineSvg() {
         <li className="rounded-md bg-[#102F3A] p-3.5 text-white">
           <div className="font-sans text-caption font-semibold text-[#F7DF9C]">4. Verifikasi &amp; HOLD</div>
           <div className="mt-0.5 text-support text-[#E3EFEA]">
-            792/792 unit berstatus NOT_AUTHORIZED hingga validasi lapangan, hidrologi, dan tenurial tuntas.
+            44 rekaman pemeriksaan visual dalam 11 lembar atlas. 792/792 petak berstatus NOT_AUTHORIZED hingga validasi lapangan, hidrologi, dan tenurial tuntas.
           </div>
         </li>
       </ol>

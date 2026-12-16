@@ -64,7 +64,7 @@ export function FloatingNavbar({
 
       {/* Center desktop pill nav */}
       <nav
-        aria-label="Navigasi utama SMR"
+        aria-label="Navigasi utama MARIS"
         className="hidden items-center gap-0.5 lg:flex"
       >
         {UNIFIED_NAV_ITEMS.map((item) => {
