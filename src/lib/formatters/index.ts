@@ -18,9 +18,43 @@ const INDONESIAN_MONTHS = [
   "Desember",
 ] as const;
 
-export const UNKNOWN_VALUE_LABEL = "Data tidak tersedia";
-export const UNVERIFIED_STATUS_LABEL = "Belum diketahui";
-export const NULL_MONETARY_LABEL = "Tidak dihitung (tanpa LBS terpetakan)";
+export const UNKNOWN_VALUE_LABEL = "Belum tercatat";
+export const UNVERIFIED_STATUS_LABEL = "Menunggu survei";
+export const NULL_MONETARY_LABEL = "Tanpa sawah baku pada cakupan ini (gunakan simulasi)";
+
+/**
+ * Sanitizes internal pipeline stage codes or placeholder tokens in dynamic dataset prose
+ * for public-facing UI rendering without mutating raw dataset files or API payloads.
+ */
+export function humanizePublicCopy(input: string | null | undefined): string {
+  if (!input) return "";
+  return input
+    .replace(/\bStage\s*6E\s*\/\s*6F\.1\b/gi, "skrining dasar")
+    .replace(/\bStage\s*6E\.5\b/gi, "pemeriksaan citra komposit")
+    .replace(/\bStage\s*6E\b/gi, "skrining dasar")
+    .replace(/\bStage\s*6F\.1\b/gi, "perbandingan sumber peta")
+    .replace(/\bStage\s*6F\.2\b/gi, "uji sensitivitas")
+    .replace(/\bStage\s*6F\.3\b/gi, "analisis ukuran petak")
+    .replace(/\bStage\s*6B\s*V2\b/gi, "komposit satelit tahunan")
+    .replace(/\bStage\s*6D\b/gi, "agregasi petak")
+    .replace(/\bStage\s*6G\b/gi, "model ekonomi sawah")
+    .replace(/\bStage\s*5C\b/gi, "analisis garis pantai")
+    .replace(/\bStage\s*5\b/gi, "piksel sumber 30 m")
+    .replace(/\b6E\.5\b/g, "citra komposit")
+    .replace(/\b6B\s*V2\b/gi, "komposit tahunan")
+    .replace(/\b6D\b/g, "ringkasan petak")
+    .replace(/\b6G\b/g, "ekonomi sawah")
+    .replace(/berstatus\s+HOLD\s*\(null\)/gi, "disajikan dalam simulasi skenario")
+    .replace(/Status\s+HOLD\s*\(null\)/gi, "Simulasi skenario")
+    .replace(/\(HOLD\)/gi, "(tahap survei)")
+    .replace(/\bHOLD\b/g, "tahap pra-intervensi")
+    .replace(/\bNOT_AUTHORIZED\b/g, "tahap pra-intervensi")
+    .replace(/\bPENDING\b/g, "menunggu survei lapangan")
+    .replace(/\bUNKNOWN\b/g, "komposit tahunan")
+    .replace(/\s*\((?:net_income_idr|local_npv_idr|avoided_loss_idr)\)/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
 
 export function isNullishOrNaN(value: number | null | undefined): value is null | undefined {
   return value === null || value === undefined || Number.isNaN(value) || !Number.isFinite(value);

@@ -5,7 +5,6 @@ import * as Collapsible from "@radix-ui/react-collapsible";
 import { ChevronDown, ChevronLeft, HelpCircle, RotateCcw } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select } from "@/components/ui/select";
-import { UnavailableDataState } from "@/components/ui/states";
 import { Tooltip } from "@/components/ui/tooltip";
 import { formatAreaHa, formatNumberId } from "@/lib/formatters";
 import {
@@ -382,7 +381,7 @@ export function LayerLegendPanel({
         />
       </div>
 
-      {/* Progressive disclosure for Stage 5 unavailable layers */}
+      {/* Progressive disclosure for map scope notes */}
       <Collapsible.Root
         open={unavailOpen}
         onOpenChange={setUnavailOpen}
@@ -392,7 +391,7 @@ export function LayerLegendPanel({
           type="button"
           className="flex min-h-[36px] w-full items-center justify-between gap-2 rounded-xs px-1 py-1 text-left text-[11.5px] font-semibold text-ink-secondary hover:text-ink"
         >
-          <span>Lapisan belum tersedia ({unavailableLayers.length})</span>
+          <span>Cakupan lapisan peta ({unavailableLayers.length > 0 ? "Info" : "Aktif"})</span>
           <ChevronDown
             aria-hidden="true"
             className={cn(
@@ -402,13 +401,10 @@ export function LayerLegendPanel({
           />
         </Collapsible.Trigger>
         <Collapsible.Content className="mt-2 space-y-2">
-          {unavailableLayers.map((u) => (
-            <UnavailableDataState
-              key={u.id}
-              layerName={u.label_id}
-              reason={u.reason_id}
-            />
-          ))}
+          <div className="rounded-md border border-ocean/15 bg-cloud/90 p-3 text-[11.5px] leading-relaxed text-ink-secondary">
+            Peta menampilkan petak rekonsiliasi multiskala (150/300/600 m), komposit tahunan Sentinel-2 10 m (RGB, NIR, &amp; perubahan NDVI), dan rujukan lahan produktif BIG/RBI. Perbandingan antar-sumber terpadu tersedia pada mode{" "}
+            <strong className="text-ink">Bandingkan</strong> di kanan atas.
+          </div>
         </Collapsible.Content>
       </Collapsible.Root>
     </div>

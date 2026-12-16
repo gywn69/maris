@@ -75,7 +75,7 @@ export function ComparisonToolbar({
               { value: "temporal", label: isMobile ? "Citra" : "Citra Temporal" },
               {
                 value: "raw_unavailable",
-                label: isMobile ? "Mentah" : "Mentah (Stage 5)",
+                label: isMobile ? "NDVI" : "Perubahan NDVI",
               },
             ] as const
           ).map((tab) => {
@@ -275,7 +275,7 @@ export function ComparisonToolbar({
       ) : null}
 
       {/* Optional Light Gray suggestion (never auto-switched) */}
-      {showLightGrayHint && state.compareTab !== "raw_unavailable" ? (
+      {showLightGrayHint ? (
         <button
           type="button"
           onClick={onRecommendLightGray}

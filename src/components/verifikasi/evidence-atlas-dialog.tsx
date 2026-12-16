@@ -50,7 +50,7 @@ export function EvidenceAtlasDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         title={`Lembar Atlas Bukti Visual ${activePage} dari ${totalPages}`}
-        description="Komposit tahunan Sentinel-2 2025 & 2026 (Stage 6B V2) untuk pemeriksaan silang visual deskriptif Stage 6E.5. Tanggal akuisisi tunggal: Belum diketahui (UNKNOWN)."
+        description="Komposit tahunan Sentinel-2 2025 & 2026 untuk pemeriksaan silang visual deskriptif tanpa tanggal akuisisi tunggal."
         className="max-w-5xl"
       >
         <div className="space-y-4">
@@ -83,7 +83,7 @@ export function EvidenceAtlasDialog({
             </div>
 
             <div className="flex items-center gap-2">
-              <EvidenceStatus tone="pending" label="Verifikasi Independen: PENDING" />
+              <EvidenceStatus tone="pending" label="Status Survei: Menunggu Verifikasi Lapangan" />
               <Button
                 type="button"
                 variant="outline"
@@ -115,7 +115,7 @@ export function EvidenceAtlasDialog({
           >
             <img
               src={atlasUrl}
-              alt={`Lembar atlas bukti visual ${activePage} berisi ${pageRecords.length} unit kajian Stage 6E.5`}
+              alt={`Lembar atlas bukti visual ${activePage} berisi ${pageRecords.length} unit kajian`}
               width={1375}
               height={1175}
               className={cn(

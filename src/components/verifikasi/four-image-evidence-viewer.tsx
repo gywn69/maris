@@ -37,7 +37,7 @@ export function FourImageEvidenceViewer({
   desa,
   atlasPage,
   atlasUrl,
-  imageryPeriod = "Komposit tahunan Sentinel-2 2025 dan 2026 (Stage 6B V2, 10 m)",
+  imageryPeriod = "Komposit tahunan Sentinel-2 2025 dan 2026 (10 m)",
   onOpenFullAtlas,
 }: FourImageEvidenceViewerProps) {
   const [bandFilter, setBandFilter] = React.useState<BandFilterMode>("all");
@@ -71,7 +71,7 @@ export function FourImageEvidenceViewer({
               Pratinjau Lembar Atlas Komposit (Halaman {atlasPage})
             </h3>
             <p className="text-[12px] text-ink-secondary">
-              Unit ini berada di luar daftar 44 potongan rekaman 6E.5; gunakan lembar atlas asli sebagai rujukan konteks.
+              Unit ini berada di luar daftar 44 potongan rekaman audit visual; gunakan lembar atlas asli sebagai rujukan konteks.
             </p>
           </div>
           <Button type="button" variant="primary" size="sm" onClick={onOpenFullAtlas}>
@@ -237,7 +237,7 @@ export function FourImageEvidenceViewer({
       <Dialog open={zoomModalOpen} onOpenChange={setZoomModalOpen}>
         <DialogContent
           title={`${activeZoomMeta.labelId} · ${unitId}`}
-          description={`Desa ${desa} (${reviewId}, Lembar Atlas ${atlasPage} dari 11). Potongan non-destruktif dari komposit Sentinel-2 10 m (Stage 6B V2).`}
+          description={`Desa ${desa} (${reviewId}, Lembar Atlas ${atlasPage} dari 11). Potongan non-destruktif dari komposit Sentinel-2 10 m.`}
           className="max-w-3xl"
         >
           <div className="space-y-4">

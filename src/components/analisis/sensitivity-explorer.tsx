@@ -152,7 +152,7 @@ export function SensitivityExplorer({
         if (mySeq !== reqSeqRef.current) return;
         const summaryRow = payload.scope_summary as ScenarioSummaryRow | null;
         if (!summaryRow) {
-          throw new Error(`Ringkasan cakupan ${scope} tidak tersedia pada ${resolvedScenarioId}.`);
+          throw new Error(`Ringkasan cakupan ${scope} tidak ditemukan pada ${resolvedScenarioId}.`);
         }
         shardCacheRef.current.set(cacheKey, summaryRow);
         setActiveRow(summaryRow);
@@ -211,7 +211,7 @@ export function SensitivityExplorer({
               </span>
               <EvidenceStatus
                 tone="hold"
-                label="Stabilitas Parameter != Validasi Lapangan"
+                label="Stabilitas Parameter Bukan Pengganti Validasi Lapangan"
               />
             </div>
             <h2 className="text-panel text-ink">
@@ -222,10 +222,10 @@ export function SensitivityExplorer({
             </p>
             <details className="pt-1 text-support text-ink-secondary">
               <summary className="cursor-pointer font-semibold text-tidal-deep hover:underline">
-                Penjelasan teknis &amp; parameter peneliti (Stage 6F.2)
+                Penjelasan teknis &amp; lima parameter peneliti
               </summary>
               <p className="mt-1.5 rounded-md border border-ocean/10 bg-cloud p-3 text-caption leading-relaxed">
-                Keluaran analisis <span className="font-mono">Stage 6F.2</span> menguji 243 kombinasi penuh (<span className="font-mono">min_pixels</span>, <span className="font-mono">coverage</span>, <span className="font-mono">fraction</span>, <span className="font-mono">agreement</span>, <span className="font-mono">temporal</span>) dengan 81 kombinasi efektif pada cakupan cukup tetap 733 petak.
+                Uji sensitivitas menguji 243 kombinasi penuh (<span className="font-mono">min_pixels</span>, <span className="font-mono">coverage</span>, <span className="font-mono">fraction</span>, <span className="font-mono">agreement</span>, <span className="font-mono">temporal</span>) dengan 81 kombinasi efektif pada cakupan cukup tetap 733 petak.
               </p>
             </details>
           </div>

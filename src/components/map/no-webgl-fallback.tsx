@@ -96,7 +96,7 @@ export function NoWebglFallback({
           <div className="min-w-0 flex-1">
             <span className="text-support font-semibold text-tidal-deep">
               {reason === "webgl_unsupported"
-                ? "Fallback Aksesibel · WebGL Tidak Tersedia pada Perangkat Ini"
+                ? "Fallback Aksesibel · WebGL Tidak Didukung pada Perangkat Ini"
                 : "Mode Daftar Tabel Aksesibel (Alternatif Non-WebGL)"}
             </span>
             <h2 className="mt-0.5 text-panel font-bold text-ink">

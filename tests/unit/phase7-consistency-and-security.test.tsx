@@ -178,7 +178,7 @@ describe("Phase 7 cross-feature consistency, scientific audit & security", () =>
     expect(
       screen.getByText(/Berubah dari baseline S121/i)
     ).toBeInTheDocument();
-    expect(screen.getAllByText(/Konteks Baseline \(S121\)/i).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText(/Konteks (?:Baseline|Dasar) \(S121\)/i).length).toBeGreaterThanOrEqual(2);
 
     const exportLink = screen.getByRole("link", {
       name: /Unduh Unit Ini \(CSV\)/i,
@@ -267,7 +267,7 @@ describe("Phase 7 cross-feature consistency, scientific audit & security", () =>
     expect(csv).toContain("-2,-2.5");
   });
 
-  it("renders all 9 scientific distinctions and 792/792 NOT_AUTHORIZED badge on /tentang", async () => {
+  it("renders all 9 scientific distinctions and 0/792 approved badge on /tentang", async () => {
     const view = await TentangPage();
     render(view);
 
@@ -275,7 +275,7 @@ describe("Phase 7 cross-feature consistency, scientific audit & security", () =>
       screen.getByText(/Matriks 9 Batas Tafsir Ilmiah SMR/i)
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/792 \/ 792 unit: NOT_AUTHORIZED/i)
+      screen.getByText(/0 \/ 792 petak disetujui intervensi/i)
     ).toBeInTheDocument();
     expect(screen.getByText(/1\. Skrining vs Validasi Lapangan/i)).toBeInTheDocument();
     expect(screen.getByText(/5\. Nilai Bruto Bersyarat vs Kerugian Aktual/i)).toBeInTheDocument();

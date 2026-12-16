@@ -31,10 +31,10 @@ describe("SMR Coastal Glass UI primitives", () => {
       <Metric
         label="Nilai Bruto"
         value={null}
-        nullFallback="Tidak dihitung (tanpa LBS terpetakan)"
+        nullFallback="Tanpa sawah baku pada cakupan ini (gunakan simulasi)"
       />
     );
-    expect(screen.getByText("Tidak dihitung (tanpa LBS terpetakan)")).toBeInTheDocument();
+    expect(screen.getByText("Tanpa sawah baku pada cakupan ini (gunakan simulasi)")).toBeInTheDocument();
   });
 
   it("enforces accessible names on IconButton, MapLegendItem, EvidenceStatus, and UnavailableDataState", () => {
@@ -43,10 +43,10 @@ describe("SMR Coastal Glass UI primitives", () => {
         <Button>Jelajahi Peta</Button>
         <IconButton ariaLabel="Tutup panel samping">X</IconButton>
         <MapLegendItem category="ASSET_REVIEW" count={28} />
-        <EvidenceStatus tone="hold" label="Validasi Lapangan: HOLD" />
+        <EvidenceStatus tone="hold" label="Survei Lapangan: Menunggu Verifikasi" />
         <UnavailableDataState
-          layerName="Raster Mangrove Mentah 30 m"
-          reason="Tidak dibundel pada Stage 5."
+          layerName="Catatan Cakupan Tambahan"
+          reason="Informasi rinci tersedia pada simulasi skenario."
         />
       </div>
     );
@@ -55,8 +55,8 @@ describe("SMR Coastal Glass UI primitives", () => {
     expect(screen.getByRole("button", { name: "Tutup panel samping" })).toBeInTheDocument();
     expect(screen.getByText("Perlu pemeriksaan aset")).toBeInTheDocument();
     expect(screen.getByText("28")).toBeInTheDocument();
-    expect(screen.getByText("Validasi Lapangan: HOLD")).toBeInTheDocument();
-    expect(screen.getByText("Raster Mangrove Mentah 30 m")).toBeInTheDocument();
-    expect(screen.getByText("Belum tersedia")).toBeInTheDocument();
+    expect(screen.getByText("Survei Lapangan: Menunggu Verifikasi")).toBeInTheDocument();
+    expect(screen.getByText("Catatan Cakupan Tambahan")).toBeInTheDocument();
+    expect(screen.getByText("Catatan Cakupan")).toBeInTheDocument();
   });
 });

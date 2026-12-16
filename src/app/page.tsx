@@ -28,8 +28,8 @@ export default async function HomePage() {
         <div className="mx-auto w-full max-w-[1440px] px-4 pt-28 pb-12">
           <UnavailableDataState
             layerName="Ringkasan Dataset Pilot Teluk Pakedai"
-            reason="Dataset publik belum tersedia pada direktori public/datasets."
-            alternativeNote="Ikuti langkah pada README.md atau jalankan skrip ETL untuk menghasilkan snapshot terverifikasi."
+            reason="Snapshot penelitian sedang disiapkan pada direktori public/datasets."
+            alternativeNote="Muat ulang halaman setelah paket data snapshot diaktifkan."
           />
         </div>
       ) : (

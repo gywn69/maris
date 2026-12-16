@@ -9,7 +9,7 @@ import {
   computeVerificationBreakEven,
   SUPPORTED_MARGINAL_COSTS_IDR,
 } from "@/lib/economy/calculations";
-import { formatCurrencyIdr, formatNumberId } from "@/lib/formatters";
+import { formatCurrencyIdr, formatNumberId, humanizePublicCopy } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 const BREAK_EVEN_MODEL_OPTIONS: ReadonlyArray<{ value: "GMW23" | "CGMD23"; label: string }> = [
@@ -139,9 +139,11 @@ export function VerificationBreakevenCard({
                 >
                   <div className="flex items-center gap-1.5 font-sans font-bold">
                     <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Tidak terdefinisi (null · k = 0)</span>
+                    <span>Tidak dapat dibagi (k = 0 · belum ada temuan)</span>
                   </div>
-                  <p className="mt-1 leading-snug">{breakEvenFormula.k_zero_note_id}</p>
+                  <p className="mt-1 leading-snug">
+                    {humanizePublicCopy(breakEvenFormula.k_zero_note_id).replace(/\s*\(null\)/gi, "")}
+                  </p>
                 </div>
               ) : (
                 <div data-testid="breakeven-defined-state" className="mt-1">
@@ -152,7 +154,7 @@ export function VerificationBreakevenCard({
                     <span className="smr-kpi-unit">/ temuan</span>
                   </div>
                   <p className="mt-1 text-caption text-ink-secondary">
-                    Ambang matematis ilustratif pada {benchmarkRowCount} kombinasi Stage 6G (bukan penawaran tarif survei lokal).
+                    Ambang matematis ilustratif pada {benchmarkRowCount} kombinasi asumsi (bukan penawaran tarif survei lokal).
                   </p>
                 </div>
               )}

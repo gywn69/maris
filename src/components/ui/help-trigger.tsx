@@ -40,8 +40,7 @@ export function HelpTrigger({ compact = false }: HelpTriggerProps) {
               1. Prioritas pemeriksaan, bukan izin intervensi
             </p>
             <p className="mt-1 text-support text-ink-secondary">
-              SMR menyaring ketidaksesuaian antarproduk pemetaan mangrove (GMW 2023, CGMD 2023, dukungan GMW 2025) dan poligon aset produktif (BIG/RBI). Seluruh 792 unit berstatus{" "}
-              <span className="font-mono font-medium text-ink">NOT_AUTHORIZED</span> hingga verifikasi lapangan, hidrologi, dan tenurial dilakukan.
+              SMR menyaring ketidaksesuaian antarproduk pemetaan mangrove (GMW 2023, CGMD 2023, dukungan GMW 2025) dan poligon aset produktif (BIG/RBI). Seluruh 792 petak berada pada tahap pra-intervensi hingga verifikasi lapangan, hidrologi, dan hak kelola selesai dilakukan.
             </p>
           </div>
 

@@ -25,7 +25,7 @@ export default async function AnalisisPage() {
         <div className="py-4">
           <UnavailableDataState
             layerName="Data Analisis Model & Sensitivitas"
-            reason="Dataset analisis MARIS belum tersedia pada lingkungan lokal."
+            reason="Dataset analisis MARIS sedang disiapkan pada lingkungan lokal."
             alternativeNote="Siapkan berkas snapshot penelitian di public/datasets sebelum membuka halaman ini."
           />
         </div>

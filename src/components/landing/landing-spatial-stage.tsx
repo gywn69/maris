@@ -105,7 +105,7 @@ const HUD_PHASE_META: Record<
   "step-4": {
     badge: "Lapisan 05 / 05",
     title: "Prioritas Skrining SMR (300 m)",
-    metric: "28 prioritas lahan · 144 habitat · HOLD",
+    metric: "28 prioritas lahan · 144 habitat · pra-intervensi",
     dots: [
       { hex: "#A94343", label: "28 Aset" },
       { hex: "#2D806C", label: "144 Habitat" },

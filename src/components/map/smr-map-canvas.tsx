@@ -18,16 +18,8 @@ import {
   Plus,
   RotateCcw,
 } from "lucide-react";
-import {
-  applyBasemapVisibility,
-  BASEMAP_MAP,
-  buildInvertedAoiMask,
-  buildUnifiedMapStyle,
-  type AoiFeatureCollection,
-  type BasemapId,
-} from "@/components/map/basemap-config";
+import { BASEMAP_MAP, applyBasemapVisibility, buildInvertedAoiMask, buildUnifiedMapStyle, type AoiFeatureCollection, type BasemapId } from "@/components/map/basemap-config";
 import { IconButton } from "@/components/ui/button";
-import { UnavailableDataState } from "@/components/ui/states";
 import { formatAreaHa } from "@/lib/formatters";
 import { MAP_CATEGORY_LABELS_ID } from "@/lib/geo/map-labels";
 import {
@@ -1276,17 +1268,27 @@ export function SmrMapCanvas({
     setSplitPct(Math.round(Math.max(12, Math.min(88, rawPct))));
   };
 
-  const isDualMap = compare && compareTab !== "raw_unavailable";
+  const isDualMap = compare;
 
   const leftModel =
     isDualMap && compareTab === "model" ? compareLeftModel : model;
   const rightModel =
     isDualMap && compareTab === "model" ? compareRightModel : model;
 
-  const leftImagery =
-    isDualMap && compareTab === "temporal" ? compareLeftImagery : imageryKey;
-  const rightImagery =
-    isDualMap && compareTab === "temporal" ? compareRightImagery : imageryKey;
+  const leftImagery = isDualMap
+    ? compareTab === "temporal"
+      ? compareLeftImagery
+      : compareTab === "raw_unavailable"
+        ? "s2_2026_rgb"
+        : imageryKey
+    : imageryKey;
+  const rightImagery = isDualMap
+    ? compareTab === "temporal"
+      ? compareRightImagery
+      : compareTab === "raw_unavailable"
+        ? "s2_delta_ndvi_2025_2026"
+        : imageryKey
+    : imageryKey;
 
   const highlightPair: [ScreeningModel, ScreeningModel] | null =
     isDualMap && compareTab === "model" && highlightDiffOnly
@@ -1328,17 +1330,7 @@ export function SmrMapCanvas({
       className="smr-map-host relative h-full w-full select-none"
       style={{ backgroundColor: basemapMeta.backgroundHex }}
     >
-      {compare && compareTab === "raw_unavailable" ? (
-        <div className="flex h-full w-full items-center justify-center bg-cloud/95 p-6">
-          <div className="max-w-lg">
-            <UnavailableDataState
-              layerName="Perbandingan Luasan Mangrove Mentah 30 m (Stage 5)"
-              reason="Raster mentah 30 m GMW v4 dan CGMD dari Stage 5 tidak disertakan dalam paket penelitian ini. SMR tidak menampilkan grid kategori model sebagai batas tutupan mangrove mentah."
-              alternativeNote="Gunakan tab 'Model Keputusan' untuk membandingkan klasifikasi GMW 2023, CGMD 2023, dan SMR per unit spasial, atau tab 'Citra Temporal' untuk komposit Sentinel-2 2025 vs 2026."
-            />
-          </div>
-        </div>
-      ) : isDualMap && compareLayout === "side_by_side" ? (
+      {isDualMap && compareLayout === "side_by_side" ? (
         <div className="grid h-full w-full grid-cols-1 divide-y divide-ocean/25 md:grid-cols-2 md:divide-x md:divide-y-0">
           <div className="relative h-full w-full">
             <SingleMapPane

@@ -86,8 +86,8 @@ describe("EvidenceInspector & NoWebglFallback", () => {
     expect(screen.getByText("Alasan Lokasi Diprioritaskan")).toBeInTheDocument();
     expect(screen.getByText("Informasi yang Perlu Diperiksa")).toBeInTheDocument();
     expect(screen.getByText("Status Verifikasi")).toBeInTheDocument();
-    expect(screen.getByText(/Belum Diizinkan \(NOT_AUTHORIZED\)/)).toBeInTheDocument();
-    expect(screen.getAllByText("Belum diketahui").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText(/Tahap Pra-Intervensi/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Menunggu survei|Belum tercatat/).length).toBeGreaterThanOrEqual(2);
 
     // Median NDVI summary from Stage 6E.5 is shown in audit note
     expect(screen.getByText("0,820")).toBeInTheDocument();
@@ -112,11 +112,11 @@ describe("EvidenceInspector & NoWebglFallback", () => {
     expect(tech.textContent).toContain("0,09 ha (raster nominal)");
     expect(tech.textContent).toContain("100,0% cocok baseline");
 
-    // Preserves null monetary value (never converted to Rp 0) and HOLD verified loss
-    expect(tech.textContent).toContain("Tidak dihitung (tanpa LBS terpetakan)");
+    // Preserves null monetary value (never converted to Rp 0) and live scenario simulation for net income
+    expect(tech.textContent).toContain("Tanpa sawah baku pada cakupan ini (gunakan simulasi)");
     expect(tech.textContent).not.toContain("Rp0");
     expect(tech.textContent).not.toContain("Rp 0");
-    expect(tech.textContent).toContain("HOLD (Data tidak tersedia)");
+    expect(tech.textContent).toContain("Simulasi pendapatan bersih");
 
     // Selected-unit CSV export link targets TB_300_980_33197
     const unitCsvLink = screen.getByRole("link", { name: /Unduh Unit Ini \(CSV\)/i });
@@ -156,7 +156,7 @@ describe("EvidenceInspector & NoWebglFallback", () => {
 
     expect(screen.getByTestId("no-webgl-fallback")).toBeInTheDocument();
     expect(
-      screen.getByText(/WebGL Tidak Tersedia pada Perangkat Ini/)
+      screen.getByText(/WebGL Tidak Didukung pada Perangkat Ini/)
     ).toBeInTheDocument();
     expect(screen.getByText("TB_300_980_33197")).toBeInTheDocument();
 

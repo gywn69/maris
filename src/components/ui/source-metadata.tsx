@@ -20,11 +20,11 @@ export function SourceMetadata({
   datasetVersion,
   releaseDate,
   authoritativeCrs = "EPSG:32749 (UTM Zona 49S)",
-  ruleVersion = "6E-v0.1-screening",
+  ruleVersion = "SMR v1.0 (Rekonsiliasi Spasial)",
   sources = [
     { label: "Mangrove 2023", value: "GMW v4 & CGMD pada masker piksel valid bersama 30 m" },
     { label: "Gerbang temporal", value: "GMW 2025 tingkat unit (bukan bukti persistensi piksel)" },
-    { label: "Citra komposit", value: "Sentinel-2 & Dynamic World 10 m tahunan 2025/2026 (Stage 6B V2)" },
+    { label: "Citra komposit", value: "Sentinel-2 & Dynamic World 10 m tahunan (2025 & 2026)" },
     { label: "Referensi aset", value: "BIG LBS & RBI (diambil 27 Nov 2026; penggunaan aktif belum terverifikasi)" },
     { label: "Proksi ekonomi", value: "BPS Kubu Raya 2023 (2.894 kg/ha) & Bapanas Kalbar Jan 2026 (Rp7.831/kg)" },
   ],
@@ -89,8 +89,7 @@ export function SourceMetadata({
         </div>
 
         <p className="mt-3 rounded-xs bg-cloud px-2.5 py-2 text-support leading-relaxed text-ink-secondary">
-          Status validasi independen lapangan, hidrologi, tenurial, laju garis pantai, dan NPV ekonomi lokal berstatus{" "}
-          <span className="font-mono text-caption font-semibold text-ink">HOLD</span>. Kategori menunjukkan urutan pemeriksaan, bukan persetujuan intervensi.
+          Hasil pada halaman ini berfungsi sebagai penentu urutan survei lapangan awal. Persetujuan teknis intervensi ditetapkan setelah pemeriksaan ekologi, hidrologi, dan hak kelola lahan di lapangan.
         </p>
       </Collapsible.Content>
     </Collapsible.Root>

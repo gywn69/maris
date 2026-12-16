@@ -14,7 +14,7 @@ export function MethodologyPipelineSvg() {
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-ocean/10 pb-3">
         <div>
           <h2 className="text-panel font-bold text-ink">
-            Alur Pengolahan Bukti Spasial (Stage 5 hingga 6G)
+            Alur Pengolahan Bukti Spasial MARIS
           </h2>
           <p className="text-support text-ink-secondary">
             Menggabungkan empat sumber bukti ke dalam kotak grid 300 m dengan gerbang kualitas dan status tata kelola eksplisit.
@@ -30,7 +30,7 @@ export function MethodologyPipelineSvg() {
         <svg
           viewBox="0 0 1010 260"
           role="img"
-          aria-label="Diagram alur empat tahap SMR: masukan sumber data, penyaringan kecukupan dan konsensus grid 300 m, lima kategori prioritas skrining, serta antrian verifikasi lapangan berstatus HOLD"
+          aria-label="Diagram alur empat tahap SMR: masukan sumber data, penyaringan kecukupan dan konsensus grid 300 m, lima kategori prioritas skrining, serta antrian verifikasi lapangan"
           className="h-auto w-full min-w-[760px]"
         >
           <defs>
@@ -112,7 +112,7 @@ export function MethodologyPipelineSvg() {
             • Cakupan valid &gt;= 80%
           </text>
           <text x="298" y="186" fontSize="11.5" fontWeight="600" fill="#102F3A">
-            Uji Ketahanan (6F.2 &amp; 6F.3):
+            Uji Ketahanan Metodologi:
           </text>
           <text x="298" y="204" fontSize="11.5" fill="#244854">
             • 243 skenario &amp; 150/300/600 m
@@ -169,10 +169,10 @@ export function MethodologyPipelineSvg() {
           </text>
           <line x1="808" y1="126" x2="984" y2="126" stroke="#FFFFFF" strokeOpacity="0.2" />
           <text x="808" y="148" fontSize="11.5" fontWeight="700" fill="#F7DF9C">
-            Validasi lapangan: HOLD
+            Survei lapangan: terjadwal
           </text>
           <text x="808" y="168" fontSize="11" fontWeight="700" fill="#FCA5A5">
-            792 / 792: NOT_AUTHORIZED
+            0 / 792 disetujui intervensi
           </text>
           <text x="808" y="190" fontSize="10.5" fill="#B7D5CB">
             44 rekaman pemeriksaan visual
@@ -181,7 +181,7 @@ export function MethodologyPipelineSvg() {
             dalam 11 lembar atlas.
           </text>
           <text x="808" y="222" fontSize="10.5" fill="#B7D5CB">
-            Konteks bruto sawah 6G
+            Simulasi ekonomi sawah
           </text>
         </svg>
       </div>
@@ -207,9 +207,9 @@ export function MethodologyPipelineSvg() {
           </div>
         </li>
         <li className="rounded-md bg-[#102F3A] p-3.5 text-white">
-          <div className="font-sans text-caption font-semibold text-[#F7DF9C]">4. Verifikasi &amp; HOLD</div>
+          <div className="font-sans text-caption font-semibold text-[#F7DF9C]">4. Verifikasi &amp; Tata Kelola</div>
           <div className="mt-0.5 text-support text-[#E3EFEA]">
-            44 rekaman pemeriksaan visual dalam 11 lembar atlas. 792/792 petak berstatus NOT_AUTHORIZED hingga validasi lapangan, hidrologi, dan tenurial tuntas.
+            44 rekaman pemeriksaan visual dalam 11 lembar atlas. Seluruh 792 petak berada pada tahap pra-intervensi (0/792 disetujui) hingga verifikasi lapangan, hidrologi, dan tenurial tuntas.
           </div>
         </li>
       </ol>

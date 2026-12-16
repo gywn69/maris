@@ -571,7 +571,7 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
                     onClick={() => setActiveTab("sensitivitas")}
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Jelajahi 243 Skenario (Stage 6F.2)</span>
+                    <span>Jelajahi 243 Skenario Sensitivitas</span>
                   </Button>
                   <Button
                     type="button"
@@ -580,7 +580,7 @@ export function AnalisisView({ data }: { data: AnalisisPageData }) {
                     onClick={() => setActiveTab("multiskala")}
                   >
                     <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Buka Multiskala 150/300/600 m (Stage 6F.3)</span>
+                    <span>Buka Analisis Multiskala 150/300/600 m</span>
                   </Button>
                 </div>
               </div>

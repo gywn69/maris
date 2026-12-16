@@ -129,7 +129,12 @@ describe("Phase 6 Stage 6F.2 Sensitivity, 6F.3 Multiscale & 6G Economy", () => {
     expect(text).toContain("231,22");
     expect(text).toContain("9,021485");
     expect(screen.getByTestId("economy-gross-idr-value").textContent).toContain("204.453.140,92");
-    expect(text).toContain("HOLD (null)");
+    expect(screen.getByTestId("economy-scenario-simulator")).toBeInTheDocument();
+    expect(text).toContain("Moderat (Demo)");
+
+    // Switch scenario preset -> values update cleanly
+    fireEvent.click(screen.getByRole("radio", { name: /Optimis/i }));
+    expect(screen.getByTestId("economy-scenario-simulator").textContent).toContain("BCR");
 
     // Switch fraction to 50%
     fireEvent.click(screen.getByRole("radio", { name: /50% Aktif/i }));
@@ -138,7 +143,7 @@ describe("Phase 6 Stage 6F.2 Sensitivity, 6F.3 Multiscale & 6G Economy", () => {
     // Switch break-even k to 0 -> must display undefined null without dividing by zero
     fireEvent.click(screen.getByRole("button", { name: "k=0" }));
     expect(screen.getByTestId("breakeven-undefined-state").textContent).toContain(
-      "Tidak terdefinisi (null · k = 0)"
+      "Tidak dapat dibagi (k = 0 · belum ada temuan)"
     );
 
     // Export CSV link & map links present

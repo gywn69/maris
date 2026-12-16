@@ -39,6 +39,7 @@ import type {
 import {
   formatAreaHa,
   formatNumberId,
+  humanizePublicCopy,
   NULL_MONETARY_LABEL,
   UNKNOWN_VALUE_LABEL,
   UNVERIFIED_STATUS_LABEL,
@@ -93,7 +94,7 @@ const CATEGORY_FILTER_OPTIONS: readonly SelectOption[] = [
 
 const STATUS_FILTER_OPTIONS: readonly SelectOption[] = [
   { value: "ALL", label: "Semua Status" },
-  { value: "PENDING", label: "Menunggu verifikasi (PENDING)" },
+  { value: "PENDING", label: "Menunggu survei lapangan" },
   { value: "COMPOSITE_CROSSCHECKED", label: "Pemeriksaan citra selesai" },
 ];
 
@@ -568,8 +569,7 @@ export function VerifikasiView({
             <dd className="mt-0.5 font-sans text-[18px] font-extrabold tracking-[-0.02em] text-ink smr-tabular sm:text-[20px]">
               0 / 792 petak{" "}
               <span className="text-caption font-normal tracking-normal text-ink-secondary">
-                Menunggu verifikasi (<span className="font-mono">PENDING</span> ·{" "}
-                <span className="font-mono">NOT_AUTHORIZED</span>)
+                Menunggu survei lapangan (tahap pra-intervensi)
               </span>
             </dd>
           </div>
@@ -582,7 +582,7 @@ export function VerifikasiView({
           <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-tidal-deep" aria-hidden="true" />
           <span>
             <strong className="text-ink">Pemisahan cakupan (jangan dijumlahkan):</strong>{" "}
-            {register.scope_separation_note_id}
+            {humanizePublicCopy(register.scope_separation_note_id)}
           </span>
         </p>
       </section>
@@ -710,7 +710,7 @@ export function VerifikasiView({
                   <div className="hidden overflow-x-auto md:block">
                     <table className="w-full min-w-[580px] border-collapse text-left text-body">
                       <caption className="sr-only">
-                        Register 28 unit prioritas pemeriksaan lahan produktif baseline 300 m Stage 6E
+                        Register 28 unit prioritas pemeriksaan lahan produktif baseline 300 m
                       </caption>
                       <thead>
                         <tr className="border-b border-ocean/15 bg-white text-support font-semibold text-ink-secondary">
@@ -975,7 +975,7 @@ export function VerifikasiView({
                   <div className="hidden overflow-x-auto md:block">
                     <table className="w-full min-w-[600px] border-collapse text-left text-body">
                       <caption className="sr-only">
-                        Register 44 rekaman pemeriksaan silang visual komposit Stage 6E.5
+                        Register 44 rekaman pemeriksaan silang visual komposit Sentinel-2
                       </caption>
                       <thead>
                         <tr className="border-b border-ocean/15 bg-white text-support font-semibold text-ink-secondary">
@@ -1400,8 +1400,8 @@ export function VerifikasiView({
               atlasPage={selectedAtlasPage}
               atlasUrl={selectedAtlasUrl}
               imageryPeriod={
-                activeCrossRecord?.imagery_period ??
-                "Komposit tahunan Sentinel-2 2025 & 2026 (Stage 6B V2)"
+                humanizePublicCopy(activeCrossRecord?.imagery_period) ||
+                "Komposit tahunan Sentinel-2 2025 & 2026"
               }
               onOpenFullAtlas={() => openAtlasForPage(selectedAtlasPage)}
             />
@@ -1427,12 +1427,12 @@ export function VerifikasiView({
                 7. Pemeriksaan Lapangan yang Diperlukan
               </h3>
               <p className="text-body leading-relaxed text-ink-secondary">
-                {selectedVerificationNeeded}
+                {humanizePublicCopy(selectedVerificationNeeded)}
               </p>
               {activeCrossRecord?.followup ? (
                 <p className="mt-2 border-t border-ocean/10 pt-2 text-support text-ink-secondary">
                   <strong className="text-ink">Tindak lanjut audit visual:</strong>{" "}
-                  {activeCrossRecord.followup}
+                  {humanizePublicCopy(activeCrossRecord.followup)}
                 </p>
               ) : null}
             </div>
@@ -1440,28 +1440,34 @@ export function VerifikasiView({
             {/* 8. Independent Verification & Authorization Status */}
             <div className="rounded-md border border-ocean/15 bg-cloud p-3.5 text-support">
               <h3 className="font-bold text-ink">
-                8. Status Verifikasi Independen &amp; Otorisasi
+                8. Status Verifikasi Independen &amp; Tata Kelola
               </h3>
               <dl className="mt-2 space-y-1.5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <dt className="text-ink-secondary">Verifikasi independen (6E.5)</dt>
-                  <dd className="font-mono font-semibold text-ink">
-                    {activeCrossRecord?.independent_verification ?? "PENDING"}
+                  <dt className="text-ink-secondary">Survei lapangan independen</dt>
+                  <dd className="font-medium text-ink">
+                    {activeCrossRecord?.independent_verification === "PENDING" ||
+                    !activeCrossRecord?.independent_verification
+                      ? "Menunggu survei lapangan"
+                      : humanizePublicCopy(activeCrossRecord.independent_verification)}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-2">
-                  <dt className="text-ink-secondary">Otorisasi intervensi</dt>
-                  <dd className="font-mono font-semibold text-[#732424]">
-                    {activeAssetRecord?.intervention_status ?? "NOT_AUTHORIZED"}
+                  <dt className="text-ink-secondary">Status persetujuan intervensi</dt>
+                  <dd className="font-semibold text-[#732424]">
+                    {activeAssetRecord?.intervention_status === "NOT_AUTHORIZED" ||
+                    !activeAssetRecord?.intervention_status
+                      ? "Tahap pra-intervensi (0 disetujui)"
+                      : humanizePublicCopy(activeAssetRecord.intervention_status)}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-2">
                   <dt className="text-ink-secondary">Tanggal akuisisi tunggal &amp; rute</dt>
-                  <dd className="font-mono text-ink">
+                  <dd className="text-ink">
                     {activeCrossRecord?.acquisition_dates === "UNKNOWN" || !activeCrossRecord
-                      ? `${UNVERIFIED_STATUS_LABEL} (UNKNOWN)`
+                      ? `${UNVERIFIED_STATUS_LABEL} (komposit tahunan)`
                       : activeCrossRecord.acquisition_dates}{" "}
-                    · rute berubah: {activeCrossRecord?.decision_route_changed ? "true" : "false"}
+                    · {activeCrossRecord?.decision_route_changed ? "rute berubah" : "rute tetap konsisten"}
                   </dd>
                 </div>
               </dl>
@@ -1538,7 +1544,7 @@ export function VerifikasiView({
                     {activeCrossRecord ? (
                       <dl className="space-y-1.5 border-t border-ocean/10 pt-2">
                         <div className="flex items-baseline justify-between gap-2">
-                          <dt className="text-ink-secondary">Median NDVI 2025 → 2026 (Stage 6E.5)</dt>
+                          <dt className="text-ink-secondary">Median NDVI 2025 → 2026 (Komposit)</dt>
                           <dd className="font-mono font-semibold text-ink smr-tabular">
                             {formatNumberId(activeCrossRecord.ndvi_median_2025, {
                               minimumFractionDigits: 3,
@@ -1558,7 +1564,7 @@ export function VerifikasiView({
                           </dd>
                         </div>
                         <div className="flex items-baseline justify-between gap-2">
-                          <dt className="text-ink-secondary">Rata-rata NDVI 2026 (Stage 6D)</dt>
+                          <dt className="text-ink-secondary">Rata-rata NDVI 2026 (Petak)</dt>
                           <dd className="font-mono text-ink smr-tabular">
                             {formatNumberId(activeCrossRecord.ndvi_mean26_stage6d, {
                               minimumFractionDigits: 3,
@@ -1573,8 +1579,8 @@ export function VerifikasiView({
                           </dd>
                         </div>
                         <div className="leading-snug text-ink-secondary">
-                          <strong className="text-ink">Catatan visual 6E.5:</strong>{" "}
-                          {activeCrossRecord.visual_notes}
+                          <strong className="text-ink">Catatan pengamatan visual:</strong>{" "}
+                          {humanizePublicCopy(activeCrossRecord.visual_notes)}
                         </div>
                       </dl>
                     ) : null}
@@ -1596,7 +1602,7 @@ export function VerifikasiView({
                       </div>
                       <div className="flex items-baseline justify-between gap-2">
                         <dt className="text-ink-secondary">Gerbang hidrologi dan tenurial</dt>
-                        <dd className="font-mono text-ink">UNKNOWN (HOLD)</dd>
+                        <dd className="text-ink">Menunggu survei lapangan</dd>
                       </div>
                     </dl>
                   </>

@@ -110,7 +110,7 @@ export function UnavailableDataState({
         <FileX2 className="h-4 w-4 shrink-0 text-ink-secondary" aria-hidden="true" />
         <span className="text-support font-bold">{layerName}</span>
         <span className="ml-auto rounded-xs border border-ocean/20 bg-white px-2 py-0.5 font-mono text-[12px] font-medium text-ink-secondary">
-          Belum tersedia
+          Catatan Cakupan
         </span>
       </div>
       <p className="mt-1.5 text-support leading-relaxed text-ink-secondary">{reason}</p>

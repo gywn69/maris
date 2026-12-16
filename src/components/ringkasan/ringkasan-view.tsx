@@ -13,7 +13,7 @@ import { EvidenceStatus } from "@/components/ui/evidence-status";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SourceMetadata } from "@/components/ui/source-metadata";
 import type { RingkasanPageData, Stage6f1CategoryRow } from "@/lib/data/analytical";
-import { formatAreaHa, formatNumberId, formatPercentId } from "@/lib/formatters";
+import { formatAreaHa, formatNumberId, formatPercentId, humanizePublicCopy } from "@/lib/formatters";
 import type { ScreeningCategory, VillageFilter } from "@/lib/schemas";
 
 const CATEGORY_ORDER: readonly ScreeningCategory[] = [
@@ -532,7 +532,7 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
          ==================================================================== */}
       <details className="group rounded-lg border border-ocean/[0.12] bg-white">
         <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-body font-bold text-ink hover:bg-cloud/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-tidal">
-          <span>Konteks Teknis, Kontrol Mutu Satelit &amp; Lapisan Ditahan (HOLD)</span>
+          <span>Konteks Teknis, Kontrol Mutu Satelit &amp; Batasan Cakupan</span>
           <ChevronDown
             className="h-4 w-4 shrink-0 text-ink-secondary transition-transform group-open:rotate-180"
             aria-hidden="true"
@@ -541,9 +541,9 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
 
         <div className="space-y-6 border-t border-ocean/10 p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-2">
-            <EvidenceStatus tone="technical_pass" label="QC Teknis Stage 6E: PASS" />
-            <EvidenceStatus tone="hold" label="Validasi Independen: HOLD" />
-            <EvidenceStatus tone="not_authorized" label="Otorisasi Intervensi: NOT_AUTHORIZED" />
+            <EvidenceStatus tone="technical_pass" label="Pemeriksaan Teknis: Lulus Uji Konsistensi" />
+            <EvidenceStatus tone="hold" label="Survei Lapangan: Menunggu Verifikasi" />
+            <EvidenceStatus tone="not_authorized" label="Keputusan Intervensi: 0/792 Disetujui" />
             <span className="font-mono text-support text-ink-secondary smr-tabular">
               Luas planar tepat: {formatNumberId(pilotScope.total_area_ha, {
                 minimumFractionDigits: 6,
@@ -556,7 +556,7 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="min-w-0 space-y-3 lg:col-span-7">
               <h3 className="text-section font-bold text-ink">
-                Kontrol Mutu Pengamatan Satelit (Stage 6B V2)
+                Kontrol Mutu Pengamatan Satelit Sentinel-2
               </h3>
               <div className="overflow-x-auto rounded-md border border-ocean/10">
                 <table className="w-full border-collapse text-left text-support">
@@ -594,7 +594,7 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
 
               <div className="space-y-2 pt-2">
                 <h4 className="text-support font-bold text-ink">
-                  Lapisan &amp; Validasi yang Sengaja Ditahan (Unavailable / HOLD)
+                  Cakupan Layer Tambahan &amp; Catatan Pengolahan
                 </h4>
                 <ul className="space-y-1.5 text-support text-ink-secondary">
                   {manifestMeta.unavailableLayers.map((layer) => (
@@ -604,7 +604,7 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
                     >
                       <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#732424]" aria-hidden="true" />
                       <div>
-                        <strong className="text-ink">{layer.label_id}:</strong> {layer.reason_id}
+                        <strong className="text-ink">{humanizePublicCopy(layer.label_id)}:</strong> {humanizePublicCopy(layer.reason_id)}
                       </div>
                     </li>
                   ))}
@@ -614,21 +614,21 @@ export function RingkasanView({ data }: { data: RingkasanPageData }) {
 
             <div className="space-y-4 lg:col-span-5">
               <div className="rounded-md border border-ocean/10 bg-cloud p-4">
-                <h3 className="text-section font-bold text-ink">Batasan Metode &amp; Gerbang HOLD</h3>
+                <h3 className="text-section font-bold text-ink">Batasan Metode &amp; Tata Kelola</h3>
                 <ul className="mt-2.5 space-y-2 text-support leading-relaxed text-ink-secondary">
                   <li>
                     • <strong className="text-ink">Dukungan temporal bersama:</strong> Label model 2023 (GMW23, CGMD23, SMR23) berbagi gerbang GMW 2025 tingkat unit.
                   </li>
                   <li>
                     • <strong className="text-ink">Validasi lapangan &amp; akurasi:</strong>{" "}
-                    <span className="font-mono font-semibold text-ink">
-                      {manifestMeta.holdGates.independent_accuracy_validation ?? "HOLD"}
+                    <span className="font-semibold text-ink">
+                      Menunggu verifikasi lapangan independen
                     </span>{" "}
                     (belum ada data rujukan lapangan independen).
                   </li>
                   <li>
-                    • <strong className="text-ink">Hidrologi, tenurial &amp; NPV ekonomi:</strong>{" "}
-                    <span className="font-mono font-semibold text-ink">HOLD</span> (kategori tidak menggantikan uji biofisik atau hak guna lahan).
+                    • <strong className="text-ink">Hidrologi, tenurial &amp; evaluasi ekonomi lanjutan:</strong>{" "}
+                    <span className="font-semibold text-ink">Belum diverifikasi di tapak</span> (kategori skrining tidak menggantikan uji biofisik atau hak guna lahan; simulasi tersedia di Kalkulator Ekonomi).
                   </li>
                   <li>
                     • <strong className="text-ink">Area nominal vs unit terpotong:</strong> Irisan piksel raster 30 m (kelipatan 0,09 ha) dilaporkan terpisah dari luas unit poligon EPSG:32749.

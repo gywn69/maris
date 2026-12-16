@@ -25,7 +25,7 @@ export default async function EkonomiPage() {
         <div className="py-4">
           <UnavailableDataState
             layerName="Data Kalkulator Ekonomi Sawah Pesisir"
-            reason="Dataset konteks ekonomi MARIS belum tersedia pada lingkungan lokal."
+            reason="Dataset konteks ekonomi MARIS sedang disiapkan pada lingkungan lokal."
             alternativeNote="Siapkan berkas snapshot penelitian di public/datasets sebelum membuka halaman ini."
           />
         </div>

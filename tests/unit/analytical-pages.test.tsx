@@ -96,8 +96,8 @@ describe("Phase 4 analytical pages (reconciled against real packaged snapshot)",
     expect(text.toLowerCase()).toContain("jangan dijumlahkan");
     expect(text).toContain("TB_300_980_33197");
     expect(text).toContain("R22");
-    expect(text).toContain("PENDING");
-    expect(text).toContain("NOT_AUTHORIZED");
+    expect(text).toContain("Menunggu survei lapangan");
+    expect(text).toContain("Tahap pra-intervensi");
 
     // Technical disclosure preserves canonical GMW23=ASSET_REVIEW, CGMD23=WEAK_REVIEW, SMR23=ASSET_REVIEW & Stage 6E.5 medians
     fireEvent.click(screen.getByTestId("verifikasi-technical-trigger"));
@@ -108,7 +108,7 @@ describe("Phase 4 analytical pages (reconciled against real packaged snapshot)",
     expect(tech.textContent).toContain("0,820");
     expect(tech.textContent).toContain("0,553");
     expect(tech.textContent).toContain("-0,267");
-    expect(tech.textContent).toContain("Tidak dihitung (tanpa LBS terpetakan)");
+    expect(tech.textContent).toContain("Tanpa sawah baku pada cakupan ini (gunakan simulasi)");
 
     // Selected-unit export & /peta deep link
     const unitExport = screen.getByRole("link", { name: /Unduh CSV Unit Ini/i });

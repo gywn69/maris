@@ -48,7 +48,7 @@ const CARA_KERJA_STEPS: readonly CaraKerjaStep[] = [
     title: "Bukti sumber mangrove 2023",
     summary:
       "Menyatukan sinyal keberadaan mangrove dari GMW v4 dan CGMD pada masker piksel valid bersama 30 m serta dukungan temporal GMW 2025 tingkat unit.",
-    caveat: "Raster mentah 30 m Stage 5 tidak dibundel; hasil ditampilkan per petak skrining.",
+    caveat: "Citra resolusi 30 m ditampilkan melalui ringkasan per petak skrining agar konsisten dan ringan.",
   },
   {
     id: "step-vegetation",
@@ -84,7 +84,7 @@ const CARA_KERJA_STEPS: readonly CaraKerjaStep[] = [
     title: "Urutan skrining dan syarat verifikasi",
     summary:
       "Menggabungkan seluruh bukti ke dalam lima kategori prioritas pemeriksaan lapangan agar tim mengetahui lokasi mana yang perlu diperiksa terlebih dahulu.",
-    caveat: "Validasi habitat, hidrologi, dan tenurial berstatus HOLD (belum ada izin intervensi).",
+    caveat: "Peninjauan ekologi, hidrologi, dan tenurial lapangan masih terjadwal sebelum keputusan intervensi.",
   },
 ];
 
@@ -152,7 +152,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Apakah data proyek ini sudah memiliki izin intervensi fisik?",
-    a: "Belum. Seluruh 792 unit saat ini berstatus belum diotorisasi (NOT_AUTHORIZED), dan validasi lapangan independen masih berstatus HOLD hingga pemeriksaan tapak dan konsultasi pemangku kepentingan selesai.",
+    a: "Belum. Seluruh 792 unit berada pada tahap pra-intervensi (0/792 disetujui) dan tetap menunggu survei lapangan independen serta konsultasi pemangku kepentingan.",
   },
 ] as const;
 
@@ -920,8 +920,7 @@ export function LandingExperience({ data }: { data: LandingPageData }) {
 
               <div className="space-y-1 text-support text-[#B7D5CB]">
                 <p>
-                  Belum ada intervensi yang disetujui, dilaksanakan, atau terbukti efektif (792/792 unit{" "}
-                  <span className="font-mono text-white">NOT_AUTHORIZED</span>). Tidak ada klaim manfaat ekonomi maupun kerugian yang dihindari pada ringkasan ini.
+                  Belum ada intervensi yang disetujui, dilaksanakan, atau terbukti efektif (0/792 petak mendapat persetujuan intervensi). Tidak ada klaim manfaat ekonomi maupun kerugian yang dihindari pada ringkasan ini.
                 </p>
                 <p className="font-mono text-caption text-[#B7D5CB]/90">
                   Paket data {data.datasetVersion} ({formatIsoDateId(data.releaseDate)}) · Sentinel-2 2026 10 m · GMW/CGMD 2023 · BIG/RBI

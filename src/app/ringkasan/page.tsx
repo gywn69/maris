@@ -25,8 +25,8 @@ export default async function RingkasanPage() {
         <div className="py-4">
           <UnavailableDataState
             layerName="Ringkasan Pilot Teluk Pakedai"
-            reason="Data ringkasan belum tersedia pada lingkungan lokal."
-            alternativeNote="Jalankan skrip ETL sesuai panduan pada docs/BOOTSTRAP.md."
+            reason="Data ringkasan sedang disiapkan pada lingkungan lokal."
+            alternativeNote="Siapkan berkas snapshot penelitian pada public/datasets untuk melihat ringkasan penuh."
           />
         </div>
       ) : (

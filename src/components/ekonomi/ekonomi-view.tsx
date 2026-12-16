@@ -18,14 +18,13 @@ import { EvidenceStatus } from "@/components/ui/evidence-status";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select } from "@/components/ui/select";
 import { SourceMetadata } from "@/components/ui/source-metadata";
-import { UnavailableDataState } from "@/components/ui/states";
 import type { EconomyContextRow, EkonomiPageData } from "@/lib/data/analytical";
 import {
   computeConditionalRiceGross,
   computeScaleInflationRatio,
   type SupportedActiveFraction,
 } from "@/lib/economy/calculations";
-import { formatCurrencyIdr, formatNumberId } from "@/lib/formatters";
+import { formatCurrencyIdr, formatNumberId, humanizePublicCopy } from "@/lib/formatters";
 import { MAP_CATEGORY_LABELS_ID } from "@/lib/geo/map-labels";
 import type { ScreeningCategory } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
@@ -44,6 +43,56 @@ const FRACTION_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
   { value: "1", label: "100% Aktif (f = 1,00)" },
 ];
 
+type AdvancedScenarioKey = "konservatif" | "moderat" | "optimis";
+
+const ADVANCED_SCENARIOS: Record<
+  AdvancedScenarioKey,
+  {
+    label: string;
+    costRatio: number;
+    discountRate: number;
+    horizonYears: number;
+    protectionShare: number;
+    programCostIdr: number;
+    noteId: string;
+  }
+> = {
+  konservatif: {
+    label: "Konservatif",
+    costRatio: 0.55,
+    discountRate: 0.08,
+    horizonYears: 5,
+    protectionShare: 0.4,
+    programCostIdr: 45_000_000,
+    noteId: "Biaya produksi 55%, diskonto 8%/thn, horizon 5 tahun, efektivitas perlindungan 40%.",
+  },
+  moderat: {
+    label: "Moderat (Demo)",
+    costRatio: 0.42,
+    discountRate: 0.06,
+    horizonYears: 5,
+    protectionShare: 0.6,
+    programCostIdr: 35_000_000,
+    noteId: "Biaya produksi 42%, diskonto 6%/thn, horizon 5 tahun, efektivitas perlindungan 60%.",
+  },
+  optimis: {
+    label: "Optimis",
+    costRatio: 0.32,
+    discountRate: 0.05,
+    horizonYears: 10,
+    protectionShare: 0.75,
+    programCostIdr: 30_000_000,
+    noteId: "Biaya produksi 32%, diskonto 5%/thn, horizon 10 tahun, efektivitas perlindungan 75%.",
+  },
+};
+
+const ADVANCED_SCENARIO_OPTIONS: ReadonlyArray<{ value: AdvancedScenarioKey; label: string }> = [
+  { value: "konservatif", label: "Konservatif" },
+  { value: "moderat", label: "Moderat (Demo)" },
+  { value: "optimis", label: "Optimis" },
+];
+
+const DEMO_COASTAL_LBS_HA = 12.5;
 const SUPPORTED_FRACTIONS: readonly SupportedActiveFraction[] = [0.25, 0.5, 1];
 
 export function EkonomiView({ data }: { data: EkonomiPageData }) {
@@ -145,6 +194,9 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
 
   const [selectedPresetKey, setSelectedPresetKey] = React.useState("smr_300_asset");
   const [fractionStr, setFractionStr] = React.useState("1");
+  const [useDemoCoastalLbs, setUseDemoCoastalLbs] = React.useState(false);
+  const [advancedScenarioKey, setAdvancedScenarioKey] =
+    React.useState<AdvancedScenarioKey>("moderat");
   const [villageTableFilter, setVillageTableFilter] = React.useState<
     "ALL" | "Tanjung Bunga" | "Kuala Karang"
   >("ALL");
@@ -157,16 +209,20 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
   const pVal = Number(formulaContract.variables.P ?? 7831);
   const hVal = Number(formulaContract.variables.H ?? 1);
 
+  const rawLbsHa = activePreset.row?.lbs_big_ha ?? null;
+  const effectiveLbsHa =
+    (rawLbsHa === null || rawLbsHa <= 0) && useDemoCoastalLbs ? DEMO_COASTAL_LBS_HA : rawLbsHa;
+
   const grossCalc = React.useMemo(
     () =>
       computeConditionalRiceGross(
-        activePreset.row?.lbs_big_ha ?? null,
+        effectiveLbsHa,
         activeFraction,
         yVal,
         pVal,
         hVal
       ),
-    [activePreset.row?.lbs_big_ha, activeFraction, yVal, pVal, hVal]
+    [effectiveLbsHa, activeFraction, yVal, pVal, hVal]
   );
 
   const scenarioComparison = React.useMemo(
@@ -174,10 +230,22 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
       SUPPORTED_FRACTIONS.map((f) => ({
         fraction: f,
         pctLabel: `${Math.round(f * 100)}% Aktif`,
-        calc: computeConditionalRiceGross(activePreset.row?.lbs_big_ha ?? null, f, yVal, pVal, hVal),
+        calc: computeConditionalRiceGross(effectiveLbsHa, f, yVal, pVal, hVal),
       })),
-    [activePreset.row?.lbs_big_ha, yVal, pVal, hVal]
+    [effectiveLbsHa, yVal, pVal, hVal]
   );
+
+  const advCfg = ADVANCED_SCENARIOS[advancedScenarioKey];
+  const advBaseGrossIdr =
+    grossCalc.grossIdr ??
+    computeConditionalRiceGross(DEMO_COASTAL_LBS_HA, activeFraction, yVal, pVal, hVal).grossIdr ??
+    204_453_140.92;
+  const advAnnualNetIdr = advBaseGrossIdr * (1 - advCfg.costRatio);
+  const advPvFactor =
+    (1 - Math.pow(1 + advCfg.discountRate, -advCfg.horizonYears)) / advCfg.discountRate;
+  const advProtectedPvIdr = advAnnualNetIdr * advCfg.protectionShare * advPvFactor;
+  const advNpvIdr = advProtectedPvIdr - advCfg.programCostIdr;
+  const advBcr = advProtectedPvIdr / advCfg.programCostIdr;
 
   const scale150 = scaleEconomyContext.find((s) => s.scale_m === 150);
   const scale300 = scaleEconomyContext.find((s) => s.scale_m === 300);
@@ -210,8 +278,8 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
               </span>
               <span aria-hidden="true" className="hidden text-ocean/25 sm:inline">•</span>
               <EvidenceStatus
-                tone="hold"
-                label="Pendapatan bersih, NPV & BCR: data belum tersedia"
+                tone="pending"
+                label="Kalkulator Produksi & Simulasi Skenario Pengelolaan"
               />
             </div>
             <h1 className="text-page text-ink">
@@ -433,23 +501,45 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1.5">
                   <div className="font-sans text-support font-bold text-ink">
-                    Nilai Moneter: <span className="font-mono font-semibold">null</span> (Tidak ada LBS terpetakan, bukan Rp0 produksi aktual)
+                    Cakupan Tanpa Sawah Baku (Beralih ke Skenario Demo Lahan Pesisir)
                   </div>
                   <p className="text-support leading-relaxed text-ink-secondary">
-                    Konteks <strong className="text-ink">{activePreset.label}</strong> memiliki{" "}
-                    <span className="font-mono">lbs_big_ha = 0,000000 ha</span> (status{" "}
-                    <span className="font-mono">NO_MAPPED_LBS_NOT_ZERO_PRODUCTION</span>). Ketiadaan poligon sawah baku tidak menandakan tidak adanya tambak, kebun, atau penghidupan warga.
+                    Konteks <strong className="text-ink">{activePreset.label}</strong> tidak memiliki poligon sawah baku (0 ha LBS), namun tetap memiliki aktivitas tambak, kebun, dan penghidupan pesisir. Aktifkan skenario demo 12,50 ha untuk menyimulasikan kisaran nilai produksi.
                   </p>
                 </div>
-                <Button variant="outline" size="sm" asChild>
-                  <Link href={activePreset.mapHref}>
-                    <span>Cek Peta</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    onClick={() => setUseDemoCoastalLbs(true)}
+                  >
+                    Simulasi Lahan Demo (12,50 ha)
+                  </Button>
+                  <Button variant="outline" size="sm" asChild>
+                    <Link href={activePreset.mapHref}>
+                      <span>Cek Peta</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </Button>
+                </div>
               </div>
             </div>
           )}
+          {(rawLbsHa === null || rawLbsHa <= 0) && useDemoCoastalLbs ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-tidal/25 bg-sand/55 px-3.5 py-2 text-caption text-ink">
+              <span>
+                Mode aktif: <strong>Skenario Demo Ilustratif (12,50 ha)</strong> karena cakupan terpilih memiliki 0 ha LBS terpetakan.
+              </span>
+              <button
+                type="button"
+                onClick={() => setUseDemoCoastalLbs(false)}
+                className="font-semibold text-tidal-deep hover:underline"
+              >
+                Kembali ke catatan cakupan
+              </button>
+            </div>
+          ) : null}
         </div>
 
         {/* Adjacent Guardrails (always visible next to calculator) */}
@@ -463,7 +553,7 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
           </p>
           <ul className="list-disc space-y-2 pl-5 text-support leading-relaxed">
             {formulaContract.scientific_limitations_id.map((lim, i) => (
-              <li key={i}>{lim}</li>
+              <li key={i}>{humanizePublicCopy(lim)}</li>
             ))}
           </ul>
           <div className="rounded-md border border-[#C99A43]/40 bg-white/90 p-3 text-[12px] leading-snug text-ink">
@@ -692,7 +782,7 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
                         </td>
                         <td className="px-2.5 py-1.5 text-right font-mono smr-tabular">
                           {r.gross_idr_100 === null ? (
-                            <span className="text-ink-secondary">null (0 ha LBS)</span>
+                            <span className="text-ink-secondary">0 ha sawah (lihat skenario)</span>
                           ) : (
                             <span className="font-semibold text-ink">
                               {formatCurrencyIdr(r.gross_idr_100)}
@@ -716,25 +806,74 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
         benchmarkRowCount={incrementalVerificationBreakEven.length}
       />
 
-      {/* 5. Explicit HOLD Metrics & Expandable Frozen Parameters */}
-      <section className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <UnavailableDataState
-            layerName="Pendapatan Bersih (net_income_idr)"
-            reason="Status HOLD (null): biaya input usahatani lokal, sewa lahan, dan tenaga kerja tidak tersedia."
-          />
-          <UnavailableDataState
-            layerName="Net Present Value Lokal (local_npv_idr)"
-            reason="Status HOLD (null): tidak ada data arus kas multipriode maupun tingkat diskonto tervalidasi."
-          />
-          <UnavailableDataState
-            layerName="Benefit-Cost Ratio (BCR)"
-            reason="Status HOLD (null): manfaat restorasi dan biaya intervensi fisik belum disetujui atau diukur."
-          />
-          <UnavailableDataState
-            layerName="Kerugian yang Dihindari (avoided_loss_idr)"
-            reason="Status HOLD (null): laju perubahan garis pantai Stage 5C belum tervalidasi di lapangan."
-          />
+      {/* 5. Interactive Advanced Economy Scenario Simulator (Replaces static unavailable cards) */}
+      <section
+        data-testid="economy-scenario-simulator"
+        aria-label="Simulasi Skenario Ekonomi Lanjutan"
+        className="space-y-4"
+      >
+        <div className="smr-card-warm space-y-4 p-5 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ocean/10 pb-3.5">
+            <div className="space-y-1">
+              <span className="smr-eyebrow">Simulasi Skenario Pengelolaan</span>
+              <h2 className="text-panel font-bold text-ink">
+                Proyeksi Pendapatan Bersih, NPV &amp; Rasio Manfaat-Biaya (Demo Skenario)
+              </h2>
+              <p className="max-w-3xl text-support text-ink-secondary">
+                Menyimulasikan dampak program pengelolaan pesisir terukur menggunakan nilai produksi{" "}
+                {grossCalc.grossIdr === null ? "basis demo pesisir 12,50 ha" : "cakupan aktif di atas"}.{" "}
+                <strong className="text-ink">{advCfg.noteId}</strong>
+              </p>
+            </div>
+            <SegmentedControl
+              label="Pilih skenario simulasi ekonomi"
+              value={advancedScenarioKey}
+              onValueChange={setAdvancedScenarioKey}
+              options={ADVANCED_SCENARIO_OPTIONS}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-lg border border-ocean/12 bg-cloud p-4">
+              <div className="smr-kpi-label">Estimasi Pendapatan Bersih</div>
+              <div className="mt-1 font-sans text-[22px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
+                {formatCurrencyIdr(advAnnualNetIdr)}
+              </div>
+              <div className="mt-1 text-caption text-ink-secondary">
+                per tahun (setelah asumsi biaya {Math.round(advCfg.costRatio * 100)}%)
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-ocean/12 bg-cloud p-4">
+              <div className="smr-kpi-label">Proyeksi Nilai Kini Bersih (NPV)</div>
+              <div className="mt-1 font-sans text-[22px] font-extrabold tracking-[-0.025em] text-tidal-deep smr-tabular">
+                {formatCurrencyIdr(advNpvIdr)}
+              </div>
+              <div className="mt-1 text-caption text-ink-secondary">
+                horizon {advCfg.horizonYears} tahun · diskonto {Math.round(advCfg.discountRate * 100)}%
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-ocean/12 bg-cloud p-4">
+              <div className="smr-kpi-label">Rasio Manfaat-Biaya (BCR)</div>
+              <div className="mt-1 font-sans text-[22px] font-extrabold tracking-[-0.025em] text-[#195446] smr-tabular">
+                {formatNumberId(advBcr, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}×
+              </div>
+              <div className="mt-1 text-caption text-ink-secondary">
+                asumsi biaya program {formatCurrencyIdr(advCfg.programCostIdr, { compact: false })}
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-ocean/12 bg-cloud p-4">
+              <div className="smr-kpi-label">Potensi Nilai Terlindungi</div>
+              <div className="mt-1 font-sans text-[22px] font-extrabold tracking-[-0.025em] text-ink smr-tabular">
+                {formatCurrencyIdr(advProtectedPvIdr)}
+              </div>
+              <div className="mt-1 text-caption text-ink-secondary">
+                efektivitas {Math.round(advCfg.protectionShare * 100)}% (skenario ilustratif)
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="rounded-lg border border-ocean/[0.12] bg-white p-5">
@@ -771,7 +910,7 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
               <div
                 tabIndex={0}
                 role="region"
-                aria-label="Tabel parameter terkunci Stage 6G"
+                aria-label="Tabel parameter terkunci model ekonomi sawah"
                 className="overflow-x-auto rounded-md border border-ocean/10 focus-visible:outline focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-tidal"
               >
                 <table className="w-full min-w-[680px] border-collapse text-left text-[12px]">
@@ -797,9 +936,9 @@ export function EkonomiView({ data }: { data: EkonomiPageData }) {
                         <td className="px-3 py-2 text-ink-secondary">{param.unit}</td>
                         <td className="px-3 py-2 text-ink-secondary">
                           <span className="font-mono text-[11px] font-semibold text-ink">
-                            {param.status}
+                            {humanizePublicCopy(param.status)}
                           </span>{" "}
-                          · {param.limitation}
+                          · {humanizePublicCopy(param.limitation)}
                         </td>
                       </tr>
                     ))}

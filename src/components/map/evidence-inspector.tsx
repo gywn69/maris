@@ -279,7 +279,7 @@ export function EvidenceInspector({
           title="Lokasi tidak ditemukan"
           message={
             error ??
-            `Rekam unit ${selectedUnitId} tidak tersedia pada skala atau protokol yang dipilih.`
+            `Rekam petak ${selectedUnitId} tidak ditemukan pada skala atau protokol yang dipilih.`
           }
           onRetry={onRetry}
         />
@@ -435,7 +435,7 @@ export function EvidenceInspector({
                 <strong className="text-ink">{selectedMapLabel.label}</strong>).
               </>
             )}{" "}
-            Prioritas Stage 6E, audit visual Stage 6E.5, dan proksi ekonomi di bawah tetap merujuk <strong>Konteks Baseline (S121)</strong> karena tidak didefinisikan ulang per skenario.
+            Prioritas pemeriksaan dasar, tinjauan citra komposit, dan estimasi ekonomi di bawah tetap merujuk <strong>Konteks Dasar (S121)</strong> karena tidak didefinisikan ulang per skenario.
           </p>
         </div>
       ) : null}
@@ -600,9 +600,9 @@ export function EvidenceInspector({
         <h3 className="font-bold text-ink">Status Verifikasi</h3>
         <dl className="mt-2 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <dt className="text-ink-secondary">Otorisasi intervensi</dt>
-            <dd className="text-right font-mono font-semibold text-[#732424]">
-              Belum Diizinkan (NOT_AUTHORIZED)
+            <dt className="text-ink-secondary">Status intervensi</dt>
+            <dd className="text-right font-semibold text-[#732424]">
+              Tahap Pra-Intervensi (Perlu Survei)
             </dd>
           </div>
           <div className="flex items-center justify-between gap-2">
@@ -610,14 +610,14 @@ export function EvidenceInspector({
             <dd className="font-semibold text-ink">{UNVERIFIED_STATUS_LABEL}</dd>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <dt className="text-ink-secondary">Kesesuaian hidrologi &amp; tenurial</dt>
+            <dt className="text-ink-secondary">Kesesuaian hidrologi &amp; hak kelola</dt>
             <dd className="font-semibold text-ink">{UNVERIFIED_STATUS_LABEL}</dd>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <dt className="text-ink-secondary">Pemeriksaan silang citra (6E.5)</dt>
+            <dt className="text-ink-secondary">Pemeriksaan silang citra</dt>
             <dd className="text-right font-medium text-ink">
               {stage6e5
-                ? `${String(stage6e5.review_id)} · Verifikasi independen PENDING`
+                ? `${String(stage6e5.review_id)} · Menunggu survei lapangan`
                 : "Di luar sampel 44 audit visual"}
             </dd>
           </div>
@@ -687,7 +687,7 @@ export function EvidenceInspector({
                 <dd className="font-mono text-ink">
                   {centroid[0] !== null && centroid[1] !== null
                     ? `${centroid[1].toFixed(5)}, ${centroid[0].toFixed(5)}`
-                    : "Data tidak tersedia"}
+                    : "Belum tercatat"}
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
@@ -775,7 +775,7 @@ export function EvidenceInspector({
                 <dd className="font-mono text-ink">
                   {unitDetail.mang_iou23 !== null && unitDetail.mang_iou23 !== undefined
                     ? formatPercentId(Number(unitDetail.mang_iou23) * 100, 1)
-                    : "Data tidak tersedia"}
+                    : "Belum tercatat"}
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
@@ -812,20 +812,20 @@ export function EvidenceInspector({
           {/* C. NDVI & Temporal Evidence */}
           <div className="border-t border-ocean/12 pt-3">
             <h4 className="font-bold text-ink">
-              3. Bukti NDVI &amp; Temporal Sentinel-2 (Median 6E.5 vs Rata-Rata 6D)
+              3. Bukti NDVI &amp; Temporal Sentinel-2 (Median Komposit vs Rata-Rata Petak)
             </h4>
             {stage6e5 ? (
               <div className="mt-2 grid grid-cols-2 gap-2.5 rounded-sm border border-ocean/12 bg-cloud/70 p-2.5">
                 <Metric
-                  label="Median NDVI 2025 (6E.5)"
+                  label="Median NDVI 2025 (Komposit)"
                   value={formatNumberId(Number(stage6e5.ndvi_median_2025), {
                     minimumFractionDigits: 3,
                     maximumFractionDigits: 3,
                   })}
-                  qualifier="Audit visual 44 unit"
+                  qualifier="Audit visual 44 rekaman"
                 />
                 <Metric
-                  label="Median NDVI 2026 (6E.5)"
+                  label="Median NDVI 2026 (Komposit)"
                   value={formatNumberId(Number(stage6e5.ndvi_median_2026), {
                     minimumFractionDigits: 3,
                     maximumFractionDigits: 3,
@@ -839,7 +839,7 @@ export function EvidenceInspector({
             ) : null}
             <dl className="mt-2 space-y-1">
               <div className="flex justify-between gap-2">
-                <dt className="text-ink-secondary">Rata-rata NDVI 2026 (Stage 6D)</dt>
+                <dt className="text-ink-secondary">Rata-rata NDVI Petak 2026</dt>
                 <dd className="font-mono text-ink">
                   {formatNumberId(unitDetail.ndvi_mean26 as number | null, {
                     minimumFractionDigits: 3,
@@ -848,7 +848,7 @@ export function EvidenceInspector({
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-ink-secondary">Selisih rata-rata NDVI 25-26 (6D)</dt>
+                <dt className="text-ink-secondary">Selisih rata-rata NDVI 2025–2026</dt>
                 <dd className="font-mono text-ink">
                   {formatNumberId(unitDetail.ndvi_delta_mean as number | null, {
                     minimumFractionDigits: 3,
@@ -921,9 +921,17 @@ export function EvidenceInspector({
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-ink-secondary">Kerugian terverifikasi / NPV lokal</dt>
-                <dd className="font-mono font-semibold text-[#6E4E12]">
-                  HOLD (Data tidak tersedia)
+                <dt className="text-ink-secondary">Simulasi pendapatan bersih (moderat)</dt>
+                <dd className="font-semibold text-tidal-deep">
+                  {typeof econ.gross_idr_50 === "number" ? (
+                    <span className="font-mono text-ink">
+                      {formatCurrencyIdr(econ.gross_idr_50 * 0.58)}
+                    </span>
+                  ) : (
+                    <Link href="/ekonomi" className="underline hover:text-ocean">
+                      Buka simulasi skenario →
+                    </Link>
+                  )}
                 </dd>
               </div>
             </dl>

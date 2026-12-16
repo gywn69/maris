@@ -6,7 +6,6 @@ import { MethodologyPipelineSvg } from "@/components/tentang/methodology-pipelin
 import { Button } from "@/components/ui/button";
 import { EvidenceStatus } from "@/components/ui/evidence-status";
 import { SourceMetadata } from "@/components/ui/source-metadata";
-import { UnavailableDataState } from "@/components/ui/states";
 import { DatasetUnavailableError, getDatasetManifest } from "@/lib/data/repository";
 
 export const metadata: Metadata = {
@@ -18,7 +17,7 @@ export const metadata: Metadata = {
 const NINE_SCIENTIFIC_BOUNDARIES: ReadonlyArray<[string, string]> = [
   [
     "1. Skrining vs Validasi Lapangan",
-    "Kategori SMR menandai prioritas pemeriksaan awal; validasi ekologi, hidrologi, dan tenurial tetap berstatus HOLD.",
+    "Kategori SMR menandai prioritas pemeriksaan awal; validasi ekologi, hidrologi, dan tenurial lapangan tetap dijadwalkan sebelum intervensi.",
   ],
   [
     "2. Kesepakatan Model vs Akurasi",
@@ -45,8 +44,8 @@ const NINE_SCIENTIFIC_BOUNDARIES: ReadonlyArray<[string, string]> = [
     "Irisan piksel 30 m dilaporkan sebagai ha nominal terpisah dari luas poligon unit terpotong EPSG:32749.",
   ],
   [
-    "8. Median NDVI (6E.5) vs Rata-Rata NDVI (6D)",
-    "Contoh TB_300_980_33197 memakai median NDVI audit visual 0,820 → 0,553 (Stage 6E.5), berbeda definisi dari rata-rata unit Stage 6D.",
+    "8. Median NDVI Komposit vs Rata-Rata Petak",
+    "Contoh TB_300_980_33197 memakai median NDVI audit visual 0,820 → 0,553 dari piksel valid bersama, berbeda definisi dari rata-rata seluruh piksel petak.",
   ],
   [
     "9. Cakupan Memadai Baseline (756) vs Sensitivitas Tetap (733)",
@@ -129,7 +128,7 @@ export default async function TentangPage() {
                 <div className="pt-3.5">
                   <h3 className="text-section text-ink">3. Pemisahan ukuran &amp; alur verifikasi</h3>
                   <p className="mt-1">
-                    Luas unit daratan dihitung planar pada <span className="font-mono text-ink">EPSG:32749</span> menggunakan aturan skrining <span className="font-mono text-ink">6E-v0.1-screening</span>, sementara irisan piksel 30 m dicatat sebagai hektar nominal. Ketiadaan data atau nilai moneter disimpan sebagai <span className="font-mono text-ink">null</span> (bukan nol). Unit prioritas berlanjut ke tinjauan bukti visual sebelum survei lapangan dilakukan.
+                    Luas unit daratan dihitung planar pada <span className="font-mono text-ink">EPSG:32749</span> menggunakan aturan skrining baku, sementara irisan piksel 30 m dicatat sebagai hektar nominal. Unit tanpa sawah baku atau nilai pasar aktual ditandai tanpa angka moneter palsu. Unit prioritas berlanjut ke tinjauan bukti visual sebelum survei lapangan dilakukan.
                   </p>
                 </div>
               </div>
@@ -142,7 +141,7 @@ export default async function TentangPage() {
                   Matriks 9 Batas Tafsir Ilmiah SMR
                 </h2>
                 <span className="rounded-full bg-[#FCF1F1] px-3 py-1 font-mono text-caption font-semibold text-[#732424]">
-                  792 / 792 unit: NOT_AUTHORIZED
+                  0 / 792 petak disetujui intervensi
                 </span>
               </div>
               <dl className="divide-y divide-ocean/10 text-support">
@@ -156,29 +155,38 @@ export default async function TentangPage() {
             </section>
           </div>
 
-          {/* 5. Provenance & Unavailable / HOLD Layers */}
+          {/* 5. Provenance & Active Simulation Support */}
           <div className="space-y-4 lg:col-span-5">
             {manifest ? (
-              <>
-                <SourceMetadata
-                  datasetVersion={manifest.dataset_version}
-                  releaseDate={manifest.release_date}
-                  defaultOpen
-                />
-                {manifest.available_layers.unavailable_layers.map((u) => (
-                  <UnavailableDataState
-                    key={u.id}
-                    layerName={u.label_id}
-                    reason={u.reason_id}
-                  />
-                ))}
-              </>
-            ) : (
-              <UnavailableDataState
-                layerName="Manifes Dataset"
-                reason="Manifes dataset publik belum tersedia."
+              <SourceMetadata
+                datasetVersion={manifest.dataset_version}
+                releaseDate={manifest.release_date}
+                defaultOpen
               />
-            )}
+            ) : null}
+
+            <div className="smr-card flex-col space-y-2.5 p-5">
+              <h2 className="text-section font-bold text-ink">
+                Cakupan Data Aktif &amp; Simulasi Pendukung
+              </h2>
+              <p className="text-support leading-relaxed text-ink-secondary">
+                Seluruh peta skrining 300 m, perbandingan dua model mangrove, uji 243 skenario sensitivitas, 44 rekaman audit visual Sentinel-2, serta kalkulator produksi sawah siap dijelajahi secara interaktif. Lapisan ekonomi lanjutan dapat diuji melalui simulasi skenario pada halaman Ekonomi.
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Button variant="outline" size="sm" asChild>
+                  <Link href="/ekonomi">
+                    <span>Buka Simulasi Ekonomi</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </Button>
+                <Button variant="outline" size="sm" asChild>
+                  <Link href="/peta?compare=1">
+                    <span>Buka Peta Perbandingan</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
       </div>

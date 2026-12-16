@@ -58,7 +58,7 @@ export function NdviObservationCard({
         <svg
           viewBox="0 0 360 94"
           role="img"
-          aria-label={`Dua pengamatan komposit tahunan median NDVI Stage 6E.5 untuk ${unitId}: tahun 2025 sebesar ${formatNumberId(ndviMedian2025, { minimumFractionDigits: 3, maximumFractionDigits: 3 })} dan tahun 2026 sebesar ${formatNumberId(ndviMedian2026, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}`}
+          aria-label={`Dua pengamatan komposit tahunan median NDVI untuk ${unitId}: tahun 2025 sebesar ${formatNumberId(ndviMedian2025, { minimumFractionDigits: 3, maximumFractionDigits: 3 })} dan tahun 2026 sebesar ${formatNumberId(ndviMedian2026, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}`}
           className="h-auto w-full max-w-[440px]"
         >
           {/* Baseline scale ticks */}
@@ -134,7 +134,7 @@ export function NdviObservationCard({
       {/* Distinct Stage 6D Mean NDVI (never mixed with 6E.5 Median) */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xs border border-ocean/10 bg-cloud px-3 py-2 text-[12px]">
         <span className="font-semibold text-ink-secondary">
-          Statistik terpisah Rata-rata NDVI (Stage 6D):
+          Statistik terpisah Rata-rata NDVI (Seluruh Petak):
         </span>
         <span className="font-mono font-semibold text-ink smr-tabular">
           2026: {formatNumberId(ndviMean26Stage6d, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}{" "}
@@ -143,7 +143,7 @@ export function NdviObservationCard({
       </div>
 
       <p className="text-[11.5px] leading-snug text-ink-secondary">
-        Median Stage 6E.5 dihitung pada piksel valid bersama komposit tahunan, berbeda definisi dengan rata-rata unit Stage 6D.{" "}
+        Median komposit dihitung pada piksel valid bersama tahunan, berbeda definisi dengan rata-rata seluruh piksel petak.{" "}
         <strong className="text-ink">
           Selisih nilai antara dua komposit tahunan tidak membuktikan kehilangan mangrove ataupun tren pemantauan kontinu.
         </strong>

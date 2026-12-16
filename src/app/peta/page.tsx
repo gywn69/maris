@@ -38,8 +38,8 @@ export default async function PetaPage({
         <div className="mx-auto mt-12 max-w-xl">
           <UnavailableDataState
             layerName="Paket Dataset Spasial Publik"
-            reason="Berkas hasil ETL pada public/datasets belum dibuat pada lingkungan ini."
-            alternativeNote="Jalankan skrip Python build_public_datasets.py sesuai panduan pada docs/BOOTSTRAP.md."
+            reason="Berkas snapshot pada public/datasets sedang disiapkan untuk lingkungan ini."
+            alternativeNote="Pastikan folder snapshot aktif terpasang sebelum membuka ruang peta."
           />
         </div>
       </AppShell>

@@ -138,10 +138,10 @@ export function MultiscaleRobustnessPanel({
             </p>
             <details className="pt-1 text-support text-ink-secondary">
               <summary className="cursor-pointer font-semibold text-tidal-deep hover:underline">
-                Penjelasan teknis peneliti: MAUP &amp; Stage 6F.3 (EPSG:32749)
+                Penjelasan teknis peneliti: Pengaruh Ukuran Petak &amp; Sistem Koordinat
               </summary>
               <p className="mt-1.5 rounded-md border border-ocean/10 bg-cloud p-3 text-caption leading-relaxed">
-                Dalam literatur spasial, perubahan statistik akibat perbedaan ukuran petak dikenal sebagai <em>Modifiable Areal Unit Problem</em> (<span className="font-mono">MAUP</span>, diukur pada <span className="font-mono">Stage 6F.3</span> dengan sistem koordinat planar <span className="font-mono">EPSG:32749</span>).
+                Dalam literatur spasial, perubahan statistik akibat perbedaan ukuran petak dikenal sebagai <em>Modifiable Areal Unit Problem</em> (<span className="font-mono">MAUP</span>), diukur menggunakan sistem koordinat planar <span className="font-mono">EPSG:32749</span>.
               </p>
             </details>
           </div>

@@ -52,7 +52,7 @@ export default async function VerifikasiPage({ searchParams }: VerifikasiPagePro
         <div className="py-4">
           <UnavailableDataState
             layerName="Daftar Pemeriksaan Lapangan & Bukti Citra"
-            reason="Dataset pemeriksaan visual MARIS belum tersedia pada lingkungan lokal."
+            reason="Dataset pemeriksaan visual MARIS sedang disiapkan pada lingkungan lokal."
             alternativeNote="Siapkan berkas snapshot penelitian di public/datasets sebelum membuka halaman ini."
           />
         </div>
